@@ -1,8 +1,15 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ---------------------------------------------------------------------------
+# Secrets: real credentials never enter git.
+# frontend/.env.local (public values) and backend/.env.local (server secrets)
+# are both ignored; only the placeholder templates are committed.
+# ---------------------------------------------------------------------------
+.env*
+!.env.example
+*.pem
 
 # dependencies
-/node_modules
-/.pnp
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,51 +17,34 @@
 !.yarn/releases
 !.yarn/versions
 
+# Next.js build output (frontend/)
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
 # testing
-/coverage
+coverage/
+test-results/
+playwright-report/
+blob-report/
+tests/e2e/.auth/
 
-# next.js
-/.next/
-/out/
+# local tooling caches (embedded test database, npm cache, browsers)
+/.cache/
 
-# production
-/build
+# Supabase CLI local state
+backend/supabase/.temp/
+backend/supabase/.branches/
 
 # misc
 .DS_Store
-*.pem
-
-# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-# ...but keep the empty template
-!.env.example
-
-# local tooling caches (embedded test database, npm cache)
-/.cache/
-
-# playwright
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/e2e/.auth/
-
-# supabase cli local state
-/supabase/.temp/
-/supabase/.branches/
 
 # project documents that are not source code
 *.docx

@@ -4,7 +4,7 @@
  * Usage: tsx scripts/with-test-db.ts <command...>
  */
 import { spawnSync } from "node:child_process";
-import { startTestDatabase, TEST_DB_URL } from "../tests/db/embedded-db";
+import { startTestDatabase, TEST_DB_URL } from "../tests/integration/db/embedded-db";
 
 async function main() {
   const [cmd, ...args] = process.argv.slice(2);

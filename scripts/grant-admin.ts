@@ -10,7 +10,7 @@
  * the server/CLI side and is never exposed to the browser.
  */
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "../src/types/database.types";
+import type { Database } from "../frontend/src/types/database.types";
 import { EXPECTED_PROJECT_REF, requireEnv } from "./load-env";
 
 async function main() {
@@ -21,9 +21,9 @@ async function main() {
     process.exit(1);
   }
 
-  const url = requireEnv("NEXT_PUBLIC_SUPABASE_URL");
+  const url = requireEnv("SUPABASE_URL");
   if (!url.includes(EXPECTED_PROJECT_REF)) {
-    console.error(`NEXT_PUBLIC_SUPABASE_URL is not project ${EXPECTED_PROJECT_REF}; refusing to continue.`);
+    console.error(`SUPABASE_URL is not project ${EXPECTED_PROJECT_REF}; refusing to continue.`);
     process.exit(1);
   }
   const supabase = createClient<Database>(url, requireEnv("SUPABASE_SERVICE_ROLE_KEY"), {

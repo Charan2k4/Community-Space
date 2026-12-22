@@ -4,7 +4,7 @@
  * needed) and reports success or the first failing statement. Never touches the
  * remote Supabase project.
  */
-import { migrationFiles, startTestDatabase } from "../tests/db/embedded-db";
+import { migrationFiles, startTestDatabase } from "../tests/integration/db/embedded-db";
 import path from "node:path";
 
 async function main() {
