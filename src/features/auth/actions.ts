@@ -1,0 +1,127 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { env } from "@/lib/env";
+import { fail, failFromZod, ok, type ActionResult } from "@/lib/action-result";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  safeNextPath,
+  updatePasswordSchema,
+  type ForgotPasswordInput,
+  type LoginInput,
+  type RegisterInput,
+  type UpdatePasswordInput,
+} from "./schemas";
+
+async function siteOrigin(): Promise<string> {
+  const h = await headers();
+  const origin = h.get("origin");
+  return origin && /^https?:\/\//.test(origin) ? origin : env.siteUrl;
+}
+
+function authErrorMessage(code: string | undefined, fallback: string): string {
+  switch (code) {
+    case "invalid_credentials":
+      return "Incorrect email or password.";
+    case "email_not_confirmed":
+      return "Please confirm your email address first. Check your inbox for the verification link.";
+    case "user_already_exists":
+    case "email_exists":
+      return "An account with this email already exists. Try signing in instead.";
+    case "weak_password":
+      return "Please choose a stronger password.";
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Too many attempts. Please wait a few minutes and try again.";
+    case "signup_disabled":
+      return "New registrations are currently disabled.";
+    case "same_password":
+      return "Your new password must be different from the old one.";
+    default:
+      return fallback;
+  }
+}
+
+export async function signIn(input: LoginInput, next?: string): Promise<ActionResult> {
+  const parsed = loginSchema.safeParse(input);
+  if (!parsed.success) return failFromZod(parsed.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) return fail(authErrorMessage(error.code, "We could not sign you in. Please try again."));
+
+  revalidatePath("/", "layout");
+  redirect(safeNextPath(next));
+}
+
+export async function signUp(input: RegisterInput, next?: string): Promise<ActionResult<{ needsConfirmation: boolean }>> {
+  const parsed = registerSchema.safeParse(input);
+  if (!parsed.success) return failFromZod(parsed.error);
+  const { email, password, fullName, phone, signupRole } = parsed.data;
+
+  const supabase = await createClient();
+  const origin = await siteOrigin();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(safeNextPath(next))}`,
+      // Read by the on_auth_user_created trigger; admin is never accepted there.
+      data: { full_name: fullName, phone: phone || null, signup_role: signupRole },
+    },
+  });
+  if (error) return fail(authErrorMessage(error.code, "We could not create your account. Please try again."));
+
+  // With email confirmation on, Supabase returns a user with no identities when
+  // the address is already registered (to avoid revealing which emails exist).
+  if (data.user && data.user.identities && data.user.identities.length === 0) {
+    return ok({ needsConfirmation: true }, "If this email is not registered yet, you will receive a verification link.");
+  }
+
+  if (data.session) {
+    revalidatePath("/", "layout");
+    redirect("/dashboard?welcome=1");
+  }
+  return ok({ needsConfirmation: true }, "Check your inbox to verify your email address.");
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+export async function requestPasswordReset(input: ForgotPasswordInput): Promise<ActionResult> {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) return failFromZod(parsed.error);
+
+  const supabase = await createClient();
+  const origin = await siteOrigin();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${origin}/auth/confirm?next=/update-password`,
+  });
+  if (error && (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit")) {
+    return fail(authErrorMessage(error.code, ""));
+  }
+  // Same answer whether or not the account exists.
+  return ok(null, "If an account exists for that email, a reset link is on its way.");
+}
+
+export async function updatePassword(input: UpdatePasswordInput): Promise<ActionResult> {
+  const parsed = updatePasswordSchema.safeParse(input);
+  if (!parsed.success) return failFromZod(parsed.error);
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) return fail("Your reset link has expired. Please request a new one.");
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return fail(authErrorMessage(error.code, "We could not update your password."));
+  return ok(null, "Your password has been updated.");
+}

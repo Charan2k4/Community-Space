@@ -1,0 +1,6 @@
+# Keep LF line endings in the repository on every OS (stable SQL migrations, clean diffs).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.webp binary

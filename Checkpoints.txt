@@ -1,0 +1,115 @@
+COMMUNITY SPACE-SHARING PLATFORM – 8 DEVELOPMENT CHECKPOINTS
+
+CHECKPOINT 1 – Project Foundation, Database Design & Authentication
+
+1. Finalise the application structure and user roles.
+2. Set up the Next.js frontend and Supabase connection.
+3. Design the database schema for users, organisations, spaces, bookings and availability.
+4. Configure Supabase Authentication.
+5. Implement user registration, login and logout.
+6. Implement user profiles and role-based access.
+7. Establish secure database access using Row Level Security (RLS).
+
+Expected Output:
+A working application with authentication, user profiles, database connectivity and the initial role-based structure.
+
+CHECKPOINT 2 – Main Interface & User Dashboards
+
+1. Build the landing page introducing the platform.
+2. Implement navigation to Home, Explore Spaces, How It Works, My Requests and List a Space.
+3. Create separate interfaces for Space Seekers and Space Owners.
+4. Build the Space Seeker dashboard.
+5. Build the Space Owner dashboard.
+6. Create the initial Administrator dashboard structure.
+7. Implement responsive layouts for desktop, tablet and mobile.
+
+Expected Output:
+A responsive application with a working landing page, navigation and separate dashboards for different user roles.
+
+CHECKPOINT 3 – Space Listing & Organisation Management
+
+1. Implement space creation and listing functionality.
+2. Allow owners to add space names, categories, descriptions and locations.
+3. Add capacity, suitable purposes, facilities, resources, pricing and usage rules.
+4. Implement space photograph uploads using Supabase Storage.
+5. Allow owners to edit and manage their listings.
+6. Implement organisation profiles for NGOs, housing societies, colleges and other institutions.
+7. Allow organisation representatives to manage their associated spaces.
+
+Expected Output:
+Space owners and organisation representatives can create, edit and manage space listings with complete information and photographs.
+
+CHECKPOINT 4 – Space Discovery, Search & Women-Focused Features
+
+1. Build the Explore Spaces directory.
+2. Implement search by space name, location, neighbourhood and intended activity.
+3. Add filters for location, category, availability, pricing and facilities.
+4. Create individual space detail pages.
+5. Display owner and organisation information where available.
+6. Introduce women-friendly and women-only space categories.
+7. Implement women-specific filters for washrooms, childcare, hygiene, privacy and security facilities.
+8. Add women-led provider badges, women-focused activity categories and affordable space filters.
+
+Expected Output:
+Users can discover suitable spaces through search and filters, including dedicated women-focused discovery features.
+
+CHECKPOINT 5 – Availability & Booking Management
+
+1. Allow space owners to define available dates and time slots.
+2. Allow owners to block unavailable dates and timings.
+3. Implement booking request forms.
+4. Capture requested dates, start and end times, purpose, activity description and expected attendees.
+5. Capture resource requirements and optional notes.
+6. Store booking requests with Pending status.
+7. Allow owners to accept or reject requests with an optional response.
+8. Implement booking status tracking for users.
+9. Prevent overlapping accepted bookings.
+10. Update availability when bookings are accepted, rejected or cancelled.
+
+Expected Output:
+A complete working booking system where users can request spaces and owners can manage and respond to booking requests.
+
+CHECKPOINT 6 – Women-Friendly Verification, Safety & Notifications
+
+1. Implement women-friendly and women-only space verification workflows.
+2. Create a verification checklist for relevant facilities and safety provisions.
+3. Implement verification status and badges.
+4. Introduce user reporting and complaint submission.
+5. Implement basic in-app notifications for booking requests and owner decisions.
+6. Display upcoming accepted bookings.
+7. Protect user and owner information through appropriate access permissions.
+8. Test booking, verification and notification workflows.
+
+Expected Output:
+A safer and more transparent platform with women-focused verification, reporting and basic notifications.
+
+CHECKPOINT 7 – Administrator Dashboard & Platform Management
+
+1. Implement administrator authentication and permissions.
+2. Display registered users, owners, organisations and space listings.
+3. Implement listing approval, rejection and change-request workflows.
+4. Allow administrators to review women-friendly verification requests.
+5. Manage women-only and women-friendly categories and badges.
+6. Implement user and listing moderation.
+7. Allow administrators to review complaints and reported content.
+8. Maintain administrator action and listing-change records.
+9. Display platform statistics for users, listings, bookings and approvals.
+
+Expected Output:
+A working administrator dashboard for managing users, organisations, listings, verification requests, complaints and platform activity.
+
+CHECKPOINT 8 – Integration, Testing & Deployment
+
+1. Integrate all frontend, backend and database modules.
+2. Test all user roles and their permissions.
+3. Test the complete space listing and booking workflows.
+4. Test booking conflicts, availability updates and cancellation scenarios.
+5. Test women-focused categories, filters and verification.
+6. Test administrator approval and moderation workflows.
+7. Fix bugs and improve application responsiveness.
+8. Review database security and Row Level Security policies.
+9. Deploy the frontend and configure production environment variables.
+10. Prepare project documentation and final demonstration.
+
+Expected Output:
+A fully integrated, tested and deployed Community Space-Sharing Platform with its core features and women-focused functionality.
