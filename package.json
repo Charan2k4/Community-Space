@@ -21,7 +21,9 @@
     "db:types": "tsx scripts/with-test-db.ts \"supabase gen types typescript --remote=postgresql://postgres:postgres@127.0.0.1:54329/community_space_test --schema public > frontend/src/types/database.types.ts && prettier --write frontend/src/types/database.types.ts\"",
     "db:push": "tsx scripts/db-push.ts",
     "db:inspect": "tsx scripts/db-inspect.ts",
-    "admin:grant": "tsx scripts/grant-admin.ts"
+    "admin:grant": "tsx scripts/grant-admin.ts",
+    "db:types:remote": "tsx scripts/gen-types-remote.ts",
+    "test:live:cleanup": "tsx scripts/cleanup-live-test-data.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
