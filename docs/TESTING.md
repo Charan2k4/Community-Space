@@ -1,33 +1,49 @@
 # Testing
 
+There are four test layers. Each one runs against something more real than the one before it.
+
+| Layer | Command | Runs against | Tests | Network |
+| --- | --- | --- | --- | --- |
+| Unit | `npm run test:unit` | Pure TypeScript | 31 | No |
+| Database | `npm run test:db` | A temporary PostgreSQL 17 with every migration applied | 81 | No |
+| Live API | `npm run test:live` | The hosted Supabase project (Auth, PostgREST, RLS, Storage) | 32 | Yes |
+| Browser (e2e) | `npm run test:e2e` | The production build of the app plus the hosted project, in Chromium | 9 | Yes |
+
+`npm test` runs the two offline layers. Other checks:
+
 ```bash
-npm test             # everything (unit and database)
-npm run test:unit    # fast: pure logic and validation
-npm run test:db      # database: RLS, booking engine, concurrency, search, storage
-npm run db:verify    # apply every migration to a fresh database and report errors
-npm run typecheck    # TypeScript
-npm run lint         # ESLint
-npm run build        # production build (also type-checks)
+npm run typecheck    # TypeScript (frontend and tooling)
+npm run lint         # ESLint (frontend and tooling)
+npm run build        # production build
+npm run db:verify    # apply every migration to a fresh database
+npm run db:inspect   # read-only health report of the hosted database
 ```
+
+## Test data and privacy
+
+- **Offline tests.** The unit and database tests never touch the network or the hosted project.
+- **Live and e2e accounts.** These tests create **temporary accounts** with the Supabase admin API:
+  - Addresses start with `cs-live-test-` and use the reserved domain `example.com`.
+  - Accounts are created already confirmed, so **no emails are sent**.
+  - Each test uses its own accounts, spaces and bookings. No real user data is read or changed.
+- **Clean-up after every run.** All rows and files belonging to those accounts are deleted, then the accounts themselves:
+  - Vitest's `afterAll` does this for the live tests; Playwright's `globalTeardown` does it for e2e.
+  - If a run is interrupted, `npm run test:live:cleanup` removes any leftover `cs-live-test-` accounts and their data.
+- **Service-role key.** It is used only to create accounts, grant the admin role to the e2e admin account, seed the e2e booking space, and clean up. Every assertion runs as a normal user with the publishable key and that user's session, or through the browser. RLS is therefore always in effect.
+- **Not automated.** Submitting the real registration form isn't automated, because it would send a real confirmation email. Its validation, the sign-up trigger and the "email confirmation required" project setting are tested instead.
 
 ## How the database tests work
 
 The database tests run against a **real PostgreSQL 17**, not mocks.
 
 - **No Docker, no network.** The `embedded-postgres` dev dependency provides PostgreSQL binaries inside `node_modules`. Data goes to `.cache/pg-test-data` (git-ignored, safe to delete).
-- **Start-up.** [`tests/db/global-setup.ts`](../tests/db/global-setup.ts) starts a temporary server on port 54329. It then applies a small **Supabase shim** ([`tests/db/supabase-shim.sql`](../tests/db/supabase-shim.sql)) followed by **every migration**, in order.
-- **The shim** recreates what Supabase provides:
-  - the `anon`, `authenticated` and `service_role` roles
-  - `auth.users` and `auth.uid()`
-  - the `storage` schema
+- **Start-up.** [`tests/integration/db/global-setup.ts`](../tests/integration/db/global-setup.ts) starts a temporary server on port 54329. It applies a small **Supabase shim** ([`supabase-shim.sql`](../tests/integration/db/supabase-shim.sql)) followed by every migration from `backend/supabase/migrations`.
+- **The shim** recreates what Supabase provides: the `anon`, `authenticated` and `service_role` roles, `auth.users` and `auth.uid()`, and the `storage` schema. It deliberately grants broad default privileges, so the tests prove that the migrations' own `revoke`s work.
+- **Real API roles.** [`helpers.ts`](../tests/integration/db/helpers.ts) runs every statement in a transaction with `set local role authenticated` (or `anon`) and a test user's JWT claims. This is exactly how PostgREST runs the app's queries.
 
-  It deliberately grants broad default privileges, so the tests prove that the migrations' own `revoke`s work.
-- **Real API roles.** Each test acts as a real API role. [`tests/db/helpers.ts`](../tests/db/helpers.ts) runs every statement in a transaction with `set local role authenticated` (or `anon`) and the JWT claims of a test user. This is exactly how PostgREST runs queries for the app, so RLS, column grants and triggers are all exercised.
-- **Isolated data.** Every test creates its own users and spaces with random emails. Nothing touches the hosted Supabase project or real user data.
+## What is covered
 
-## What is covered (112 tests)
-
-### Database ([`tests/db/`](../tests/db))
+### Database tests: [`tests/integration/db/`](../tests/integration/db) (81)
 
 | File | Tests | Covers |
 | --- | --- | --- |
@@ -93,51 +109,119 @@ The database tests run against a **real PostgreSQL 17**, not mocks.
 - **Availability protection:** availability that has accepted bookings is protected.
 - **Privacy:** the public schedule doesn't leak personal data. Profile contact visibility follows the booking relationship, and requesters keep access to their booking history.
 
-### Unit ([`src/**/*.test.ts`](../src))
+### Live API tests: [`tests/integration/live/`](../tests/integration/live) (32)
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `src/lib/schedule.test.ts` | 7 | Time-window arithmetic: merging, subtracting, free windows per date, start and end options, "not before now" |
-| `src/features/validation.test.ts` | 24 | The open-redirect guard (`safeNextPath`); sign-up never accepts `admin`; password rules; booking, space and availability form validation; parsing of untrusted `/explore` URL params; collection presets; mapping filters to RPC arguments |
+| `auth.live.test.ts` | 7 | See below |
+| `spaces-storage.live.test.ts` | 11 | See below |
+| `bookings.live.test.ts` | 9 | See below |
+| `organizations-favorites.live.test.ts` | 5 | See below |
 
-## Latest results
+**`auth.live.test.ts`**
 
-Run on 22 Dec 2026:
+- The project requires email confirmation, and an unconfirmed account can't sign in.
+- Sign-up creates the profile and roles, honouring the chosen provider role.
+- `admin` in the sign-up metadata is ignored.
+- Self-escalation to admin through the API is blocked.
+- Profiles are invisible to anonymous visitors and strangers.
+- After sign-out, access is gone.
 
-```
-Test Files  7 passed (7)
-     Tests  112 passed (112)
-```
+**`spaces-storage.live.test.ts`**
 
-- `npm run typecheck`, `npm run lint` and `npm run build` pass. The build compiles 29 routes.
-- `npm run db:verify` applies all 9 migrations cleanly.
+- Only the owner role can list personal spaces, and only as themselves.
+- The women-features row is created automatically, and owners can't verify it themselves.
+- Search finds the space, including with the women filters.
+- Drafts are hidden.
+- Non-managers can't edit or delete a space.
+- The exact address is private.
+- Unpublishing and republishing work.
+- A photo upload is publicly viewable (HTTP 200).
+- Uploads into another owner's folder, and uploads of the wrong file type, are refused.
+- Strangers can't delete photos.
+- Profile photos are limited to the user's own folder.
 
-### Smoke test
+**`bookings.live.test.ts`**
 
-A smoke test of the production server (`next start`) gave:
+- A pending request is visible to the requester and the owner, not to strangers.
+- Requests are refused outside availability, over capacity, for resources the space doesn't offer, and during blocked periods.
+- Requesters can't change the status.
+- Only the owner decides.
+- **Concurrency:** two simultaneous overlapping accepts on the hosted database, and exactly one succeeds ("already been booked").
+- The public schedule has no personal data.
+- Cancelling releases the slot.
+- An owner cancellation needs a reason.
+- The address is shared only after acceptance.
 
-- **Every public and auth page renders.**
-- **Protected pages redirect** to `/login?next=…`.
-- **Unknown IDs** show the not-found page.
-- **The hosted project isn't migrated yet.** Queries that need its tables fail, and the pages fall back to empty states without crashing.
+**`organizations-favorites.live.test.ts`**
 
-## Not yet tested
+- A representative creates an organisation and becomes its owner.
+- The organisation stays private until it publishes a space.
+- A member added as manager can list a space for the organisation.
+- Outsiders can't edit or add members.
+- Favourites are private.
 
-These need the migrations applied to the hosted Supabase project first (see the README, step 4):
+### Browser tests (e2e): [`tests/e2e/`](../tests/e2e) (9)
 
-- **End-to-end browser tests** (Playwright is installed but no suites are written yet):
-  - sign-up with email confirmation
-  - listing a space with photo upload to Supabase Storage
-  - requesting a booking and accepting it
-- **Live checks against Supabase Auth and Storage.** The database tests cover the same rules at the SQL level, but not the hosted services themselves.
+The tests run against `next start` on port 3100 with the real Supabase project. Four temporary accounts are used: an owner, a seeker, an organisation representative, and an admin granted out-of-band.
 
-**Suggested manual test pass after `npm run db:push -- --apply`:**
+| Spec | Covers |
+| --- | --- |
+| `auth.spec.ts` (6) | See below |
+| `owner-listing.spec.ts` (1) | Create and publish a space through the form; upload a photo; add availability slots. The public page shows the city but not the street address. |
+| `booking-flow.spec.ts` (1) | See below |
+| `favorites.spec.ts` (1) | Save a space (confirmed by the server); it appears in `/dashboard/favorites` |
 
-1. Register as a seeker, a space owner and an organisation representative (three accounts). Confirm each email.
-2. As the owner, list a space, upload photos, add availability for next week, and publish.
-3. As the seeker, find the space with search and filters, and request a time.
-4. As the owner, accept the request. Check that the seeker now sees the address and the owner's contact details.
-5. Try requesting the same time again and check that it isn't offered.
-6. Cancel the booking and check that the time slot is offered again.
-7. As the representative, create an organisation, add the owner as a manager, and list a space under the organisation.
-8. Run `npm run admin:grant -- <your email>` and open `/admin`.
+**`auth.spec.ts`**
+
+- Registration offers exactly 3 account types and no admin type.
+- Client-side validation messages appear.
+- A wrong password shows "Incorrect email or password."
+- A protected page redirects to sign-in and returns there afterwards.
+- Signed-in users opening an auth page go to the requested page, query string included. A non-same-site `next` falls back to `/dashboard`.
+- The dashboard greets the user by name.
+- Sign-out ends the session.
+- `/admin` is denied to a seeker and shown to the admin.
+
+**`booking-flow.spec.ts`**
+
+1. The seeker searches on `/explore` and opens the space. The address is hidden.
+2. The calendar offers only open dates.
+3. The seeker requests 10:00 AM to 12:00 PM, and the request shows as Pending.
+4. The owner accepts in a separate browser session.
+5. The seeker sees Accepted, and now the address.
+
+Browsers are installed inside the repository at `.cache/ms-playwright` (git-ignored; run `npx playwright install chromium` once). On failure, Playwright keeps a screenshot and trace in `test-results/`.
+
+### Unit tests: [`tests/unit/`](../tests/unit) (31)
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `schedule.test.ts` | 7 | Time-window arithmetic: merging, subtracting, free windows per date, start and end options, "not before now" |
+| `validation.test.ts` | 24 | The open-redirect guard (`safeNextPath`); sign-up never accepts `admin`; password rules; booking, space and availability form validation; parsing of untrusted `/explore` URL params; collection presets; mapping filters to RPC arguments |
+
+## Latest results (22 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm test` (unit and database) | 7 files, **112/112 passed** (about 32 s) |
+| `npm run test:live` | 4 files, **32/32 passed** (about 105 s) |
+| Playwright e2e | **9/9 passed** (about 1.9 min). The 8 original tests also passed on two earlier consecutive runs. |
+| `npm run typecheck`, `npm run lint` | Pass (frontend and tooling) |
+| `npm run build` | Pass |
+| `npm run db:verify` | All 9 migrations apply cleanly |
+| `npm run db:inspect` (hosted) | All checks passed |
+| Remote rows left after the test runs | 0 users, 0 spaces, 0 bookings, 0 organisations, 0 files |
+
+### Issues found by these tests and fixed
+
+- **A space's street address was readable through the public API.** Fixed in migration `…000900_space_location_privacy` with column privileges and `get_space_location()`.
+- **Two e2e tests were flaky, and both were test races, not app bugs:**
+  - The favourites test navigated away before the optimistic "Saved" state was confirmed by the server. It now waits for the confirmation toast.
+  - The photo test attached a file before the page had hydrated. It now waits for the page to settle.
+
+## Manual checks still recommended
+
+1. **Email links.** After setting the Auth URL configuration (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)), register with a real inbox. Confirm the email link signs you in, and that the "Forgot password" link lets you set a new password.
+2. **Phones.** Check the layouts on a real phone. The e2e tests run at desktop size.
+3. **Organisations in the browser.** Create an organisation, add a member by email, and list a space for it through the UI. This is verified at API level only.

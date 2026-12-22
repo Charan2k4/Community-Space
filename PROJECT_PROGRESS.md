@@ -1,6 +1,12 @@
 # Project progress
 
-Status values: **NOT STARTED** · **IN PROGRESS** · **IMPLEMENTED** (code written and builds) · **TESTED** (verified by automated tests) · **COMPLETED** (tested *and* verified live on the hosted Supabase project)
+Status values:
+
+- **NOT STARTED**
+- **IN PROGRESS**
+- **IMPLEMENTED**: code written; it builds and renders
+- **TESTED**: verified by automated tests on a local PostgreSQL 17 (unit or database tests)
+- **COMPLETED**: tested *and* verified on the hosted Supabase project, by the live API tests or the browser end-to-end tests
 
 _Last updated: 22 Dec 2026_
 
@@ -8,105 +14,118 @@ _Last updated: 22 Dec 2026_
 
 | Checkpoint | Status | Notes |
 | --- | --- | --- |
-| 1. Foundation, database and authentication | **TESTED** | Auth pages need a live check once the database is migrated |
-| 2. Main interface and dashboards | **IMPLEMENTED** | Builds, renders and redirects correctly. UI flows not yet run end-to-end. |
-| 3. Space listing and organisation management | **TESTED** (database rules) · UI **IMPLEMENTED** | Photo upload needs a live Storage check |
-| 4. Discovery, search and women-focused features | **TESTED** (search engine) · UI **IMPLEMENTED** | |
-| 5. Availability and booking management | **TESTED** (booking engine, including concurrency) · UI **IMPLEMENTED** | |
+| 1. Foundation, database and authentication | **COMPLETED** | The email-link steps (confirmation and password reset) are IMPLEMENTED, not yet exercised automatically. See below. |
+| 2. Main interface and dashboards | **COMPLETED** (core flows) | The landing page, the admin page details and responsive layouts are IMPLEMENTED, not yet checked on real devices. |
+| 3. Space listing and organisation management | **COMPLETED** | Organisation management is verified through the live API, not through the browser. |
+| 4. Discovery, search and women-focused features | **COMPLETED** | |
+| 5. Availability and booking management | **COMPLETED** | Includes concurrent acceptance on the hosted database |
 | 6–8 | NOT STARTED | Out of scope for this phase |
 
-**Why nothing is COMPLETED yet:**
+**Verification on the hosted project (`ctlsjygyxlhwvszsppht`), 22 Dec 2026:**
 
-- All 9 database migrations are written and verified on PostgreSQL 17 by 112 automated tests.
-- They have **not yet been applied to the hosted Supabase project** (`ctlsjygyxlhwvszsppht`). That needs the database password.
-- **To finish:**
-  1. Put the Session-pooler URI in `SUPABASE_DB_URL` in `.env.local`.
-  2. Run `npm run db:push -- --apply`.
-  3. Run the manual test pass in [docs/TESTING.md](docs/TESTING.md).
+- **Migrations:** all 9 applied with `npm run db:push -- --apply`.
+- **Health report:** `npm run db:inspect` passes every check:
+  - 12 tables, all with RLS
+  - 33 table policies and 8 storage policies
+  - the expected constraints, grants and buckets
+- **Types:** types generated from the live database are identical to those generated from the migrations, so there is no drift.
+- **Live API tests:** 32/32 pass.
+- **Browser tests:** 9/9 pass (Playwright, production build).
+- **Clean-up:** after each run the hosted project holds 0 test users, spaces, bookings, organisations and files.
 
-  After that, the checkpoints can move to COMPLETED.
+Details and commands: [docs/TESTING.md](docs/TESTING.md).
 
 ---
 
 ## Checkpoint 1: Project foundation, database design and authentication
 
-| # | Item | Status | Where |
+| # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | App structure and user roles (seeker, owner, organisation representative, admin) | TESTED | `src/features/*`, `user_roles`, [docs/DATABASE.md](docs/DATABASE.md) |
-| 2 | Next.js and Supabase connection (`@supabase/ssr`, session refresh in `proxy.ts`) | IMPLEMENTED | `src/lib/supabase/*`, `src/proxy.ts` |
-| 3 | Schema for users, organisations, spaces, bookings, availability | TESTED | `supabase/migrations/` |
-| 4 | Supabase Auth: email/password with email confirmation and password reset | IMPLEMENTED | `src/features/auth/*`, `src/app/auth/confirm` |
-| 5 | Registration (separate flows for seeker, owner and organisation), login, logout | IMPLEMENTED | `/register?as=…`, `/login` |
-| 6 | Profiles and role-based access. Admin can't be self-assigned. | TESTED | `auth-roles.test.ts`, `/dashboard/profile` |
-| 7 | Row Level Security on every table, column grants, private helper schema | TESTED | `…000600_…`, `…000900_…`, all database tests |
+| 1 | Monorepo structure (frontend, backend, tests, scripts, docs) and user roles (seeker, owner, organisation representative, admin) | COMPLETED | [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md), `user_roles`, live `auth.live.test.ts` |
+| 2 | Next.js ↔ Supabase connection (`@supabase/ssr`, session refresh in `proxy.ts`) | COMPLETED | e2e: sign-in, protected-route redirect, sign-out |
+| 3 | Schema for users, organisations, spaces, bookings, availability | COMPLETED | Applied remotely; `db:inspect` |
+| 4 | Supabase Auth: email/password, email confirmation required | COMPLETED | Live: confirmation is required, and unconfirmed accounts can't sign in |
+| 4a | Email confirmation link and password-reset link handling (`/auth/confirm`) | IMPLEMENTED | Not automated, to avoid sending real emails. Needs a manual check after the Auth URL settings in [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). |
+| 5 | Registration (separate flows for seeker, owner and organisation), login, logout | COMPLETED | e2e: role tabs, validation, login errors, sign-out. Live: sign-up trigger creates profile and roles. |
+| 6 | Profiles and role-based access. Admin can't be self-assigned. | COMPLETED | Live: admin in sign-up metadata is ignored, and self-escalation is blocked. e2e: `/admin` is denied to a seeker and allowed for a granted admin. |
+| 7 | Row Level Security on every table, column grants, private helper schema | COMPLETED | `db:inspect`; live privacy tests; 81 database tests |
 
 ## Checkpoint 2: Main interface and user dashboards
 
-| # | Item | Status | Where |
+| # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Landing page (hero search, categories, featured and women-friendly spaces, live stats, how it works) | IMPLEMENTED | `src/app/(site)/page.tsx` |
-| 2 | Navigation: Home, Explore Spaces, How It Works, My Requests, List a Space (role-aware, mobile menu) | IMPLEMENTED | `src/components/layout/*` |
-| 3 | Separate seeker and owner interfaces | IMPLEMENTED | Dashboard navigation groups by role |
-| 4 | Seeker dashboard (overview, requests, favourites) | IMPLEMENTED | `/dashboard`, `/dashboard/requests`, `/dashboard/favorites` |
-| 5 | Owner dashboard (spaces, incoming requests, upcoming bookings) | IMPLEMENTED | `/dashboard/spaces`, `/dashboard/bookings` |
-| 6 | Initial admin dashboard (admin-only, platform stats, low-cost thresholds) | IMPLEMENTED | `/admin` |
-| 7 | Responsive layouts (mobile-first; sidebar on desktop, scrolling nav chips on mobile) | IMPLEMENTED | Checked in code; needs a visual check on real devices |
+| 1 | Landing page (hero search, categories, featured and women-friendly spaces, live stats, how it works) | IMPLEMENTED | Renders in the production build; no automated assertions on its content |
+| 2 | Navigation: Home, Explore Spaces, How It Works, My Requests, List a Space (role-aware, mobile menu) | COMPLETED | Used throughout the e2e tests |
+| 3 | Separate seeker and owner interfaces | COMPLETED | e2e: the owner manages listings and bookings; the seeker manages requests and favourites |
+| 4 | Seeker dashboard (overview, requests, favourites) | COMPLETED | e2e: greeting, request detail, favourites list |
+| 5 | Owner dashboard (spaces, incoming requests, upcoming bookings) | COMPLETED | e2e: space overview, photos, availability, booking decision |
+| 6 | Initial admin dashboard (admin-only, platform stats, low-cost thresholds) | COMPLETED (access control) · IMPLEMENTED (content) | e2e: admin access allowed and denied |
+| 7 | Responsive layouts (mobile-first; sidebar on desktop, scrolling nav chips on mobile) | IMPLEMENTED | e2e runs at desktop size only. Needs a visual check on phones. |
 
 ## Checkpoint 3: Space listing and organisation management
 
-| # | Item | Status | Where |
+| # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Create and list spaces (draft or publish) | TESTED | `spaces-storage.test.ts`, `/dashboard/spaces/new` |
-| 2 | Name, category, description, location, time zone | TESTED | `spaceDetailsSchema`, database checks |
-| 3 | Capacity, purposes, facilities, resources, pricing (free, discounted, paid), usage rules | TESTED | `spaces_pricing_consistent`, `validation.test.ts` |
-| 4 | Photo uploads to Supabase Storage (max 10, 5 MB, reorder, cover, delete) | TESTED (policies) · IMPLEMENTED (UI) | `space-photos` bucket, `/dashboard/spaces/[id]/photos` |
-| 5 | Edit and manage listings (publish, unpublish, safe delete or archive) | TESTED | `delete_space()`, `/dashboard/spaces/[id]` |
-| 6 | Organisation profiles (NGO, housing society, college…), public page | TESTED | `organizations.test.ts`, `/organizations/[id]` |
-| 7 | Representatives and managers manage organisation spaces; member roles | TESTED | Organisation RPCs, `/dashboard/organizations/[id]` |
+| 1 | Create and list spaces (draft or publish) | COMPLETED | e2e: create and publish through the form. Live: only the owner role can list; drafts are hidden. |
+| 2 | Name, category, description, location, time zone | COMPLETED | e2e form; validation tests |
+| 3 | Capacity, purposes, facilities, resources, pricing (free, discounted, paid), usage rules | COMPLETED | Live capacity and resource checks; database pricing checks |
+| 4 | Photo uploads to Supabase Storage (max 10, 5 MB, reorder, cover, delete) | COMPLETED (upload, access rules) · TESTED (limit, reorder) | e2e upload. Live: public URL, foreign folder and wrong type refused, strangers can't delete. |
+| 5 | Edit and manage listings (publish, unpublish, safe delete or archive) | COMPLETED | Live: unpublish and republish, non-manager edit and delete blocked. Database: archive on delete. |
+| 6 | Organisation profiles (NGO, housing society, college…), public page | COMPLETED (API) · IMPLEMENTED (UI) | Live `organizations-favorites.live.test.ts` |
+| 7 | Representatives and managers manage organisation spaces; member roles | COMPLETED (API) · IMPLEMENTED (UI) | Live: a manager lists for the organisation; outsiders are blocked |
 
 ## Checkpoint 4: Space discovery, search and women-focused features
 
-| # | Item | Status | Where |
+| # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Explore directory with paging | TESTED | `search_spaces()`, `/explore` |
-| 2 | Search by name, location, neighbourhood, activity | TESTED | `search.test.ts` |
-| 3 | Filters: location, category, availability on a date, price tiers, facilities, capacity | TESTED | `search.test.ts`, `validation.test.ts` |
-| 4 | Space detail pages | IMPLEMENTED | `/spaces/[id]` |
-| 5 | Owner and organisation info (privacy-safe host card, organisation card) | TESTED | `get_space_host()`, profile visibility tests |
-| 6 | Women-friendly and women-only categories, collections | TESTED | `?collection=women`, `women-ngo` |
-| 7 | Women-specific filters: washroom, childcare, hygiene, privacy, security | TESTED | `search.test.ts` |
-| 8 | Women-led badge, women-focused activities, affordable filter (configurable low-cost thresholds) | TESTED | `platform_settings`, `is_low_cost()` |
+| 1 | Explore directory with paging | COMPLETED | e2e search on `/explore`; database paging tests |
+| 2 | Search by name, location, neighbourhood, activity | COMPLETED | e2e name search; live search; database search tests |
+| 3 | Filters: location, category, availability on a date, price tiers, facilities, capacity | COMPLETED | Live search with filters; 14 database search tests |
+| 4 | Space detail pages | COMPLETED | e2e: public page shows the city but not the street address |
+| 5 | Owner and organisation info (privacy-safe host card, organisation card) | COMPLETED | Live profile privacy; `get_space_host()` |
+| 6 | Women-friendly and women-only categories, collections | COMPLETED | Live women filters |
+| 7 | Women-specific filters: washroom, childcare, hygiene, privacy, security | COMPLETED | Live women filters; database tests |
+| 8 | Women-led badge, women-focused activities, affordable filter (configurable low-cost thresholds) | COMPLETED | Settings row seeded remotely; database tests |
+| 9 | Favourites | COMPLETED | e2e save and list; live privacy |
 
-Women-focused labels show as **self-reported** until verified. The verification workflow is Checkpoint 6.
+Women-focused labels show as **self-reported** until verified. Verification is Checkpoint 6, and live tests confirm that owners can't mark them verified themselves.
 
 ## Checkpoint 5: Availability and booking management
 
-| # | Item | Status | Where |
+| # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Owners define dates and time slots (bulk: date range × weekdays × up to 6 slots) | TESTED | `space_availability`, `/dashboard/spaces/[id]/availability` |
-| 2 | Block dates or times (whole day or partial) | TESTED | `space_unavailable_periods` |
-| 3 | Booking request form (only open times can be picked) | IMPLEMENTED | `booking-request-form.tsx` |
-| 4 | Date, start and end time, purpose, activity description, attendees | TESTED | `validate_booking_insert` |
-| 5 | Resources and optional note | TESTED | Resources must be offered by the space |
-| 6 | Requests stored as Pending (client-supplied status ignored) | TESTED | `bookings.test.ts` |
-| 7 | Accept or reject with an optional response | TESTED | `decide_booking()` |
-| 8 | Status tracking (pending, accepted, rejected, cancelled, expired) | IMPLEMENTED | `/dashboard/requests`, booking detail page |
-| 9 | No overlapping accepted bookings, including under concurrency | TESTED | Exclusion constraint, row locks, concurrency tests |
-| 10 | Availability updates on accept, reject and cancel; accepted bookings protected | TESTED | `get_space_schedule()`, cancellation tests |
+| 1 | Owners define dates and time slots (date range × weekdays × up to 6 slots) | COMPLETED | e2e "Add slots" |
+| 2 | Block dates or times (whole day or partial) | COMPLETED | Live: requests in blocked periods are refused |
+| 3 | Booking request form (only open times can be picked) | COMPLETED | e2e: calendar offers only open dates; request sent |
+| 4 | Date, start and end time, purpose, activity description, attendees | COMPLETED | e2e form; live validation |
+| 5 | Resources and optional note | COMPLETED | Live: unknown resources are refused |
+| 6 | Requests stored as Pending (client-supplied status ignored) | COMPLETED | Live: pending; requesters can't change status |
+| 7 | Accept or reject with an optional response | COMPLETED | e2e accept; live: only the owner decides |
+| 8 | Status tracking (pending, accepted, rejected, cancelled, expired) | COMPLETED | e2e: Pending, then Accepted in both dashboards |
+| 9 | No overlapping accepted bookings, including under concurrency | COMPLETED | Live: two simultaneous accepts, exactly one succeeds. Database: lock-wait and constraint tests. |
+| 10 | Availability updates on accept, reject and cancel; accepted bookings protected | COMPLETED | Live: public schedule shows booked time without personal data; cancelling releases the slot |
+| 11 | Address shared only after acceptance | COMPLETED | e2e and live |
 
 ---
 
-## Decisions made along the way
+## Decisions
 
-- **One `.env.local`.** Next.js serves both the browser app and the server code, so there are no separate frontend and backend env files. Only `NEXT_PUBLIC_*` variables reach the browser. The service-role key is only used by the `admin:grant` script.
-- **Location privacy** (added late in this phase): the public API can't read a space's street address, postal code or coordinates. They are revealed only to managers, admins and requesters with an accepted booking (`get_space_location()`).
-- **Docker-free database tests.** Embedded PostgreSQL 17 replaces `supabase start`. The development machine's C: drive is almost full, and Docker's disk image lives there.
-- **Organisation documents bucket not created.** It belongs to the Checkpoint 6 verification workflow and must be private.
+- **Monorepo layout.**
+  - `frontend/` is the Next.js app.
+  - `backend/supabase/` is the Supabase CLI project, holding the database as migrations.
+  - Tooling and tests live at the root.
+
+  Details: [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md).
+- **Two env files.** `frontend/.env.local` holds only browser-safe values. `backend/.env.local` holds the service-role key and database URL, which only scripts and tests read.
+- **Location privacy.** The public API can't read a space's street address, postal code or coordinates. They are revealed only to managers, admins and requesters with an accepted booking (`get_space_location()`).
+- **Docker-free database tests.** Embedded PostgreSQL 17 replaces `supabase start`, because the machine's C: drive is almost full.
+- **Live tests use temporary accounts only.** Accounts are pre-confirmed with the admin API, so no emails are sent. Their addresses start with `cs-live-test-` at `example.com`, and every row they create is deleted afterwards. No real user data is touched.
+- **The organisation documents bucket is not created.** It belongs to the Checkpoint 6 verification workflow and must be private.
 
 ## Known limitations and next steps
 
-- Apply the migrations to the hosted project (`npm run db:push -- --apply`), then run the manual test pass.
-- Add Playwright end-to-end tests for sign-up, listing and booking once the hosted database exists.
-- Configure custom SMTP in Supabase. The built-in sender allows only a few emails per hour.
-- Booking notifications (in-app or email) are Checkpoint 6. Until then, users see status changes in their dashboards.
-- Expired pending requests are shown as "Expired" but stay `pending` in the database. A scheduled clean-up job could be added later.
+- **Supabase Auth URL configuration and email templates.** These must be set in the dashboard by the project owner (see [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)). Until then, confirmation links point to the project's default Site URL.
+- **Custom SMTP.** Configure it before real users sign up. The built-in sender allows only a few emails per hour.
+- **Photo URLs.** `space-photos` is a public bucket. A photo uploaded to a draft listing can be opened by anyone who has its exact (random) URL, though it is never listed or searchable.
+- **Notifications.** Booking notifications (in-app or email) are Checkpoint 6. Until then, users see status changes in their dashboards.
+- **Expired requests.** Expired pending requests are shown as "Expired" but stay `pending` in the database. A scheduled clean-up job could be added later.

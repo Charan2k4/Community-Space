@@ -46,6 +46,15 @@ test.describe("Checkpoint 1 · authentication and access", () => {
     await expect(page.getByRole("heading", { name: "Favourites" })).toBeVisible();
   });
 
+  test("signed-in users skip the auth pages and land on the requested page, query string included", async ({ page }) => {
+    const { seeker } = users();
+    await login(page, seeker);
+    await page.goto(`/login?next=${encodeURIComponent("/explore?q=hall")}`);
+    await expect(page).toHaveURL(/\/explore\?q=hall$/);
+    await page.goto(`/register?next=${encodeURIComponent("//evil.example")}`);
+    await expect(page).toHaveURL(/localhost:\d+\/dashboard$/);
+  });
+
   test("dashboard greets the user and sign-out ends the session", async ({ page }) => {
     const { seeker } = users();
     await login(page, seeker);

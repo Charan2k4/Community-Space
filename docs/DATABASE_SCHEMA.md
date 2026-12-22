@@ -1,6 +1,6 @@
 # Database design
 
-The whole database is defined by the SQL files in [`supabase/migrations/`](../supabase/migrations). They run in filename order:
+The whole database is defined by the SQL files in [`backend/supabase/migrations/`](../backend/supabase/migrations). They run in filename order. **All 9 are applied to the hosted project** `ctlsjygyxlhwvszsppht` (PostgreSQL 17); `npm run db:inspect` checks the live state.
 
 | Migration | Contents |
 | --- | --- |
@@ -14,7 +14,7 @@ The whole database is defined by the SQL files in [`supabase/migrations/`](../su
 | `…000800_storage` | Storage buckets and storage policies |
 | `…000900_space_location_privacy` | Hides a space's exact address and coordinates from the public API; adds `get_space_location()` |
 
-Apply them with `npm run db:push` (see the README). Test them locally with `npm run db:verify` and `npm run test:db`.
+Apply new migrations with `npm run db:push -- --apply` (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)). Test them locally first with `npm run db:verify` and `npm run test:db`.
 
 ## Tables and relationships
 
@@ -105,84 +105,34 @@ Writes are limited to the right people and the right columns. For example, a use
 
 ## Booking engine
 
-### Storage and time zones
+### Storage
 
-- A booking stores `booking_date`, `start_time` and `end_time` as **wall-clock values in the space's `timezone`** (default `Asia/Kolkata`).
-- A generated column `slot tsrange` combines them for range maths. `24:00` is allowed as an end time, meaning midnight.
-- "Today" and "now" are always computed in the space's time zone (`private.space_local_now()`), so a booking made from another country can't slip into the past.
-
-### Rules checked when a request is inserted
-
-These live in the `validate_booking_insert` trigger. Each failure gives a friendly message:
-
-1. Start before end. At least 15 minutes long.
-2. The date is in the future in the space's time zone, and at most 365 days ahead.
-3. The space is published, and the requester doesn't manage it.
-4. Attendees ≤ capacity. Requested resources are a subset of the space's resources.
-5. The whole time range is covered by open availability slots.
-6. It doesn't overlap a blocked period or an accepted booking.
-7. The status is forced to `pending`. Booking on behalf of an organisation requires membership.
-
-### Constraints that make the rules unbreakable
-
-| Constraint | Guarantees |
-| --- | --- |
-| `bookings_no_overlapping_accepted` (exclusion, `WHERE status = 'accepted'`) | Two accepted bookings for the same space can never overlap. This holds even if application code has a bug. |
-| `bookings_no_duplicate_pending` | The same person can't have two overlapping pending requests for one space |
-| `space_availability_no_overlap` | Availability slots of a space don't overlap |
-| `bookings_valid_range`, `bookings_min_duration` | Sane time ranges |
-
-### Accepting or rejecting: `decide_booking(id, decision, response)`
-
-- **Lock ordering.** It locks the booking row first, then the space row (`FOR UPDATE`). Two managers accepting overlapping requests at the same moment are therefore processed one after another. The second sees the first's acceptance and gets "This time slot has already been booked."
-- **Accept.** It re-checks the request is still pending, still in the future, still inside availability, not blocked and not overlapping. If the exclusion constraint fires anyway, the error is turned into the same friendly message.
-- **Hidden existence.** "Not found" and "not allowed" return the same error, so outsiders can't probe booking IDs.
-
-### Cancelling: `cancel_booking(id, reason)`
-
-- The requester can cancel a pending or accepted booking before it starts.
-- A manager can cancel an accepted booking before it starts, and must give a reason.
-- Cancelling an accepted booking releases the slot immediately, because the exclusion constraint only covers accepted rows.
-
-### Protecting accepted bookings
-
-- Availability slots that contain upcoming accepted bookings can't be deleted, shortened or switched off.
-- New blocked periods can't overlap accepted bookings.
-
-### The public schedule: `get_space_schedule(space, from, to)`
-
-- Returns at most 120 days of `available`, `blocked` and `booked` segments for a published space.
-- It never includes who booked, the purpose, or blocked-period notes.
-
-## Discovery
-
-`search_spaces(...)` is `SECURITY DEFINER` and only ever returns **published** spaces. It supports:
-
-- full-text search with ranking (weights: name, then location, then description)
-- location matching (case-insensitive, with LIKE wildcards escaped)
-- category, purpose and facility filters
-- minimum capacity
-- availability on a date
-- price tiers (`free`, `discounted`, `low_cost`, `paid`). Low cost means a paid price at or below `platform_settings.affordability`.
-- every women-focused flag
-- organisation
-- sorting
-- paging (`p_limit` is capped at 50; `total_count` is returned)
-
-## Storage
-
-| Bucket | Public read | Who can write | Limits |
+| Bucket | Bucket type | Who can upload, replace or delete | Limits |
 | --- | --- | --- | --- |
-| `space-photos` | Files of spaces the reader may view | Managers of the space whose ID is the first folder of the path | 5 MB; JPG, PNG, WebP |
-| `profile-photos` | Yes | Only the user, inside the folder named with their user ID | 2 MB; JPG, PNG, WebP |
+| `space-photos` | Public | Managers of the space whose ID is the first folder of the path (`{space_id}/{uuid}.{ext}`) | 5 MB; JPG, PNG, WebP |
+| `profile-photos` | Public | Only the user, inside the folder named with their user ID | 2 MB; JPG, PNG, WebP |
+
+**What "public" means here.**
+
+- **Why public.** Listing photos are meant to be seen by everyone, so they are served from Supabase's CDN by public URL. This works with `next/image`.
+- **Listing through the API.** The storage `SELECT` policy limits it to files of spaces the reader may view.
+- **Direct URLs.** A public URL is not protected by policies. A photo uploaded while a listing is still a draft can be opened by anyone who has its exact URL. File names are random UUIDs and are never published for drafts.
 
 **No bucket exists for organisation documents yet.**
 
 - Verification uploads belong to Checkpoint 6.
-- When added, that bucket must be **private**, readable only by the organisation's admins and platform admins.
+- When added, the `organization-documents` bucket must be **private** and served with short-lived signed URLs, readable only by the organisation's admins and platform admins.
 
-## Not yet applied to the hosted project
+## Live state
 
-The migrations have been verified against PostgreSQL 17 locally, as part of the automated tests.
+The hosted project was empty before the migrations were applied. Only the pre-existing event trigger `ensure_rls` (function `public.rls_auto_enable`) existed. It enables RLS on new tables in `public`, is compatible with these migrations, and was left untouched.
 
-At the time of writing they have **not** been applied to the Supabase project `ctlsjygyxlhwvszsppht`, because applying them requires the database password. To apply them, fill in `SUPABASE_DB_URL` in `.env.local` and run `npm run db:push -- --apply`.
+`npm run db:inspect` (22 Dec 2026) reports:
+
+- **Tables and policies:** 12 tables, all with RLS enabled and 33 policies.
+- **Constraints:** the 5 key constraints, including `bookings_no_overlapping_accepted`, are present.
+- **Function privileges:** `anon` may execute only `search_spaces`, `get_space_schedule`, `get_space_host` and `is_low_cost`.
+- **Column privileges:** the location columns are not readable by `anon` or `authenticated`.
+- **Sign-up trigger:** `on_auth_user_created` is installed.
+- **Storage:** both buckets exist with their limits, along with 8 storage policies.
+- **Settings:** the affordability settings row is seeded.

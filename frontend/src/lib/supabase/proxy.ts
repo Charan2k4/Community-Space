@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database.types";
 import { env } from "@/lib/env";
+import { safeNextPath } from "@/features/auth/schemas";
 
 /** Routes that need a signed-in user. Fine-grained checks happen on the server. */
 const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
@@ -49,10 +50,8 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (isSignedIn && GUEST_ONLY.includes(pathname)) {
-    const url = request.nextUrl.clone();
-    const next = request.nextUrl.searchParams.get("next");
-    url.pathname = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-    url.search = "";
+    // Same-site paths only (safeNextPath); resolving against the request keeps the origin and any query string.
+    const url = new URL(safeNextPath(request.nextUrl.searchParams.get("next")), request.url);
     return redirectWithCookies(url, response);
   }
 

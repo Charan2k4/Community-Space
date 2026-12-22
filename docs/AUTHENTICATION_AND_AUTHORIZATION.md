@@ -1,0 +1,84 @@
+# Authentication and authorisation
+
+## Authentication (Supabase Auth)
+
+| Flow | Where | Notes |
+| --- | --- | --- |
+| Register | `/register?as=seeker\|owner\|organization` → `signUp()` | Three tabs, one per public role. The chosen role is sent as `signup_role` in the user metadata. Email confirmation is **required** (project setting, verified by the live tests). |
+| Confirm email | Link → `/auth/confirm` | Accepts both `token_hash` and `type` (the recommended template) and the default PKCE `code` link. After confirmation the user is signed in and sent to `next` (default `/dashboard`). |
+| Sign in | `/login` → `signIn()` | Email and password. Supabase errors are mapped to plain messages, such as "Incorrect email or password." |
+| Sign out | Account menu → `signOut()` | Clears the session cookie and sends the user to `/`. |
+| Forgot password | `/forgot-password` → `requestPasswordReset()` | Always shows the same message, so it doesn't reveal whether an email is registered. The link goes to `/auth/confirm?type=recovery`, then `/update-password`. |
+| Update password | `/update-password` → `updatePassword()` | Requires the recovery session |
+
+**Password rules:** 8–72 characters, with at least one letter and one number (Zod, enforced on the client and the server).
+
+**Open-redirect protection:** `next` parameters pass through `safeNextPath()`. It accepts only same-site paths starting with a single `/`, and anything else falls back to `/dashboard`.
+
+### Sessions
+
+- `@supabase/ssr` keeps the session in HTTP-only cookies.
+- **`proxy.ts`** runs on every page request. It:
+  - refreshes the session
+  - redirects signed-out visitors on `/dashboard/**` and `/admin/**` to `/login?next=…`
+  - sends signed-in users away from `/login`, `/register` and `/forgot-password`
+- **Pages and layouts** call `requireUser()` or `getSessionUser()` (`src/lib/auth.ts`). Identity comes from `supabase.auth.getClaims()`, which verifies the JWT. Roles are always read from the `user_roles` table.
+
+## Roles
+
+| Role | Granted by | Can be self-assigned? |
+| --- | --- | --- |
+| `seeker` | The sign-up trigger, for every account | n/a |
+| `owner` | Sign-up choice, or later from Profile & roles (`add_my_role`) | Yes |
+| `organization_representative` | Sign-up choice, `add_my_role`, or automatically when added to an organisation as manager or above | Yes |
+| `admin` | The platform team only: `npm run admin:grant -- <email>` (service role) or SQL | **No** |
+
+How admin escalation is prevented, with tests confirming each layer against the hosted project:
+
+1. The sign-up trigger (`private.handle_new_user`) accepts only `owner` or `organization_representative` from `signup_role`. Anything else, including `admin`, is ignored.
+2. `authenticated` has **no** insert, update or delete privilege on `user_roles`.
+3. `add_my_role('admin')` raises `42501`.
+4. The admin area checks `user_roles` on the server and shows "Access denied" to non-admins. Every admin query is also filtered by RLS (`private.is_admin()`).
+
+```bash
+npm run admin:grant -- person@example.org            # grant (the person must have registered)
+npm run admin:grant -- person@example.org --revoke   # revoke
+```
+
+## Authorisation (database-enforced)
+
+Every table has RLS. Helper functions in the non-exposed `private` schema decide access:
+
+- `is_admin`
+- `has_role`
+- `org_role`
+- `is_org_member`
+- `is_org_manager`
+- `can_manage_space`
+- `can_view_space`
+- `can_view_profile`
+- `is_space_requester`
+
+| Action | Who may do it |
+| --- | --- |
+| List a personal space | Users with the `owner` role, as themselves only |
+| List an organisation space | Organisation members with role owner, admin or manager |
+| Edit, publish or delete a space; manage photos, slots and blocks | The space's managers: the owner, or the organisation's managers. Admins too. |
+| See drafts | The space's managers and organisation members, and admins |
+| See a space's exact address | Managers, admins, and requesters whose booking was accepted (`get_space_location`) |
+| Request a booking | Any signed-in user, for a published space they don't manage |
+| Accept or reject | The space's managers (`decide_booking`) |
+| Cancel | The requester (pending or accepted, before the start), or a manager (accepted only, with a reason) |
+| See a booking | The requester, the space's managers, members of the organisation it was booked for, admins |
+| See someone's email or phone | The person themselves, admins, and people in a booking or organisation relationship with them (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
+| Verify women-focused claims | Admins only (column privilege and trigger) |
+
+Organisation member roles (owner, admin, manager, member) and their powers are listed in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md#roles-and-permissions).
+
+## Keys and secrets
+
+| Key | Where | Exposure |
+| --- | --- | --- |
+| Publishable key (`sb_publishable_…`) | `frontend/.env.local` as `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public by design. RLS limits what it can do. |
+| Secret / service-role key (`sb_secret_…`) | `backend/.env.local` only | Never in the browser, never prefixed with `NEXT_PUBLIC_`, never in Vercel. Used by `admin:grant` and test setup only. |
+| Database password (inside `SUPABASE_DB_URL`) | `backend/.env.local` only | Used by migration and inspection scripts. Masked in all script output. |

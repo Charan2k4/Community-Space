@@ -5,7 +5,7 @@
 function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(
-      `Missing environment variable ${name}. Copy .env.example to .env.local and fill it in.`,
+      `Missing environment variable ${name}. Copy frontend/.env.example to frontend/.env.local and fill it in.`,
     );
   }
   return value;
