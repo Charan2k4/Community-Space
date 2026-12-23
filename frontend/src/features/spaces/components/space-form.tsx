@@ -8,14 +8,10 @@ import { Loader2, Plus, Save, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { CheckOption, NativeRadio, NativeSelect, NativeSwitch } from "@/components/ui/native-controls";
 import { Textarea } from "@/components/ui/textarea";
 import { FormAlert } from "@/components/common/form-alert";
 import { cn } from "@/lib/utils";
@@ -25,11 +21,10 @@ import {
   PRICING_TYPE_LABELS,
   PRICING_UNIT_LABELS,
   PRIVACY_FEATURE_LABELS,
-  PURPOSE_LABELS,
   SECURITY_FEATURE_LABELS,
   TIMEZONE_OPTIONS,
-  WOMEN_FOCUSED_PURPOSES,
 } from "@/lib/constants";
+import { ACTIVITY_GROUPS, PURPOSE_LABELS } from "@/lib/taxonomy";
 import { createSpace, updateSpace } from "../actions";
 import {
   CATEGORIES,
@@ -37,7 +32,6 @@ import {
   PRICING_TYPES,
   PRICING_UNITS,
   PRIVACY_FEATURES,
-  PURPOSES,
   SECURITY_FEATURES,
   spaceFormSchema,
   type SpaceFormInput,
@@ -113,7 +107,7 @@ export function SpaceForm({
     );
 
   return (
-    <form onSubmit={submit(mode === "create" ? "publish" : "save")} noValidate className="space-y-6">
+    <form onSubmit={submit(mode === "create" ? "publish" : "save")} noValidate>
       <Section title="The basics" description="What is the space and what is it like?">
         <FieldGroup className="gap-4">
           <Field data-invalid={Boolean(e?.spaceName)}>
@@ -126,17 +120,19 @@ export function SpaceForm({
             name="details.category"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="category">Category</FieldLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id="category" className="h-10 w-full sm:w-72" aria-invalid={fieldState.invalid}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c}>{CATEGORY_LABELS[c]}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <FieldLabel htmlFor="category">Type of space</FieldLabel>
+                <NativeSelect
+                  id="category"
+                  containerClassName="sm:w-72"
+                  value={field.value}
+                  onChange={(ev) => field.onChange(ev.currentTarget.value)}
+                  onBlur={field.onBlur}
+                  aria-invalid={fieldState.invalid}
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
+                  ))}
+                </NativeSelect>
                 <FieldError errors={[fieldState.error]} />
               </Field>
             )}
@@ -159,17 +155,18 @@ export function SpaceForm({
               render={({ field }) => (
                 <Field>
                   <FieldLabel htmlFor="organizationId">Listed by</FieldLabel>
-                  <Select value={field.value ?? "personal"} onValueChange={(v) => field.onChange(v === "personal" ? null : v)}>
-                    <SelectTrigger id="organizationId" className="h-10 w-full sm:w-72">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {canListPersonally && <SelectItem value="personal">Me (personal listing)</SelectItem>}
-                      {organizations.map((o) => (
-                        <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <NativeSelect
+                    id="organizationId"
+                    containerClassName="sm:w-72"
+                    value={field.value ?? "personal"}
+                    onChange={(ev) => field.onChange(ev.currentTarget.value === "personal" ? null : ev.currentTarget.value)}
+                    onBlur={field.onBlur}
+                  >
+                    {canListPersonally && <option value="personal">Me (personal listing)</option>}
+                    {organizations.map((o) => (
+                      <option key={o.id} value={o.id}>{o.name}</option>
+                    ))}
+                  </NativeSelect>
                   <FieldDescription>Organisation listings can be managed by its admins and space managers.</FieldDescription>
                 </Field>
               )}
@@ -228,16 +225,17 @@ export function SpaceForm({
             render={({ field }) => (
               <Field>
                 <FieldLabel htmlFor="timezone">Time zone</FieldLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id="timezone" className="h-10 w-full sm:w-72">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TIMEZONE_OPTIONS.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <NativeSelect
+                  id="timezone"
+                  containerClassName="sm:w-72"
+                  value={field.value}
+                  onChange={(ev) => field.onChange(ev.currentTarget.value)}
+                  onBlur={field.onBlur}
+                >
+                  {TIMEZONE_OPTIONS.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </NativeSelect>
                 <FieldDescription>Availability and bookings use the local time of the space.</FieldDescription>
               </Field>
             )}
@@ -252,14 +250,7 @@ export function SpaceForm({
             <Input id="capacity" type="number" min={1} inputMode="numeric" aria-invalid={Boolean(e?.capacity)} {...register("details.capacity", { valueAsNumber: true })} />
             <FieldError errors={[e?.capacity]} />
           </Field>
-          <ChipGroup
-            control={control}
-            name="details.suitablePurposes"
-            legend="Suitable activities"
-            options={PURPOSES.map((p) => ({ value: p, label: PURPOSE_LABELS[p], highlight: WOMEN_FOCUSED_PURPOSES.includes(p) }))}
-            error={e?.suitablePurposes?.message}
-            hint="Highlighted activities appear in the “Spaces for NGOs working with women” collection."
-          />
+          <ActivityGroups control={control} error={e?.suitablePurposes?.message} />
           <CheckboxGrid
             control={control}
             name="details.facilities"
@@ -282,37 +273,38 @@ export function SpaceForm({
             control={control}
             name="details.pricingType"
             render={({ field }) => (
-              <RadioGroup
-                value={field.value}
-                onValueChange={(v) => {
-                  field.onChange(v);
-                  if (v === "free") {
-                    setValue("details.priceAmount", null);
-                    setValue("details.pricingUnit", null);
-                  } else if (!form.getValues("details.pricingUnit")) {
-                    setValue("details.pricingUnit", "hour");
-                  }
-                }}
-                className="grid gap-2 sm:grid-cols-3"
-                aria-label="Pricing type"
-              >
-                {PRICING_TYPES.map((t) => (
-                  <Label
-                    key={t}
-                    htmlFor={`pricing-${t}`}
-                    className={cn(
-                      "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 font-normal transition-colors",
-                      field.value === t ? "border-primary bg-accent/50" : "hover:bg-muted/60",
-                    )}
-                  >
-                    <RadioGroupItem id={`pricing-${t}`} value={t} className="mt-0.5" />
-                    <span className="space-y-0.5">
-                      <span className="block font-medium">{PRICING_TYPE_LABELS[t]}</span>
-                      <span className="block text-xs text-muted-foreground">{PRICING_HINTS[t]}</span>
-                    </span>
-                  </Label>
-                ))}
-              </RadioGroup>
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium">Pricing type</legend>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {PRICING_TYPES.map((t) => (
+                    <label
+                      key={t}
+                      className="flex cursor-pointer items-start gap-3 rounded-md border border-foreground/15 bg-card p-3.5 transition-colors hover:border-foreground/30 has-checked:border-primary has-checked:bg-secondary"
+                    >
+                      <NativeRadio
+                        name="pricingType"
+                        value={t}
+                        checked={field.value === t}
+                        className="mt-0.5"
+                        onBlur={field.onBlur}
+                        onChange={() => {
+                          field.onChange(t);
+                          if (t === "free") {
+                            setValue("details.priceAmount", null);
+                            setValue("details.pricingUnit", null);
+                          } else if (!form.getValues("details.pricingUnit")) {
+                            setValue("details.pricingUnit", "hour");
+                          }
+                        }}
+                      />
+                      <span className="space-y-0.5">
+                        <span className="block text-sm font-medium">{PRICING_TYPE_LABELS[t]}</span>
+                        <span className="block text-xs text-muted-foreground">{PRICING_HINTS[t]}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             )}
           />
           {pricingType !== "free" && (
@@ -336,16 +328,20 @@ export function SpaceForm({
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="pricingUnit">Charged</FieldLabel>
-                    <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                      <SelectTrigger id="pricingUnit" className="h-10 w-full" aria-invalid={fieldState.invalid}>
-                        <SelectValue placeholder="Choose" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {PRICING_UNITS.map((u) => (
-                          <SelectItem key={u} value={u}>{PRICING_UNIT_LABELS[u]}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <NativeSelect
+                      id="pricingUnit"
+                      value={field.value ?? ""}
+                      onChange={(ev) => field.onChange(ev.currentTarget.value || null)}
+                      onBlur={field.onBlur}
+                      aria-invalid={fieldState.invalid}
+                    >
+                      <option value="" disabled>
+                        Choose
+                      </option>
+                      {PRICING_UNITS.map((u) => (
+                        <option key={u} value={u}>{PRICING_UNIT_LABELS[u]}</option>
+                      ))}
+                    </NativeSelect>
                     <FieldError errors={[fieldState.error]} />
                   </Field>
                 )}
@@ -358,7 +354,7 @@ export function SpaceForm({
       <Section
         title="Safety, privacy & women-focused features"
         description="Tell women's groups and NGOs what to expect. These are shown as “self-reported” until the platform verifies them."
-        className="border-women/30"
+        tone="women"
       >
         <FieldGroup className="gap-5">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -400,7 +396,7 @@ export function SpaceForm({
 
       <FormAlert message={serverError} />
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col-reverse gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:justify-end sm:rounded-xl sm:border">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex flex-col-reverse gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:justify-end sm:rounded-lg sm:border">
         {mode === "create" ? (
           <>
             <Button type="button" variant="outline" disabled={pending} onClick={submit("draft")}>
@@ -420,20 +416,38 @@ export function SpaceForm({
   );
 }
 
-function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+function Section({
+  title,
+  description,
+  children,
+  tone = "default",
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  tone?: "default" | "women";
+}) {
+  const id = `section-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle className="font-sans text-base">{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+    <section
+      aria-labelledby={id}
+      className="grid gap-5 border-t border-foreground/10 py-8 first:border-t-0 first:pt-2 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10"
+    >
+      <div className="space-y-1.5">
+        {tone === "women" && <p className="eyebrow text-women-foreground">Women-focused</p>}
+        <h2 id={id} className="text-xl leading-snug">
+          {title}
+        </h2>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+      </div>
+      <div className={cn("min-w-0", tone === "women" && "rounded-lg border-l-2 border-women bg-women-soft/40 p-4 sm:p-5")}>{children}</div>
+    </section>
   );
 }
 
 type ArrayPath = "details.suitablePurposes" | "details.facilities" | "women.privacyFeatures" | "women.securityFeatures";
 
+/** One native checkbox per option (no duplicate hidden inputs). */
 function CheckboxGrid({
   control,
   name,
@@ -454,20 +468,20 @@ function CheckboxGrid({
         return (
           <fieldset>
             <legend className="mb-2 text-sm font-medium">{legend}</legend>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {options.map((o) => {
-                const id = `${name}-${o.value}`;
-                return (
-                  <div key={o.value} className="flex items-center gap-2">
-                    <Checkbox
-                      id={id}
-                      checked={value.includes(o.value)}
-                      onCheckedChange={(c) => field.onChange(c ? [...value, o.value] : value.filter((x) => x !== o.value))}
-                    />
-                    <Label htmlFor={id} className="font-normal">{o.label}</Label>
-                  </div>
-                );
-              })}
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {options.map((o) => (
+                <CheckOption
+                  key={o.value}
+                  name={name}
+                  value={o.value}
+                  label={o.label}
+                  checked={value.includes(o.value)}
+                  onBlur={field.onBlur}
+                  onChange={(ev) =>
+                    field.onChange(ev.currentTarget.checked ? [...value, o.value] : value.filter((x) => x !== o.value))
+                  }
+                />
+              ))}
             </div>
           </fieldset>
         );
@@ -476,58 +490,60 @@ function CheckboxGrid({
   );
 }
 
-function ChipGroup({
-  control,
-  name,
-  legend,
-  options,
-  error,
-  hint,
-}: {
-  control: Control<SpaceFormInput>;
-  name: ArrayPath;
-  legend: string;
-  options: { value: string; label: string; highlight?: boolean }[];
-  error?: string;
-  hint?: string;
-}) {
+/** Suitable activities, grouped by the shared taxonomy (lib/taxonomy.ts). */
+function ActivityGroups({ control, error }: { control: Control<SpaceFormInput>; error?: string }) {
   return (
     <Controller
       control={control}
-      name={name}
+      name="details.suitablePurposes"
       render={({ field }) => {
         const value = field.value as string[];
+        const toggle = (purpose: string, on: boolean) =>
+          field.onChange(on ? [...value, purpose] : value.filter((x) => x !== purpose));
         return (
-          <fieldset aria-invalid={Boolean(error)} aria-describedby={error ? `${name}-error` : undefined}>
-            <legend className="mb-2 text-sm font-medium">{legend}</legend>
-            <div className="flex flex-wrap gap-2">
-              {options.map((o) => {
-                const on = value.includes(o.value);
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => field.onChange(on ? value.filter((x) => x !== o.value) : [...value, o.value])}
+          <fieldset aria-describedby={error ? "purposes-error" : "purposes-hint"} className="space-y-4">
+            <legend className="text-sm font-medium">Suitable activities</legend>
+            <p id="purposes-hint" className="-mt-2 text-xs text-muted-foreground">
+              Tick every activity the space suits. Women-focused activities also appear in Spaces for NGOs Working with Women.
+            </p>
+            {ACTIVITY_GROUPS.map((group) => {
+              const headingId = `activity-group-${group.id}`;
+              return (
+                <div
+                  key={group.id}
+                  role="group"
+                  aria-labelledby={headingId}
+                  className={cn("space-y-2", group.tone === "women" && "rounded-lg bg-women-soft/70 p-3 ring-1 ring-women/20")}
+                >
+                  <p
+                    id={headingId}
                     className={cn(
-                      "h-8 rounded-full border px-3 text-sm transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                      on
-                        ? o.highlight
-                          ? "border-women bg-women text-women-foreground"
-                          : "border-primary bg-primary text-primary-foreground"
-                        : o.highlight
-                          ? "border-women/40 bg-women-soft/50 hover:bg-women-soft"
-                          : "bg-card hover:bg-muted",
+                      "text-xs font-semibold tracking-wide uppercase",
+                      group.tone === "women" ? "text-women-foreground" : "text-muted-foreground",
                     )}
                   >
-                    {o.label}
-                  </button>
-                );
-              })}
-            </div>
-            {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
+                    {group.title}
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                    {group.purposes.map((p) => (
+                      <CheckOption
+                        key={p}
+                        tone={group.tone}
+                        name="suitablePurposes"
+                        value={p}
+                        label={PURPOSE_LABELS[p]}
+                        checked={value.includes(p)}
+                        aria-invalid={error ? true : undefined}
+                        onBlur={field.onBlur}
+                        onChange={(ev) => toggle(p, ev.currentTarget.checked)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
             {error && (
-              <p id={`${name}-error`} className="mt-1.5 text-sm text-destructive">
+              <p id="purposes-error" className="text-sm text-destructive">
                 {error}
               </p>
             )}
@@ -559,9 +575,8 @@ function SwitchRow({
       name={name}
       render={({ field }) => (
         <label
-          htmlFor={name}
           className={cn(
-            "flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 transition-colors hover:bg-muted/50",
+            "flex cursor-pointer items-start justify-between gap-3 rounded-md border border-foreground/15 bg-card p-3.5 transition-colors hover:border-foreground/30",
             disabled && "cursor-not-allowed opacity-70",
           )}
         >
@@ -569,11 +584,13 @@ function SwitchRow({
             <span className="block text-sm font-medium">{label}</span>
             {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
           </span>
-          <Switch
-            id={name}
+          <NativeSwitch
+            name={name}
             checked={Boolean(field.value)}
             disabled={disabled}
-            onCheckedChange={(v) => {
+            onBlur={field.onBlur}
+            onChange={(ev) => {
+              const v = ev.currentTarget.checked;
               field.onChange(v);
               onToggle?.(v);
             }}

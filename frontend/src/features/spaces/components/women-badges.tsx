@@ -13,8 +13,10 @@ interface WomenBadgesProps {
 }
 
 /**
- * Women-focused labels. They are shown as "self-reported" unless the platform
- * has actually verified them (verification workflow arrives in Checkpoint 6).
+ * Women-focused labels: berry for women-friendly / women-only, terracotta for
+ * a women-led provider. They are provider-declared ("self-reported") unless the
+ * platform has verified them, in which case a check mark is shown; the full
+ * status is in the tooltip and in the screen-reader text.
  */
 export function WomenBadges({ womenFriendly, womenOnly, womenLed, status, size = "sm", className }: WomenBadgesProps) {
   if (!womenFriendly && !womenOnly && !womenLed) return null;
@@ -42,7 +44,7 @@ export function WomenBadges({ womenFriendly, womenOnly, womenLed, status, size =
         <Badge
           label="Women-led provider"
           icon={<UserRound className="size-3" />}
-          className={cn(base, "bg-marigold-soft text-marigold-foreground ring-1 ring-marigold/30")}
+          className={cn(base, "bg-women-led-soft text-women-led-foreground ring-1 ring-women-led/40")}
           note={verified ? "Verified by the platform" : "Declared by the space provider"}
           verified={verified}
         />

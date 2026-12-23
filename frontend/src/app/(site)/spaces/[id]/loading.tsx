@@ -6,7 +6,7 @@ export default function SpaceLoading() {
       <Skeleton className="mb-4 h-4 w-32" />
       <Skeleton className="mb-2 h-6 w-40" />
       <Skeleton className="mb-6 h-10 w-2/3" />
-      <Skeleton className="aspect-[16/9] w-full rounded-2xl md:aspect-[21/9]" />
+      <Skeleton className="aspect-[16/9] w-full rounded-lg md:aspect-[21/9]" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           <Skeleton className="h-6 w-48" />

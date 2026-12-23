@@ -1,52 +1,30 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Building2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { AccessDenied } from "@/components/common/access-denied";
-import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { SpaceForm } from "@/features/spaces/components/space-form";
+import { ListSpaceOnboarding } from "@/features/spaces/components/list-space-onboarding";
 import { emptySpaceForm } from "@/features/spaces/form-defaults";
 import { getManageableOrganizations } from "@/features/organizations/queries";
 import { hasRole, requireUser } from "@/lib/auth";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "List a space" };
+export const metadata: Metadata = { title: PAGE_NAMES.listSpace };
 
+/**
+ * List a Space. Every "List a Space" link in the app leads here for signed-in
+ * users (see listSpaceHref). Accounts that cannot list yet get an onboarding
+ * step instead of an access-denied page; the database still enforces roles.
+ */
 export default async function NewSpacePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await requireUser("/dashboard/spaces/new");
+  const user = await requireUser(ROUTES.newSpace);
   const isOwner = hasRole(user, "owner");
   const isOrgRep = hasRole(user, "organization_representative");
   if (!isOwner && !isOrgRep) {
-    return (
-      <AccessDenied
-        title="Become a provider to list a space"
-        description="Turn on space provider features from your profile. It takes one click and you keep your seeker access."
-        action={
-          <Button asChild size="lg">
-            <Link href="/dashboard/profile#roles">Go to profile</Link>
-          </Button>
-        }
-      />
-    );
+    return <ListSpaceOnboarding reason="no-role" />;
   }
 
   const orgs = (await getManageableOrganizations(user.id)).map((m) => ({ id: m.organization.id, name: m.organization.organization_name }));
   if (!isOwner && orgs.length === 0) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title="List a space" />
-        <EmptyState
-          icon={Building2}
-          title="Create your organisation first"
-          description="As an organisation representative, spaces are listed under an organisation you manage."
-          action={
-            <Button asChild>
-              <Link href="/dashboard/organizations/new">Create organisation</Link>
-            </Button>
-          }
-        />
-      </div>
-    );
+    return <ListSpaceOnboarding reason="needs-organisation" />;
   }
 
   const sp = await searchParams;
@@ -54,9 +32,9 @@ export default async function NewSpacePage({ searchParams }: { searchParams: Pro
   const defaultOrg = requestedOrg ?? (isOwner ? null : orgs[0].id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
-        title="List a space"
+        title={PAGE_NAMES.listSpace}
         description="Start with the details below. After saving, you'll add photos and the times the space is open."
       />
       <SpaceForm mode="create" defaults={emptySpaceForm(defaultOrg)} organizations={orgs} canListPersonally={isOwner} />

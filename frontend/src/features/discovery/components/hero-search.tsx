@@ -1,25 +1,48 @@
 import { MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SEARCH_COPY } from "@/lib/navigation";
 
-/** Plain GET form so search works even before JavaScript loads. */
+/**
+ * Homepage search. A plain GET form to Explore Spaces, so it works before
+ * JavaScript loads. Labels are visible (not placeholder-only) and match the
+ * Explore Spaces toolbar wording.
+ */
 export function HeroSearch() {
   return (
-    <form action="/explore" method="get" role="search" className="flex flex-col gap-2 rounded-2xl border bg-card p-2 shadow-lg shadow-primary/5 sm:flex-row">
-      <label className="relative flex-1">
-        <span className="sr-only">What are you planning?</span>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input name="q" placeholder="Workshop, meeting, training…" className="h-11 border-0 pl-9 shadow-none focus-visible:ring-0" />
+    <form
+      action="/explore"
+      method="get"
+      role="search"
+      aria-label="Search spaces"
+      className="grid gap-px overflow-hidden rounded-lg border border-foreground/15 bg-foreground/15 shadow-[0_18px_40px_-24px] shadow-forest/40 sm:grid-cols-[1.25fr_1fr_auto]"
+    >
+      <label className="flex cursor-text flex-col gap-0.5 bg-card px-4 py-3 focus-within:bg-ivory focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset">
+        <span className="text-xs font-semibold text-foreground">{SEARCH_COPY.whatLabel}</span>
+        <span className="flex items-center gap-2">
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <input
+            name="q"
+            placeholder={SEARCH_COPY.whatPlaceholder}
+            className="w-full min-w-0 bg-transparent text-[0.95rem] outline-none placeholder:text-muted-foreground"
+          />
+        </span>
       </label>
-      <div className="hidden w-px bg-border sm:block" />
-      <label className="relative flex-1">
-        <span className="sr-only">Where?</span>
-        <MapPin className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input name="location" placeholder="City or neighbourhood" className="h-11 border-0 pl-9 shadow-none focus-visible:ring-0" />
+      <label className="flex cursor-text flex-col gap-0.5 bg-card px-4 py-3 focus-within:bg-ivory focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset">
+        <span className="text-xs font-semibold text-foreground">{SEARCH_COPY.whereLabel}</span>
+        <span className="flex items-center gap-2">
+          <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <input
+            name="location"
+            placeholder={SEARCH_COPY.wherePlaceholder}
+            className="w-full min-w-0 bg-transparent text-[0.95rem] outline-none placeholder:text-muted-foreground"
+          />
+        </span>
       </label>
-      <Button type="submit" className="h-11 px-5 text-sm">
-        <Search /> Find spaces
-      </Button>
+      <div className="bg-card p-2">
+        <Button type="submit" size="lg" className="h-full min-h-11 w-full px-6">
+          <Search aria-hidden="true" /> {SEARCH_COPY.submit}
+        </Button>
+      </div>
     </form>
   );
 }

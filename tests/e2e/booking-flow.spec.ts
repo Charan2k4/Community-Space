@@ -10,8 +10,8 @@ test.describe("Checkpoints 4 & 5 · discovery and booking", () => {
     // Discovery (anonymous visitors can search too, but sign in first to book).
     await login(page, seeker);
     await page.goto("/explore");
-    await page.getByPlaceholder("Search by name, place or activity").fill(name);
-    await page.getByPlaceholder("Search by name, place or activity").press("Enter");
+    await page.getByPlaceholder("Activity or space name").fill(name);
+    await page.getByPlaceholder("Activity or space name").press("Enter");
     await expect(page.getByRole("link", { name }).first()).toBeVisible();
     await page.getByRole("link", { name }).first().click();
     await expect(page).toHaveURL(new RegExp(`/spaces/${spaceId}`));
@@ -20,10 +20,8 @@ test.describe("Checkpoints 4 & 5 · discovery and booking", () => {
     // Request
     await page.getByRole("button", { name: "Date", exact: true }).click();
     await page.locator('[role="grid"] button:not([disabled])').first().click();
-    await page.locator("#start-time").click();
-    await page.getByRole("option", { name: "10:00 AM" }).click();
-    await page.locator("#end-time").click();
-    await page.getByRole("option", { name: "12:00 PM" }).click();
+    await page.locator("#start-time").selectOption({ label: "10:00 AM" });
+    await page.locator("#end-time").selectOption({ label: "12:00 PM" });
     await page.getByLabel("About your activity").fill("Monthly financial literacy session for a women's self-help group.");
     await page.getByLabel("Expected attendees").fill("20");
     await page.getByRole("button", { name: "Request booking" }).click();

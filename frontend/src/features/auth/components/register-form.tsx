@@ -6,7 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { NativeCheckbox } from "@/components/ui/native-controls";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FormAlert } from "@/components/common/form-alert";
@@ -54,11 +54,11 @@ export function RegisterForm({ role, next }: { role: SignupRole; next?: string }
 
   if (sentTo) {
     return (
-      <div className="space-y-4 rounded-2xl border bg-card p-6 text-center">
+      <div className="space-y-4 rounded-lg border bg-card p-6 text-center">
         <div className="mx-auto grid size-12 place-items-center rounded-full bg-success-soft text-success">
           <MailCheck className="size-6" aria-hidden="true" />
         </div>
-        <h2 className="text-xl font-semibold">Check your inbox</h2>
+        <h2 className="text-xl">Check your inbox</h2>
         <p className="text-sm text-muted-foreground">
           We sent a verification link to <strong className="text-foreground">{sentTo}</strong>. Open it to activate your
           account. If you don&apos;t see it, check your spam folder.
@@ -107,10 +107,13 @@ export function RegisterForm({ role, next }: { role: SignupRole; next?: string }
           name="acceptTerms"
           render={({ field, fieldState }) => (
             <Field orientation="horizontal" data-invalid={fieldState.invalid}>
-              <Checkbox
+              <NativeCheckbox
                 id="acceptTerms"
+                name="acceptTerms"
+                className="mt-0.5"
                 checked={field.value}
-                onCheckedChange={(v) => field.onChange(v === true)}
+                onChange={(ev) => field.onChange(ev.currentTarget.checked)}
+                onBlur={field.onBlur}
                 aria-invalid={fieldState.invalid}
               />
               <div className="space-y-1">

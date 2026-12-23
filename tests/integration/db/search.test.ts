@@ -185,3 +185,39 @@ describe("search_spaces", () => {
     expect(row.cover_photo_path).toBe(`${ids.hall}/first.jpg`);
   });
 });
+
+describe("grouped activity taxonomy (migration 20261223000100)", () => {
+  // Its own city, so the counts in the tests above are unaffected.
+  const TAXONOMY_CITY = `Taxonomypur${randomUUID().slice(0, 8)}`;
+
+  it("stores and searches the new activities and the Training centre space type", async () => {
+    const owner = db.as(ownerId);
+    const centre = await createSpace(owner, {
+      ownerId, city: TAXONOMY_CITY, name: "Mahila Skills Centre", category: "training_centre",
+      purposes: ["ngo_workshop", "womens_networking", "incubation_mentoring"],
+    });
+    const legacy = await createSpace(owner, {
+      ownerId, city: TAXONOMY_CITY, name: "Old Style Hall", purposes: ["workshop", "self_help_group"],
+    });
+
+    const run = (params: Record<string, unknown>) => {
+      const names = Object.keys(params);
+      const args = [`p_location => $1`, ...names.map((n, i) => `${n} => $${i + 2}`)].join(", ");
+      return db.anon().query<Result>(`select * from public.search_spaces(${args})`, [TAXONOMY_CITY, ...names.map((n) => params[n])]);
+    };
+
+    expect(idsOf(await run({ p_purposes: ["ngo_workshop"] }))).toEqual([centre]);
+    expect(idsOf(await run({ p_purposes: ["womens_networking", "self_help_group"] }))).toEqual([centre, legacy].sort());
+    expect(idsOf(await run({ p_categories: ["training_centre"] }))).toEqual([centre]);
+    // Existing values keep working alongside the new ones.
+    expect(idsOf(await run({ p_purposes: ["workshop"] }))).toEqual([legacy]);
+    // Free-text search matches the new activity names too ("ngo workshop").
+    expect(idsOf(await run({ p_query: "ngo workshop" }))).toEqual([centre]);
+  });
+
+  it("still rejects values outside the taxonomy", async () => {
+    await expect(
+      createSpace(db.as(ownerId), { ownerId, city: TAXONOMY_CITY, name: "Bad Purpose Room", purposes: ["not_a_purpose"] }),
+    ).rejects.toThrow(/invalid input value for enum/);
+  });
+});

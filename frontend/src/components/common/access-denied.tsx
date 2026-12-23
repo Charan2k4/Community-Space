@@ -16,7 +16,7 @@ export function AccessDenied({
       <div className="mb-4 grid size-14 place-items-center rounded-full bg-destructive/10 text-destructive">
         <ShieldAlert className="size-7" aria-hidden="true" />
       </div>
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="text-2xl">{title}</h1>
       <p className="mt-2 text-muted-foreground">{description}</p>
       <div className="mt-6 flex gap-2">
         {action ?? (

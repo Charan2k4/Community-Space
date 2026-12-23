@@ -2,6 +2,13 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+const TONES = {
+  default: "bg-secondary text-secondary-foreground",
+  warning: "bg-warning-soft text-warning-foreground",
+  success: "bg-success-soft text-success",
+  women: "bg-women-soft text-women-foreground",
+} as const;
+
 export function StatCard({
   label,
   value,
@@ -14,29 +21,23 @@ export function StatCard({
   value: number | string;
   icon: LucideIcon;
   href?: string;
-  tone?: "default" | "warning" | "success" | "women";
+  tone?: keyof typeof TONES;
   hint?: string;
 }) {
-  const tones = {
-    default: "bg-accent text-accent-foreground",
-    warning: "bg-warning-soft text-marigold-foreground",
-    success: "bg-success-soft text-success",
-    women: "bg-women-soft text-women-foreground",
-  };
   const body = (
-    <div className="flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/30">
-      <div className={cn("grid size-11 shrink-0 place-items-center rounded-xl", tones[tone])}>
+    <div className={cn("flex items-center gap-4 rounded-lg border bg-card p-4 transition-colors", href && "hover:border-primary/40")}>
+      <div className={cn("grid size-10 shrink-0 place-items-center rounded-md", TONES[tone])}>
         <Icon className="size-5" aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <div className="text-2xl font-semibold tabular-nums">{value}</div>
+        <div className="text-2xl leading-tight font-semibold tabular-nums">{value}</div>
         <div className="truncate text-sm text-muted-foreground">{label}</div>
-        {hint && <div className="truncate text-xs text-muted-foreground/80">{hint}</div>}
+        {hint && <div className="truncate text-xs text-muted-foreground">{hint}</div>}
       </div>
     </div>
   );
   return href ? (
-    <Link href={href} className="block rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+    <Link href={href} className="block rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
       {body}
     </Link>
   ) : (

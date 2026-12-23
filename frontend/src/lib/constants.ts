@@ -9,9 +9,7 @@ import type {
   PricingUnit,
   PrivacyFeature,
   SecurityFeature,
-  SpaceCategory,
   SpaceFacility,
-  SpacePurpose,
   VerificationStatus,
   WomenVerificationStatus,
 } from "@/types/app";
@@ -24,11 +22,22 @@ export function options<T extends string>(labels: Record<T, string>): { value: T
   return (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
 }
 
+// Activity and space-type names live in the shared taxonomy.
+export { CATEGORY_LABELS, PURPOSE_LABELS, WOMEN_FOCUSED_PURPOSES } from "./taxonomy";
+
 export const ROLE_LABELS = {
-  seeker: "Space seeker",
-  owner: "Space owner / manager",
-  organization_representative: "Organization representative",
+  seeker: "Space Seeker",
+  owner: "Space Owner",
+  organization_representative: "Organisation Representative",
   admin: "Administrator",
+} satisfies Record<AppRole, string>;
+
+/** What each role lets an account do (profile page, dashboard and account menu). */
+export const ROLE_DESCRIPTIONS = {
+  seeker: "Search spaces, save favourites and send booking requests.",
+  owner: "List spaces you own or manage, set availability and accept or decline requests.",
+  organization_representative: "Register organisations, list spaces under their name and invite team members.",
+  admin: "Platform administration. Granted by the platform team only.",
 } satisfies Record<AppRole, string>;
 
 export const ORGANIZATION_TYPE_LABELS = {
@@ -36,7 +45,7 @@ export const ORGANIZATION_TYPE_LABELS = {
   housing_society: "Housing society",
   college: "College",
   educational_institution: "Educational institution",
-  community_organization: "Community organization",
+  community_organization: "Community organisation",
   other: "Other institution",
 } satisfies Record<OrganizationType, string>;
 
@@ -48,10 +57,10 @@ export const MEMBERSHIP_ROLE_LABELS = {
 } satisfies Record<MembershipRole, string>;
 
 export const MEMBERSHIP_ROLE_DESCRIPTIONS = {
-  owner: "Full control, including members and deleting the organization.",
+  owner: "Full control, including members and deleting the organisation.",
   admin: "Edit the profile, manage members and all spaces.",
-  manager: "Create and manage the organization's spaces and bookings.",
-  member: "View the organization's spaces and bookings.",
+  manager: "Create and manage the organisation's spaces and bookings.",
+  member: "View the organisation's spaces and bookings.",
 } satisfies Record<MembershipRole, string>;
 
 export const VERIFICATION_LABELS = {
@@ -60,53 +69,6 @@ export const VERIFICATION_LABELS = {
   verified: "Verified",
   rejected: "Verification declined",
 } satisfies Record<VerificationStatus, string>;
-
-export const CATEGORY_LABELS = {
-  community_hall: "Community hall",
-  classroom: "Classroom",
-  meeting_room: "Meeting room",
-  auditorium: "Auditorium",
-  workshop_space: "Workshop space",
-  office_space: "Office / co-working",
-  open_ground: "Open ground",
-  terrace: "Terrace / rooftop",
-  library: "Library / reading room",
-  studio: "Studio",
-  kitchen: "Community kitchen",
-  other: "Other",
-} satisfies Record<SpaceCategory, string>;
-
-export const PURPOSE_LABELS = {
-  workshop: "Workshops",
-  meeting: "Meetings",
-  training: "Training sessions",
-  education: "Educational programmes",
-  community_event: "Community events",
-  cultural_event: "Cultural events",
-  health_camp: "Health camps",
-  sports_fitness: "Sports & fitness",
-  coworking: "Co-working",
-  exhibition: "Exhibitions",
-  skill_development: "Skill development",
-  financial_literacy: "Financial literacy",
-  vocational_training: "Vocational training",
-  entrepreneurship: "Entrepreneurship",
-  self_help_group: "Self-help group meetings",
-  networking: "Networking",
-  awareness_programme: "Awareness programmes",
-  other: "Other activities",
-} satisfies Record<SpacePurpose, string>;
-
-/** Activities highlighted for women-focused programmes. */
-export const WOMEN_FOCUSED_PURPOSES: SpacePurpose[] = [
-  "skill_development",
-  "financial_literacy",
-  "vocational_training",
-  "entrepreneurship",
-  "self_help_group",
-  "networking",
-  "awareness_programme",
-];
 
 export const FACILITY_LABELS = {
   wifi: "Wi-Fi",
@@ -130,7 +92,7 @@ export const FACILITY_LABELS = {
 
 export const PRICING_TYPE_LABELS = {
   free: "Free",
-  discounted: "Discounted (community rate)",
+  discounted: "Discounted community rate",
   paid: "Paid",
 } satisfies Record<PricingType, string>;
 
@@ -165,7 +127,7 @@ export const WOMEN_VERIFICATION_LABELS = {
 } satisfies Record<WomenVerificationStatus, string>;
 
 export const PRIVACY_FEATURE_LABELS = {
-  private_room: "Private / closed room",
+  private_room: "Private or closed room",
   separate_entrance: "Separate entrance",
   curtained_area: "Curtained or screened area",
   women_staff_on_site: "Women staff on site",

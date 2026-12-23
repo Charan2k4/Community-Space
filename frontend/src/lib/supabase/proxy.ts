@@ -2,12 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database.types";
 import { env } from "@/lib/env";
-import { safeNextPath } from "@/features/auth/schemas";
+import { signedInAuthRedirect } from "@/lib/navigation";
 
 /** Routes that need a signed-in user. Fine-grained checks happen on the server. */
 const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
-/** Auth pages that signed-in users do not need to see. */
-const GUEST_ONLY = ["/login", "/register", "/forgot-password"];
 
 /**
  * Refreshes the Supabase session cookie on every request and performs a fast
@@ -49,10 +47,26 @@ export async function updateSession(request: NextRequest) {
     return redirectWithCookies(url, response);
   }
 
-  if (isSignedIn && GUEST_ONLY.includes(pathname)) {
-    // Same-site paths only (safeNextPath); resolving against the request keeps the origin and any query string.
-    const url = new URL(safeNextPath(request.nextUrl.searchParams.get("next")), request.url);
-    return redirectWithCookies(url, response);
+  if (pathname === "/explore" && request.nextUrl.searchParams.has("collection")) {
+    // Old "?collection=" links applied hidden filters. Redirect them to the same
+    // search with every filter written in the URL (and therefore visible).
+    const [{ parseExploreParams }, { legacyCollectionHref }] = await Promise.all([
+      import("@/features/discovery/search-params"),
+      import("@/features/discovery/presets"),
+    ]);
+    const raw: Record<string, string[]> = {};
+    for (const [key, value] of request.nextUrl.searchParams) (raw[key] ??= []).push(value);
+    const target = legacyCollectionHref(parseExploreParams(raw));
+    if (target) return redirectWithCookies(new URL(target, request.url), response);
+  }
+
+  if (isSignedIn) {
+    // Signed-in visitors are sent to the authenticated version of what they asked
+    // for (e.g. "Register an organisation" -> the organisation form) instead of
+    // every auth page bouncing to the dashboard. Pages without a redirect render
+    // an "already signed in" panel. Targets are same-site paths only.
+    const target = signedInAuthRedirect(pathname, request.nextUrl.searchParams);
+    if (target) return redirectWithCookies(new URL(target, request.url), response);
   }
 
   return response;

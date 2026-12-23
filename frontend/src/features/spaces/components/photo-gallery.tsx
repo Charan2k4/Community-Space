@@ -9,18 +9,20 @@ import { SpacePhoto } from "./space-photo";
 export function PhotoGallery({ photos, name }: { photos: { id: string; storage_path: string }[]; name: string }) {
   const [active, setActive] = useState(0);
   if (photos.length === 0) {
-    return <SpacePhoto path={null} alt={name} className="aspect-[16/9] rounded-2xl" />;
+    // No photos yet: a short placeholder rather than a full-height empty gallery.
+    return <SpacePhoto path={null} alt={name} className="aspect-[3/1] rounded-lg sm:aspect-[4/1]" />;
   }
   const current = photos[Math.min(active, photos.length - 1)];
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
+      <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-muted">
         <Image
           src={spacePhotoUrl(current.storage_path)!}
           alt={`${name}: photo ${active + 1} of ${photos.length}`}
           fill
-          priority
+          preload
+          fetchPriority="high"
           sizes="(min-width: 1024px) 66vw, 100vw"
           className="object-cover"
         />

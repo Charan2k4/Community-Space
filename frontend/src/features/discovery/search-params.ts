@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { CATEGORIES, FACILITIES, PURPOSES } from "@/features/spaces/schemas";
-import { EXPLORE_PAGE_SIZE, WOMEN_FOCUSED_PURPOSES } from "@/lib/constants";
-import type { PriceTier } from "@/types/app";
+import { CATEGORY_LABELS, EXPLORE_PAGE_SIZE, FACILITY_LABELS, PRICE_TIER_LABELS } from "@/lib/constants";
+import { formatDate } from "@/lib/format";
+import { ACTIVITY_GROUPS, PURPOSE_LABELS } from "@/lib/taxonomy";
+import type { PriceTier, SpacePurpose } from "@/types/app";
 
 export const PRICE_TIERS = ["free", "discounted", "low_cost", "paid"] as const satisfies readonly PriceTier[];
 export const SORTS = ["relevance", "newest", "capacity_asc", "capacity_desc", "price_asc", "name"] as const;
+/** Legacy `?collection=` values. Only read to redirect old links to explicit filters (see presets.ts). */
 export const COLLECTIONS = ["women", "women-ngo", "affordable"] as const;
 
 export const WOMEN_FLAGS = [
@@ -18,6 +21,18 @@ export const WOMEN_FLAGS = [
   "security",
 ] as const;
 export type WomenFlag = (typeof WOMEN_FLAGS)[number];
+
+/** Labels for the women-focused filters, shared by the filter panel and the chips. All are provider-declared. */
+export const WOMEN_FILTER_LABELS = {
+  women_friendly: "Women-friendly",
+  women_only: "Women-only",
+  women_led: "Women-led provider",
+  washroom: "Washroom available",
+  childcare: "Childcare available",
+  menstrual_hygiene: "Menstrual hygiene products",
+  privacy: "Privacy features",
+  security: "Security features",
+} satisfies Record<WomenFlag, string>;
 
 type RawParams = Record<string, string | string[] | undefined>;
 
@@ -69,25 +84,11 @@ export function parseExploreParams(raw: RawParams): ExploreFilters {
 }
 
 /**
- * Curated collections are presets on top of the normal filters:
- *   women      -> women-friendly spaces
- *   women-ngo  -> women-friendly spaces suited to women-focused programmes run by NGOs
- *   affordable -> free, discounted or low-cost spaces
+ * Database arguments for search_spaces. Exactly the filters in the URL, and
+ * therefore exactly the filters shown as selected and as chips: no hidden extras.
  */
-export function applyCollection(filters: ExploreFilters): ExploreFilters {
-  const f = { ...filters, women: [...filters.women], purpose: [...filters.purpose], price: [...filters.price] };
-  if (f.collection === "women" || f.collection === "women-ngo") {
-    if (!f.women.includes("women_friendly")) f.women.push("women_friendly");
-  }
-  if (f.collection === "women-ngo" && f.purpose.length === 0) f.purpose = [...WOMEN_FOCUSED_PURPOSES];
-  if ((f.collection === "affordable" || f.collection === "women-ngo") && f.price.length === 0) {
-    f.price = ["free", "discounted", "low_cost"];
-  }
-  return f;
-}
-
 export function toRpcArgs(filters: ExploreFilters) {
-  const f = applyCollection(filters);
+  const f = filters;
   const has = (flag: WomenFlag) => f.women.includes(flag);
   return {
     p_query: f.q || undefined,
@@ -141,4 +142,55 @@ export function activeFilterCount(filters: ExploreFilters): number {
     (filters.date ? 1 : 0) +
     (filters.location ? 1 : 0)
   );
+}
+
+export interface FilterChip {
+  key: string;
+  label: string;
+  /** Explore URL with this filter removed (and every other filter kept). */
+  href: string;
+  tone: "default" | "women";
+}
+
+/**
+ * One removable chip per applied filter. A whole activity group that is
+ * selected (e.g. every women-focused activity) is shown as one chip.
+ */
+export function buildFilterChips(filters: ExploreFilters): FilterChip[] {
+  const chips: FilterChip[] = [];
+  const href = (overrides: Record<string, string | string[] | number | null>) =>
+    exploreHref(filters, { ...overrides, collection: null, page: null });
+  const without = <K extends "category" | "purpose" | "facility" | "price" | "women">(key: K, values: readonly string[]) =>
+    href({ [key]: (filters[key] as string[]).filter((v) => !values.includes(v)) });
+
+  if (filters.location) chips.push({ key: "location", label: `Near “${filters.location}”`, href: href({ location: null }), tone: "default" });
+  if (filters.date) chips.push({ key: "date", label: `Open on ${formatDate(filters.date, "d MMM")}`, href: href({ date: null }), tone: "default" });
+  if (filters.capacity) chips.push({ key: "capacity", label: `${filters.capacity}+ people`, href: href({ capacity: null }), tone: "default" });
+  for (const v of filters.price) chips.push({ key: `price-${v}`, label: PRICE_TIER_LABELS[v], href: without("price", [v]), tone: "default" });
+  for (const v of filters.women) chips.push({ key: `women-${v}`, label: WOMEN_FILTER_LABELS[v], href: without("women", [v]), tone: "women" });
+  for (const v of filters.category) chips.push({ key: `category-${v}`, label: CATEGORY_LABELS[v], href: without("category", [v]), tone: "default" });
+
+  for (const group of ACTIVITY_GROUPS) {
+    const groupPurposes = group.purposes as readonly SpacePurpose[];
+    const selected = groupPurposes.filter((p) => filters.purpose.includes(p));
+    if (selected.length === 0) continue;
+    if (selected.length === groupPurposes.length && groupPurposes.length > 1) {
+      chips.push({ key: `purpose-group-${group.id}`, label: `All ${group.title.toLowerCase()}`, href: without("purpose", groupPurposes), tone: group.tone });
+    } else {
+      for (const p of selected) chips.push({ key: `purpose-${p}`, label: PURPOSE_LABELS[p], href: without("purpose", [p]), tone: group.tone });
+    }
+  }
+
+  for (const v of filters.facility) chips.push({ key: `facility-${v}`, label: FACILITY_LABELS[v], href: without("facility", [v]), tone: "default" });
+  return chips;
+}
+
+/** Explore URL with every filter removed, keeping the search text and sort order. */
+export function clearFiltersHref(filters: ExploreFilters): string {
+  return exploreHref({ q: filters.q, sort: filters.sort });
+}
+
+/** Stable string for the applied filters; used to re-sync uncontrolled filter inputs after navigation. */
+export function filtersKey(filters: ExploreFilters): string {
+  return exploreHref(filters, { page: null });
 }

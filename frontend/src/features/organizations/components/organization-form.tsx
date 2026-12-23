@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-controls";
 import { Textarea } from "@/components/ui/textarea";
 import { FormAlert } from "@/components/common/form-alert";
 import { ORGANIZATION_TYPE_LABELS } from "@/lib/constants";
@@ -59,16 +59,18 @@ export function OrganizationForm({ mode, organizationId, defaults }: { mode: "cr
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="organizationType">Type</FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="organizationType" className="h-10 w-full sm:w-72" aria-invalid={fieldState.invalid}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ORGANIZATION_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>{ORGANIZATION_TYPE_LABELS[t]}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <NativeSelect
+                id="organizationType"
+                containerClassName="sm:w-72"
+                value={field.value}
+                onChange={(ev) => field.onChange(ev.currentTarget.value)}
+                onBlur={field.onBlur}
+                aria-invalid={fieldState.invalid}
+              >
+                {ORGANIZATION_TYPES.map((t) => (
+                  <option key={t} value={t}>{ORGANIZATION_TYPE_LABELS[t]}</option>
+                ))}
+              </NativeSelect>
               <FieldError errors={[fieldState.error]} />
             </Field>
           )}

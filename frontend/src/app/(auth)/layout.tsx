@@ -1,50 +1,48 @@
+import Image from "next/image";
 import Link from "next/link";
-import { HeartHandshake, KeyRound, ShieldCheck } from "lucide-react";
+import { PHOTOS } from "@/assets/photos";
 import { Logo } from "@/components/layout/logo";
 import { APP_TAGLINE } from "@/lib/constants";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
 const POINTS = [
-  { icon: HeartHandshake, text: "Free, discounted and low-cost spaces for community work." },
-  { icon: ShieldCheck, text: "Women-friendly filters: washrooms, childcare, privacy and security." },
-  { icon: KeyRound, text: "Providers approve every request. No double bookings." },
+  "Free, discounted and low-cost spaces for community work.",
+  "Women-friendly filters: washrooms, childcare, privacy and security.",
+  "Providers approve every request. No double bookings.",
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
+  const photo = PHOTOS.sewingClass;
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-marigold/25 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-16 size-96 rounded-full bg-women/25 blur-3xl"
-        />
-        <Logo className="relative [&_span]:text-primary-foreground [&>span:first-child]:bg-primary-foreground [&>span:first-child]:text-primary" />
+      <aside className="relative hidden overflow-hidden bg-forest text-forest-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <Image src={photo.src} alt={photo.alt} fill placeholder="blur" sizes="45vw" className="object-cover" />
+        {/* Darkened from the bottom so the text keeps its contrast over the photo. */}
+        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest via-forest/80 to-forest/30" />
+        <Logo tone="inverse" className="relative" />
         <div className="relative space-y-8">
-          <p className="max-w-md font-heading text-4xl leading-tight font-semibold text-balance">{APP_TAGLINE}</p>
-          <ul className="space-y-4">
-            {POINTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex max-w-md items-start gap-3 text-primary-foreground/90">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-foreground/15">
-                  <Icon className="size-4" aria-hidden="true" />
-                </span>
-                <span className="pt-1 text-sm leading-relaxed">{text}</span>
+          <p className="max-w-md font-heading text-4xl leading-tight text-balance">{APP_TAGLINE}</p>
+          <ul className="max-w-md space-y-3 border-l-2 border-forest-foreground/40 pl-5">
+            {POINTS.map((text) => (
+              <li key={text} className="text-sm leading-relaxed text-forest-foreground/90">
+                {text}
               </li>
             ))}
           </ul>
+          <p className="text-xs text-forest-foreground/70">
+            Built for NGOs, women&apos;s groups, students and neighbourhood initiatives.{" "}
+            <Link href="/credits" className="underline underline-offset-2 hover:text-forest-foreground">
+              Photo credits
+            </Link>
+          </p>
         </div>
-        <p className="relative text-xs text-primary-foreground/70">
-          Built for NGOs, women&apos;s groups, students and neighbourhood initiatives.
-        </p>
       </aside>
 
       <div className="flex flex-col">
         <header className="flex h-16 items-center justify-between px-5 sm:px-8">
           <Logo className="lg:invisible" />
-          <Link href="/explore" className="text-sm text-muted-foreground hover:text-foreground">
-            Browse spaces
+          <Link href={ROUTES.explore} className="text-sm font-medium text-muted-foreground hover:text-foreground">
+            {PAGE_NAMES.explore}
           </Link>
         </header>
         <main id="main" className="flex flex-1 items-start justify-center px-5 pt-4 pb-12 sm:items-center sm:px-8">

@@ -12,8 +12,9 @@ import { hasRole, requireUser } from "@/lib/auth";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { formatPrice, pluralize } from "@/lib/format";
 import type { SpaceCategory } from "@/types/app";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "My spaces" };
+export const metadata: Metadata = { title: PAGE_NAMES.mySpaces };
 
 export default async function MySpacesPage() {
   const user = await requireUser("/dashboard/spaces");
@@ -37,12 +38,12 @@ export default async function MySpacesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="My spaces"
+        title={PAGE_NAMES.mySpaces}
         description="Listings you own, and listings of organisations you help manage."
         actions={
           <Button asChild>
-            <Link href="/dashboard/spaces/new">
-              <Plus /> List a space
+            <Link href={ROUTES.newSpace}>
+              <Plus aria-hidden="true" /> {PAGE_NAMES.listSpace}
             </Link>
           </Button>
         }
@@ -63,7 +64,7 @@ export default async function MySpacesPage() {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {visible.map((s) => (
-            <li key={s.id} className="flex flex-col overflow-hidden rounded-2xl border bg-card">
+            <li key={s.id} className="flex flex-col overflow-hidden rounded-lg border bg-card">
               <Link href={`/dashboard/spaces/${s.id}`} className="group block">
                 <SpacePhoto path={s.cover_photo} alt="" sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[16/9]" />
               </Link>

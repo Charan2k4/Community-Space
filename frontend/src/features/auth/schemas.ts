@@ -44,9 +44,5 @@ export const updatePasswordSchema = z
   });
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
 
-/** Only allow same-site relative redirects after login (prevents open redirects). */
-export function safeNextPath(next: unknown, fallback = "/dashboard"): string {
-  if (typeof next !== "string") return fallback;
-  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  return next;
-}
+/** Same-site redirect guard; defined with the other routing rules in lib/navigation. */
+export { safeNextPath } from "@/lib/navigation";

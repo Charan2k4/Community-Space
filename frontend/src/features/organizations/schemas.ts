@@ -13,8 +13,8 @@ export const ORGANIZATION_TYPES = [
 export const MEMBERSHIP_ROLES = ["owner", "admin", "manager", "member"] as const;
 
 export const organizationSchema = z.object({
-  organizationName: z.string().trim().min(2, "Enter the organization's name.").max(160),
-  organizationType: z.enum(ORGANIZATION_TYPES, "Choose the type of organization."),
+  organizationName: z.string().trim().min(2, "Enter the organisation's name.").max(160),
+  organizationType: z.enum(ORGANIZATION_TYPES, "Choose the type of organisation."),
   description: optionalText(4000),
   email: z.union([z.literal(""), emailSchema]),
   phone: phoneSchema,

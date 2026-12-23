@@ -24,7 +24,7 @@ export default async function ManageSpaceLayout({ children, params }: { children
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-2xl font-semibold sm:text-3xl">{space.space_name}</h1>
+              <h1 className="truncate text-2xl sm:text-3xl">{space.space_name}</h1>
               <ListingStatusBadge status={space.listing_status} />
             </div>
             <p className="text-sm text-muted-foreground">

@@ -7,8 +7,9 @@ import { PageHeader } from "@/components/common/page-header";
 import { SpaceCard, SpaceCardGrid, type SpaceCardData } from "@/features/spaces/components/space-card";
 import { getFavoriteSpaces } from "@/features/favorites/queries";
 import { requireUser } from "@/lib/auth";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "Favourites" };
+export const metadata: Metadata = { title: PAGE_NAMES.favourites };
 
 export default async function FavoritesPage() {
   const user = await requireUser("/dashboard/favorites");
@@ -51,7 +52,7 @@ export default async function FavoritesPage() {
           description="Tap the heart on any space to save it here."
           action={
             <Button asChild>
-              <Link href="/explore">Explore spaces</Link>
+              <Link href={ROUTES.explore}>{PAGE_NAMES.explore}</Link>
             </Button>
           }
         />

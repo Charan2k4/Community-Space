@@ -863,6 +863,7 @@ export type Database = {
         | "meeting_room"
         | "auditorium"
         | "workshop_space"
+        | "training_centre"
         | "office_space"
         | "open_ground"
         | "terrace"
@@ -906,7 +907,12 @@ export type Database = {
         | "self_help_group"
         | "networking"
         | "awareness_programme"
-        | "other";
+        | "other"
+        | "womens_networking"
+        | "ngo_workshop"
+        | "community_outreach"
+        | "social_awareness"
+        | "incubation_mentoring";
       verification_status: "unverified" | "pending" | "verified" | "rejected";
       women_verification_status:
         "self_reported" | "pending" | "verified" | "rejected";
@@ -1074,6 +1080,7 @@ export const Constants = {
         "meeting_room",
         "auditorium",
         "workshop_space",
+        "training_centre",
         "office_space",
         "open_ground",
         "terrace",
@@ -1120,6 +1127,11 @@ export const Constants = {
         "networking",
         "awareness_programme",
         "other",
+        "womens_networking",
+        "ngo_workshop",
+        "community_outreach",
+        "social_awareness",
+        "incubation_mentoring",
       ],
       verification_status: ["unverified", "pending", "verified", "rejected"],
       women_verification_status: [

@@ -12,7 +12,7 @@ test.describe("Checkpoint 1 · authentication and access", () => {
     await expect(nav).not.toContainText(/admin/i);
 
     await nav.getByRole("link", { name: "Organisation" }).click();
-    await expect(page.getByRole("heading", { name: "Register for your organisation" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Register your organisation" })).toBeVisible();
 
     // Client-side validation only: the form is never submitted, so no email is sent.
     await page.getByLabel("Full name").fill("A");
@@ -55,13 +55,17 @@ test.describe("Checkpoint 1 · authentication and access", () => {
     await expect(page).toHaveURL(/localhost:\d+\/dashboard$/);
   });
 
-  test("dashboard greets the user and sign-out ends the session", async ({ page }) => {
+  test("dashboard greets the user and sign-out from the account menu ends the session", async ({ page }) => {
     const { seeker } = users();
     await login(page, seeker);
     await expect(page.getByRole("heading", { name: "Hi, Sana" })).toBeVisible();
     await page.getByRole("button", { name: "Open account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/$/);
+    // The header switches to the signed-out state straight away.
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Open account menu" })).toHaveCount(0);
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);
   });

@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { NativeSwitch } from "@/components/ui/native-controls";
 import { FormAlert } from "@/components/common/form-alert";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { cn } from "@/lib/utils";
@@ -161,9 +161,9 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
           const hasBooking = day.bookings.some((b) => b.start_time < s.end_time && b.end_time > s.start_time);
           return (
             <div key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Switch
+              <NativeSwitch
                 checked={s.is_available}
-                onCheckedChange={(v) => toggle(s, v)}
+                onChange={(ev) => toggle(s, ev.currentTarget.checked)}
                 disabled={pending}
                 aria-label={`${formatTimeRange(s.start_time, s.end_time)} open for requests`}
               />
@@ -415,9 +415,9 @@ function BlockTimeCard({ spaceId, today }: { spaceId: string; today: string }) {
           <FieldLabel htmlFor="block-date">Date</FieldLabel>
           <Input id="block-date" type="date" min={today} max={addDaysToDate(today, 365)} value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        <label htmlFor="block-whole-day" className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+        <label htmlFor="block-whole-day" className="flex cursor-pointer items-center justify-between gap-3 rounded-md border p-3 text-sm">
           Whole day
-          <Switch id="block-whole-day" checked={wholeDay} onCheckedChange={setWholeDay} />
+          <NativeSwitch id="block-whole-day" checked={wholeDay} onChange={(ev) => setWholeDay(ev.currentTarget.checked)} />
         </label>
         {!wholeDay && (
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">

@@ -6,45 +6,37 @@ import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { OrgVerificationBadge } from "@/components/common/status-badges";
 import { getMyOrganizations } from "@/features/organizations/queries";
-import { hasRole, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { MEMBERSHIP_ROLE_LABELS, ORGANIZATION_TYPE_LABELS } from "@/lib/constants";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "Organisations" };
+export const metadata: Metadata = { title: PAGE_NAMES.organisations };
 
 export default async function OrganizationsPage() {
-  const user = await requireUser("/dashboard/organizations");
+  const user = await requireUser(ROUTES.organisations);
   const memberships = await getMyOrganizations(user.id);
-  const canCreate = hasRole(user, "organization_representative");
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Organisations"
+        title={PAGE_NAMES.organisations}
         description="Organisations you belong to. Their spaces can be managed by owners, admins and space managers."
         actions={
-          canCreate && (
-            <Button asChild>
-              <Link href="/dashboard/organizations/new">
-                <Plus /> New organisation
-              </Link>
-            </Button>
-          )
+          <Button asChild>
+            <Link href={ROUTES.newOrganisation}>
+              <Plus /> {PAGE_NAMES.registerOrganisation}
+            </Link>
+          </Button>
         }
       />
       {memberships.length === 0 ? (
         <EmptyState
           icon={Building2}
           title="You're not part of an organisation yet"
-          description={
-            canCreate
-              ? "Create a profile for your NGO, housing society, college or community group."
-              : "Turn on the organisation representative role in your profile to create one, or ask an organisation admin to add you."
-          }
+          description="Register your NGO, housing society, college or community group with this account, or ask an organisation admin to add you as a member."
           action={
             <Button asChild>
-              <Link href={canCreate ? "/dashboard/organizations/new" : "/dashboard/profile#roles"}>
-                {canCreate ? "Create organisation" : "Go to profile"}
-              </Link>
+              <Link href={ROUTES.newOrganisation}>{PAGE_NAMES.registerOrganisation}</Link>
             </Button>
           }
         />

@@ -14,7 +14,7 @@ export default async function UpdatePasswordPage() {
   return (
     <div className="space-y-7">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Choose a new password</h1>
+        <h1 className="text-3xl">Choose a new password</h1>
         {user && <p className="text-muted-foreground">Updating the password for {user.email}.</p>}
       </div>
       {user ? (

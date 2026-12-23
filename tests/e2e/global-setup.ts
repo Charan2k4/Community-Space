@@ -25,6 +25,7 @@ export default async function globalSetup() {
     seeker: await makeUser(runId, "seeker", "Sana Seeker"),
     rep: await makeUser(runId, "rep", "Ritu Representative", "organization_representative"),
     adminUser: await makeUser(runId, "admin", "Anil Admin"),
+    newcomer: await makeUser(runId, "newcomer", "Nisha Newcomer"),
   };
   // Admin is granted out-of-band (service role), exactly like scripts/grant-admin.ts.
   const { error } = await admin.from("user_roles").insert({ user_id: users.adminUser.id, role: "admin" });

@@ -48,7 +48,7 @@ export default async function ManageSpacePage({
   return (
     <div className="space-y-6">
       {sp.created === "1" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-accent/60 p-4 text-sm">
+        <div className="flex items-start gap-3 rounded-lg border border-primary/20 bg-accent/60 p-4 text-sm">
           <PartyPopper className="mt-0.5 size-5 text-primary" aria-hidden="true" />
           <div>
             <p className="font-medium">Listing saved!</p>

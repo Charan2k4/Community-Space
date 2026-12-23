@@ -1,10 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
+import { defaultNextForSignupRole, ROUTES } from "@/lib/navigation";
 import { fail, failFromZod, ok, type ActionResult } from "@/lib/action-result";
 import {
   forgotPasswordSchema,
@@ -66,11 +67,14 @@ export async function signUp(input: RegisterInput, next?: string): Promise<Actio
 
   const supabase = await createClient();
   const origin = await siteOrigin();
+  // Owners continue to the listing form and representatives to the organisation
+  // form after confirming, unless the link they came from asked for a page.
+  const destination = safeNextPath(next, defaultNextForSignupRole(signupRole));
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(safeNextPath(next))}`,
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(destination)}`,
       // Read by the on_auth_user_created trigger; admin is never accepted there.
       data: { full_name: fullName, phone: phone || null, signup_role: signupRole },
     },
@@ -85,16 +89,31 @@ export async function signUp(input: RegisterInput, next?: string): Promise<Actio
 
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect("/dashboard?welcome=1");
+    redirect(destination === ROUTES.dashboard ? `${ROUTES.dashboard}?welcome=1` : destination);
   }
   return ok({ needsConfirmation: true }, "Check your inbox to verify your email address.");
 }
 
+/**
+ * Ends the Supabase session (clears the auth cookies on this response) and
+ * returns to the homepage. Usable as a form action, so the dashboard and footer
+ * sign-out buttons work even before the page's JavaScript has loaded.
+ */
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // scope "local": end this browser's session only, not the user's other devices.
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) {
+    // supabase-js keeps the session when the Auth server can't be reached. Remove
+    // the auth cookies anyway, so "Sign out" always ends this browser's session.
+    console.error("[signOut]", error.message);
+    const store = await cookies();
+    for (const cookie of store.getAll()) {
+      if (cookie.name.startsWith("sb-")) store.delete(cookie.name);
+    }
+  }
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(ROUTES.home);
 }
 
 export async function requestPasswordReset(input: ForgotPasswordInput): Promise<ActionResult> {

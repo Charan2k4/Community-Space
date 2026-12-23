@@ -32,12 +32,13 @@ export function SpaceCard({
   space,
   favorited,
   signedIn,
-  priority,
+  eager,
 }: {
   space: SpaceCardData;
   favorited: boolean;
   signedIn: boolean;
-  priority?: boolean;
+  /** First cards on a page: load the photo immediately. */
+  eager?: boolean;
 }) {
   const facilities = space.facilities.slice(0, 3);
   const extra = space.facilities.length - facilities.length;
@@ -51,14 +52,14 @@ export function SpaceCard({
           : null;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="group relative flex flex-col overflow-hidden rounded-lg border bg-card transition-colors hover:border-foreground/30">
       <div className="relative">
-        <SpacePhoto path={space.cover_photo_path} alt={space.space_name} className="aspect-[4/3]" priority={priority} />
+        <SpacePhoto path={space.cover_photo_path} alt={space.space_name} className="aspect-[4/3]" eager={eager} />
         <div className="absolute top-3 right-3 z-10">
           <FavoriteButton spaceId={space.id} initialFavorited={favorited} signedIn={signedIn} />
         </div>
         {affordability && (
-          <span className="absolute top-3 left-3 rounded-full bg-background/95 px-2.5 py-1 text-xs font-semibold text-primary shadow-sm">
+          <span className="absolute top-3 left-3 rounded-md bg-background/95 px-2 py-1 text-xs font-semibold text-primary">
             {affordability}
           </span>
         )}
@@ -66,7 +67,7 @@ export function SpaceCard({
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{CATEGORY_LABELS[space.category]}</p>
-          <h3 className="line-clamp-1 font-sans text-base font-semibold tracking-normal">
+          <h3 className="line-clamp-1 text-base font-semibold">
             <Link href={`/spaces/${space.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
               {space.space_name}
             </Link>

@@ -14,8 +14,9 @@ import { hasRole, requireUser } from "@/lib/auth";
 import { BOOKING_STATUS_LABELS } from "@/lib/constants";
 import { isPastInTimeZone, todayInTimeZone } from "@/lib/format";
 import type { BookingStatus } from "@/types/app";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "Booking requests" };
+export const metadata: Metadata = { title: PAGE_NAMES.bookingRequests };
 
 const TABS = ["pending", "upcoming", "accepted", "rejected", "cancelled"] as const;
 type Tab = (typeof TABS)[number] | "all";
@@ -73,7 +74,7 @@ export default async function IncomingBookingsPage({ searchParams }: { searchPar
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Booking requests" description="Requests for spaces you manage, yourself or through an organisation." />
+      <PageHeader title={PAGE_NAMES.bookingRequests} description="Requests for spaces you manage, yourself or through an organisation." />
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <LinkTabs
           label="Filter by status"
@@ -100,7 +101,7 @@ export default async function IncomingBookingsPage({ searchParams }: { searchPar
           action={
             spaces.length === 0 && (
               <Button asChild>
-                <Link href="/dashboard/spaces/new">List a space</Link>
+                <Link href={ROUTES.newSpace}>{PAGE_NAMES.listSpace}</Link>
               </Button>
             )
           }

@@ -4,7 +4,8 @@ import { bookingRequestSchema } from "@/features/bookings/schemas";
 import { addSlotsSchema, blockSchema, expandDates } from "@/features/availability/schemas";
 import { spaceFormSchema } from "@/features/spaces/schemas";
 import { emptySpaceForm } from "@/features/spaces/form-defaults";
-import { applyCollection, exploreHref, parseExploreParams, toRpcArgs } from "@/features/discovery/search-params";
+import { exploreHref, parseExploreParams, toRpcArgs } from "@/features/discovery/search-params";
+import { legacyCollectionHref } from "@/features/discovery/presets";
 
 const UUID = "5f0c6f7e-2b7a-4d1e-9a3c-1b2c3d4e5f60";
 
@@ -131,11 +132,19 @@ describe("explore URL params", () => {
     expect(f.page).toBe(1);
     expect(f.capacity).toBeNull();
   });
-  it("applies the women-NGO collection preset", () => {
-    const f = applyCollection(parseExploreParams({ collection: "women-ngo" }));
+  it("turns the legacy women-NGO collection link into explicit, visible filters", () => {
+    const href = legacyCollectionHref(parseExploreParams({ collection: "women-ngo" }));
+    const f = parseExploreParams(Object.fromEntries(new URL(href!, "http://x").searchParams));
+    expect(f.collection).toBe("");
     expect(f.women).toContain("women_friendly");
     expect(f.purpose.length).toBeGreaterThan(0);
     expect(f.price).toEqual(["free", "discounted", "low_cost"]);
+  });
+  it("never adds filters that are not in the URL (no hidden collection filters)", () => {
+    const args = toRpcArgs(parseExploreParams({ collection: "women-ngo" }));
+    expect(args.p_women_friendly).toBe(false);
+    expect(args.p_purposes).toBeUndefined();
+    expect(args.p_price_tiers).toBeUndefined();
   });
   it("maps filters to RPC arguments with paging", () => {
     const args = toRpcArgs(parseExploreParams({ q: "hall", page: "3", women: "washroom" }));

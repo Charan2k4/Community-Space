@@ -7,19 +7,29 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-display);
-  --color-marigold: var(--marigold);
-  --color-marigold-soft: var(--marigold-soft);
-  --color-marigold-foreground: var(--marigold-foreground);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-heading: var(--font-dm-serif), Georgia, "Times New Roman", serif;
+
+  /* Brand palette (see :root). Prefer the semantic tokens below in components. */
+  --color-forest: var(--forest);
+  --color-forest-foreground: var(--forest-foreground);
+  --color-ivory: var(--ivory);
+
+  /* Women-focused content: berry accents on blush, terracotta for women-led. */
   --color-women: var(--women);
   --color-women-soft: var(--women-soft);
   --color-women-foreground: var(--women-foreground);
+  --color-women-led: var(--women-led);
+  --color-women-led-soft: var(--women-led-soft);
+  --color-women-led-foreground: var(--women-led-foreground);
+
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -59,51 +69,71 @@
 }
 
 :root {
-  /* Warm, community-marketplace palette (light). */
-  --background: oklch(0.992 0.004 85);
-  --foreground: oklch(0.22 0.02 180);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 180);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 180);
-  /* Deep teal: trust, community, calm. */
-  --primary: oklch(0.47 0.085 178);
-  --primary-foreground: oklch(0.99 0.005 180);
-  --secondary: oklch(0.965 0.018 85);
-  --secondary-foreground: oklch(0.3 0.03 70);
-  --muted: oklch(0.967 0.008 85);
-  --muted-foreground: oklch(0.5 0.02 180);
-  --accent: oklch(0.955 0.025 175);
-  --accent-foreground: oklch(0.32 0.06 178);
-  --destructive: oklch(0.56 0.2 27);
-  --border: oklch(0.91 0.012 85);
-  --input: oklch(0.89 0.012 85);
-  --ring: oklch(0.6 0.09 178);
-  /* Extra brand tokens */
-  --marigold: oklch(0.78 0.15 70);
-  --marigold-soft: oklch(0.96 0.045 80);
-  --marigold-foreground: oklch(0.42 0.1 60);
-  --women: oklch(0.52 0.16 355);
-  --women-soft: oklch(0.965 0.025 355);
-  --women-foreground: oklch(0.42 0.15 355);
-  --success: oklch(0.55 0.13 150);
-  --success-soft: oklch(0.96 0.04 150);
-  --warning: oklch(0.62 0.14 65);
-  --warning-soft: oklch(0.965 0.05 85);
-  --chart-1: oklch(0.47 0.085 178);
-  --chart-2: oklch(0.78 0.15 70);
-  --chart-3: oklch(0.52 0.16 355);
-  --chart-4: oklch(0.55 0.13 150);
-  --chart-5: oklch(0.6 0.02 180);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.982 0.006 85);
-  --sidebar-foreground: oklch(0.22 0.02 180);
-  --sidebar-primary: oklch(0.47 0.085 178);
-  --sidebar-primary-foreground: oklch(0.99 0.005 180);
-  --sidebar-accent: oklch(0.95 0.02 175);
-  --sidebar-accent-foreground: oklch(0.3 0.06 178);
-  --sidebar-border: oklch(0.91 0.012 85);
-  --sidebar-ring: oklch(0.6 0.09 178);
+  /*
+   * Brand palette. These six values are the only place the brand colours are
+   * written down; everything else refers to them through the semantic tokens.
+   * Contrast (WCAG 2.2) is noted where a colour carries text.
+   */
+  --brand-deep-green: #086b58; /* white on it 6.45:1; on ivory 5.87:1; on sage 5.52:1 */
+  --brand-soft-sage: #e5f0e9;
+  --brand-warm-ivory: #f7f4ec;
+  --brand-muted-berry: #a64d69; /* on white 5.40:1 (icons, borders, labels on white) */
+  --brand-soft-blush: #f4e6e9;
+  --brand-warm-terracotta: #b87554; /* decorative only (3.68:1): use the darker text tone for words */
+
+  /* Neutrals and darker tones derived from the palette (for text and dark bands). */
+  --ink: #17211e;
+  --forest: #063f34;
+  --forest-foreground: var(--brand-warm-ivory);
+  --ivory: var(--brand-warm-ivory);
+
+  /* Semantic tokens used by components. */
+  --background: var(--brand-warm-ivory);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-deep-green);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-soft-sage);
+  --secondary-foreground: #0b3f34; /* 10.1:1 on sage */
+  --muted: #efebe1;
+  --muted-foreground: #5b6763; /* 5.36:1 on ivory, 4.95:1 on muted */
+  --accent: var(--brand-soft-sage);
+  --accent-foreground: #075646; /* 7.4:1 on sage */
+  --destructive: #b42318; /* 6.57:1 on white */
+  --border: #e2ddd0;
+  --input: #8a8475; /* form-control outlines: 3.39:1 on ivory, 3.72:1 on white */
+  --ring: var(--brand-deep-green);
+
+  --women: var(--brand-muted-berry);
+  --women-soft: var(--brand-soft-blush);
+  --women-foreground: #8a3a55; /* 6.15:1 on blush (berry itself is 4.46:1 there) */
+  --women-led: var(--brand-warm-terracotta);
+  --women-led-soft: #f6ebe3;
+  --women-led-foreground: #8c5234; /* 6.23:1 on white, 5.31:1 on its soft tone */
+
+  --success: #17704f;
+  --success-soft: #e3f1e8;
+  --warning: #c98a1c;
+  --warning-soft: #f8edd6;
+  --warning-foreground: #8a5208; /* 5.49:1 on warning-soft */
+
+  --chart-1: var(--brand-deep-green);
+  --chart-2: var(--brand-warm-terracotta);
+  --chart-3: var(--brand-muted-berry);
+  --chart-4: #6f9f8a;
+  --chart-5: #5b6763;
+  --radius: 0.5rem;
+  --sidebar: var(--brand-warm-ivory);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand-deep-green);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand-soft-sage);
+  --sidebar-accent-foreground: #075646;
+  --sidebar-border: #e2ddd0;
+  --sidebar-ring: var(--brand-deep-green);
 }
 
 .dark {
@@ -142,7 +172,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
@@ -156,11 +186,145 @@
 }
 
 @layer base {
-  h1, h2, h3 {
-    @apply font-heading tracking-tight;
+  /*
+   * Serif (DM Serif Display) for page and section titles only; everything
+   * else, including card titles (h3), stays in DM Sans. DM Serif Display has
+   * a single weight, so never let the browser fake a bold.
+   */
+  h1, h2 {
+    @apply font-heading;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  h1, h2, .font-heading {
+    font-synthesis-weight: none;
+  }
+  h3 {
+    @apply font-sans tracking-tight;
   }
   ::selection {
     background: color-mix(in oklch, var(--primary) 20%, transparent);
+  }
+}
+
+@layer components {
+  /*
+   * Native form controls. One real <input> per option, so there is exactly one
+   * control in the page and the accessibility tree (no hidden duplicate input),
+   * with the browser's own keyboard, form and label behaviour.
+   */
+  .ui-checkbox,
+  .ui-radio {
+    appearance: none;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    border: 1.5px solid var(--input);
+    background-color: var(--card);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+  .ui-checkbox {
+    border-radius: 0.3rem;
+  }
+  .ui-radio {
+    border-radius: 9999px;
+  }
+  .ui-checkbox::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    transform: scale(0);
+    transition: transform 120ms ease-in-out;
+    background-color: var(--primary-foreground);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+  .ui-radio::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    transform: scale(0);
+    transition: transform 120ms ease-in-out;
+    background-color: var(--primary);
+  }
+  .ui-checkbox:checked {
+    border-color: var(--primary);
+    background-color: var(--primary);
+  }
+  .ui-radio:checked {
+    border-color: var(--primary);
+  }
+  .ui-checkbox:checked::before,
+  .ui-radio:checked::before {
+    transform: scale(1);
+  }
+
+  .ui-switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 9999px;
+    background-color: var(--input);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .ui-switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.25rem - 4px);
+    height: calc(1.25rem - 4px);
+    border-radius: 9999px;
+    background-color: var(--card);
+    box-shadow: 0 1px 2px color-mix(in oklch, var(--ink) 30%, transparent);
+    transition: transform 150ms ease;
+  }
+  .ui-switch:checked {
+    background-color: var(--primary);
+  }
+  .ui-switch:checked::before {
+    transform: translateX(1rem);
+  }
+
+  .ui-checkbox:focus-visible,
+  .ui-radio:focus-visible,
+  .ui-switch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .ui-checkbox:disabled,
+  .ui-radio:disabled,
+  .ui-switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .ui-checkbox[aria-invalid="true"],
+  .ui-radio[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  /* Women-focused groups use berry for the checked state. */
+  .ui-checkbox[data-tone="women"]:checked {
+    border-color: var(--women);
+    background-color: var(--women);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-checkbox::before,
+    .ui-radio::before,
+    .ui-switch,
+    .ui-switch::before {
+      transition: none;
+    }
   }
 }
 
@@ -171,4 +335,29 @@
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Type scale. Display sizes are for page heroes; section titles use .text-section. */
+@utility text-display {
+  @apply font-heading;
+  font-size: clamp(2.6rem, 1.7rem + 3.4vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+@utility text-section {
+  @apply font-heading;
+  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase label above a title. */
+@utility eyebrow {
+  @apply font-sans;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }

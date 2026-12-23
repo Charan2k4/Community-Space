@@ -6,39 +6,39 @@ import { AddRoleButton } from "@/features/profile/components/add-role-button";
 import { ProfileForm } from "@/features/profile/components/profile-form";
 import { ProfilePhotoUploader } from "@/features/profile/components/profile-photo-uploader";
 import { hasRole, requireUser } from "@/lib/auth";
-import { ROLE_LABELS } from "@/lib/constants";
+import { RoleBadges } from "@/components/common/role-badges";
+import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/constants";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 import type { AppRole } from "@/types/app";
 
-export const metadata: Metadata = { title: "Profile & roles" };
+export const metadata: Metadata = { title: PAGE_NAMES.profile };
 
-const CAPABILITIES: { role: AppRole; text: string; addable?: "owner" | "organization_representative"; addLabel?: string; addText?: string }[] = [
-  { role: "seeker", text: "Search spaces, save favourites and send booking requests." },
+const CAPABILITIES: { role: AppRole; addable?: "owner" | "organization_representative"; addLabel?: string; addText?: string }[] = [
+  { role: "seeker" },
   {
     role: "owner",
-    text: "List spaces you own or manage, set availability and accept or decline requests.",
     addable: "owner",
-    addLabel: "Become a space provider",
+    addLabel: `Turn on ${ROLE_LABELS.owner}`,
     addText: "You'll be able to list spaces and receive booking requests. You keep all your seeker features.",
   },
   {
     role: "organization_representative",
-    text: "Create an organisation profile, list spaces under its name and invite team members.",
     addable: "organization_representative",
-    addLabel: "Represent an organisation",
+    addLabel: `Turn on ${ROLE_LABELS.organization_representative}`,
     addText: "You'll be able to create organisation profiles and manage their spaces. Organisation details are shown publicly once a space is published.",
   },
 ];
 
 export default async function ProfilePage() {
-  const user = await requireUser("/dashboard/profile");
+  const user = await requireUser(ROUTES.profile);
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Profile & roles" description="Your personal details and what you can do on the platform." />
+      <PageHeader title={PAGE_NAMES.profile} description="Your personal details and what you can do on the platform." />
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-sans text-base">Personal details</CardTitle>
+          <CardTitle className="text-base">Personal details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-8">
           <ProfilePhotoUploader userId={user.id} name={user.fullName || user.email} photo={user.profilePhoto} />
@@ -51,8 +51,9 @@ export default async function ProfilePage() {
 
       <Card id="roles" className="scroll-mt-24">
         <CardHeader>
-          <CardTitle className="font-sans text-base">Roles</CardTitle>
+          <CardTitle className="text-base">Roles</CardTitle>
           <CardDescription>One account can do several things. Turn on the roles you need.</CardDescription>
+          <RoleBadges roles={user.roles} className="pt-2" />
         </CardHeader>
         <CardContent>
           <ul className="divide-y">
@@ -65,7 +66,7 @@ export default async function ProfilePage() {
                       {ROLE_LABELS[c.role]}
                       {active && <CheckCircle2 className="size-4 text-success" aria-label="Active" />}
                     </p>
-                    <p className="text-sm text-muted-foreground">{c.text}</p>
+                    <p className="text-sm text-muted-foreground">{ROLE_DESCRIPTIONS[c.role]}</p>
                   </div>
                   {!active && c.addable && c.addLabel && c.addText && (
                     <AddRoleButton role={c.addable} label={c.addLabel} description={c.addText} />
@@ -78,7 +79,7 @@ export default async function ProfilePage() {
                 <p className="flex items-center gap-2 font-medium">
                   {ROLE_LABELS.admin} <CheckCircle2 className="size-4 text-success" aria-label="Active" />
                 </p>
-                <p className="text-sm text-muted-foreground">Granted by the platform team.</p>
+                <p className="text-sm text-muted-foreground">{ROLE_DESCRIPTIONS.admin}</p>
               </li>
             )}
           </ul>

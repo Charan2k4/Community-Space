@@ -9,16 +9,14 @@ import { CalendarDays, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CheckOption, NativeSelect } from "@/components/ui/native-controls";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FormAlert } from "@/components/common/form-alert";
-import { PURPOSE_LABELS } from "@/lib/constants";
 import { formatTime } from "@/lib/format";
+import { ACTIVITY_GROUPS, PURPOSE_LABELS } from "@/lib/taxonomy";
 import { datesWithFreeTime, endTimeOptions, freeWindowsForDate, startTimeOptions } from "@/lib/schedule";
 import type { ScheduleEntry, SpacePurpose } from "@/types/app";
 import { requestBooking } from "../actions";
@@ -72,9 +70,14 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
   const starts = useMemo(() => startTimeOptions(windows), [windows]);
   const ends = useMemo(() => (startTime ? endTimeOptions(windows, startTime) : []), [windows, startTime]);
 
-  const purposeOptions = useMemo(() => {
-    const all = Object.keys(PURPOSE_LABELS) as SpacePurpose[];
-    return [...suitablePurposes, ...all.filter((p) => !suitablePurposes.includes(p))];
+  // The space's own activities first, then every other activity by taxonomy group.
+  const purposeGroups = useMemo(() => {
+    const suitable = ACTIVITY_GROUPS.flatMap((g) => (g.purposes as readonly SpacePurpose[]).filter((p) => suitablePurposes.includes(p)));
+    const others = ACTIVITY_GROUPS.map((g) => ({
+      label: g.title,
+      purposes: (g.purposes as readonly SpacePurpose[]).filter((p) => !suitablePurposes.includes(p)),
+    })).filter((g) => g.purposes.length > 0);
+    return [...(suitable.length ? [{ label: "Suitable for this space", purposes: suitable }] : []), ...others];
   }, [suitablePurposes]);
 
   if (availableDates.length === 0) {
@@ -146,23 +149,24 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="start-time">Start</FieldLabel>
-                <Select
+                <NativeSelect
+                  id="start-time"
                   value={field.value}
-                  onValueChange={(v) => {
-                    field.onChange(v);
+                  onChange={(ev) => {
+                    field.onChange(ev.currentTarget.value);
                     setValue("endTime", "");
                   }}
+                  onBlur={field.onBlur}
                   disabled={!bookingDate}
+                  aria-invalid={fieldState.invalid}
                 >
-                  <SelectTrigger id="start-time" className="h-10 w-full" aria-invalid={fieldState.invalid}>
-                    <SelectValue placeholder="--:--" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {starts.map((t) => (
-                      <SelectItem key={t} value={t}>{formatTime(t)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <option value="" disabled>
+                    --:--
+                  </option>
+                  {starts.map((t) => (
+                    <option key={t} value={t}>{formatTime(t)}</option>
+                  ))}
+                </NativeSelect>
                 <FieldError errors={[fieldState.error]} />
               </Field>
             )}
@@ -173,16 +177,21 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="end-time">End</FieldLabel>
-                <Select value={field.value} onValueChange={field.onChange} disabled={!startTime}>
-                  <SelectTrigger id="end-time" className="h-10 w-full" aria-invalid={fieldState.invalid}>
-                    <SelectValue placeholder="--:--" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ends.map((t) => (
-                      <SelectItem key={t} value={t}>{formatTime(t)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <NativeSelect
+                  id="end-time"
+                  value={field.value}
+                  onChange={(ev) => field.onChange(ev.currentTarget.value)}
+                  onBlur={field.onBlur}
+                  disabled={!startTime}
+                  aria-invalid={fieldState.invalid}
+                >
+                  <option value="" disabled>
+                    --:--
+                  </option>
+                  {ends.map((t) => (
+                    <option key={t} value={t}>{formatTime(t)}</option>
+                  ))}
+                </NativeSelect>
                 <FieldError errors={[fieldState.error]} />
               </Field>
             )}
@@ -195,19 +204,21 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="purpose">Purpose</FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="purpose" className="h-10 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {purposeOptions.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {PURPOSE_LABELS[p]}
-                      {suitablePurposes.includes(p) ? " ✓" : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <NativeSelect
+                id="purpose"
+                value={field.value}
+                onChange={(ev) => field.onChange(ev.currentTarget.value as SpacePurpose)}
+                onBlur={field.onBlur}
+                aria-invalid={fieldState.invalid}
+              >
+                {purposeGroups.map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.purposes.map((p) => (
+                      <option key={p} value={p}>{PURPOSE_LABELS[p]}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </NativeSelect>
               <FieldError errors={[fieldState.error]} />
             </Field>
           )}
@@ -245,23 +256,22 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
             control={control}
             name="resourcesRequired"
             render={({ field }) => (
-              <fieldset className="space-y-2">
+              <fieldset className="space-y-1">
                 <legend className="mb-1 text-sm font-medium">Resources you need</legend>
-                {resources.map((r) => {
-                  const id = `res-${r}`;
-                  return (
-                    <div key={r} className="flex items-center gap-2">
-                      <Checkbox
-                        id={id}
-                        checked={field.value.includes(r)}
-                        onCheckedChange={(checked) =>
-                          field.onChange(checked ? [...field.value, r] : field.value.filter((x) => x !== r))
-                        }
-                      />
-                      <Label htmlFor={id} className="font-normal">{r}</Label>
-                    </div>
-                  );
-                })}
+                {resources.map((r) => (
+                  <CheckOption
+                    key={r}
+                    variant="row"
+                    name="resourcesRequired"
+                    value={r}
+                    label={r}
+                    checked={field.value.includes(r)}
+                    onBlur={field.onBlur}
+                    onChange={(ev) =>
+                      field.onChange(ev.currentTarget.checked ? [...field.value, r] : field.value.filter((x) => x !== r))
+                    }
+                  />
+                ))}
               </fieldset>
             )}
           />
@@ -274,17 +284,17 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
             render={({ field }) => (
               <Field>
                 <FieldLabel htmlFor="on-behalf">Requesting on behalf of</FieldLabel>
-                <Select value={field.value ?? "self"} onValueChange={(v) => field.onChange(v === "self" ? null : v)}>
-                  <SelectTrigger id="on-behalf" className="h-10 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="self">Myself</SelectItem>
-                    {organizations.map((o) => (
-                      <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <NativeSelect
+                  id="on-behalf"
+                  value={field.value ?? "self"}
+                  onChange={(ev) => field.onChange(ev.currentTarget.value === "self" ? null : ev.currentTarget.value)}
+                  onBlur={field.onBlur}
+                >
+                  <option value="self">Myself</option>
+                  {organizations.map((o) => (
+                    <option key={o.id} value={o.id}>{o.name}</option>
+                  ))}
+                </NativeSelect>
               </Field>
             )}
           />

@@ -5,6 +5,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import {
   ArrowLeft,
   Baby,
+  BadgeCheck,
   Building2,
   CalendarClock,
   Check,
@@ -41,9 +42,12 @@ import {
   SECURITY_FEATURE_LABELS,
   TIMEZONE_OPTIONS,
 } from "@/lib/constants";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
+import { groupPurposes } from "@/lib/taxonomy";
+import { cn } from "@/lib/utils";
 import { addDaysToDate, formatDate, formatPrice, initials } from "@/lib/format";
 import { profilePhotoUrl } from "@/lib/supabase/storage";
-import type { SpaceWomenFeatures } from "@/types/app";
+import type { SpaceWomenFeatures, WomenVerificationStatus } from "@/types/app";
 
 const SCHEDULE_DAYS = 60;
 
@@ -95,8 +99,8 @@ export default async function SpaceDetailsPage({ params }: Params) {
 
   return (
     <div className="container-page py-6 md:py-10">
-      <Link href="/explore" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Back to explore
+      <Link href={ROUTES.explore} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" aria-hidden="true" /> Back to {PAGE_NAMES.explore}
       </Link>
 
       {!isPublished && (
@@ -123,7 +127,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
               />
             )}
           </div>
-          <h1 className="text-3xl font-semibold text-balance sm:text-4xl">{space.space_name}</h1>
+          <h1 className="text-3xl text-balance sm:text-4xl">{space.space_name}</h1>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden="true" /> {space.neighbourhood}, {space.city}
@@ -155,16 +159,31 @@ export default async function SpaceDetailsPage({ params }: Params) {
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-8">
           <section aria-labelledby="about">
-            <h2 id="about" className="mb-3 text-xl font-semibold">About this space</h2>
+            <h2 id="about" className="mb-3 text-2xl">About this space</h2>
             <p className="whitespace-pre-line leading-relaxed text-foreground/90">{space.description}</p>
           </section>
 
           {space.suitable_purposes.length > 0 && (
             <section aria-labelledby="purposes">
-              <h2 id="purposes" className="mb-3 text-xl font-semibold">Suitable for</h2>
-              <div className="flex flex-wrap gap-2">
-                {space.suitable_purposes.map((p) => (
-                  <Badge key={p} variant="outline" className="h-7 px-3">{PURPOSE_LABELS[p]}</Badge>
+              <h2 id="purposes" className="mb-3 text-2xl">Suitable for</h2>
+              <div className="space-y-4">
+                {groupPurposes(space.suitable_purposes).map(({ group, purposes }) => (
+                  <div key={group.id}>
+                    <h3 className={cn("eyebrow mb-2", group.tone === "women" ? "text-women-foreground" : "text-muted-foreground")}>{group.title}</h3>
+                    <ul className="flex flex-wrap gap-2">
+                      {purposes.map((p) => (
+                        <li
+                          key={p}
+                          className={cn(
+                            "rounded-md border px-3 py-1 text-sm",
+                            group.tone === "women" ? "border-women/30 bg-women-soft text-women-foreground" : "bg-card",
+                          )}
+                        >
+                          {PURPOSE_LABELS[p]}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
               </div>
             </section>
@@ -172,7 +191,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
 
           {space.facilities.length > 0 && (
             <section aria-labelledby="facilities">
-              <h2 id="facilities" className="mb-3 text-xl font-semibold">Facilities</h2>
+              <h2 id="facilities" className="mb-3 text-2xl">Facilities</h2>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {space.facilities.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-sm">
@@ -185,7 +204,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
 
           {space.resources.length > 0 && (
             <section aria-labelledby="resources">
-              <h2 id="resources" className="mb-3 text-xl font-semibold">Resources you can request</h2>
+              <h2 id="resources" className="mb-3 text-2xl">Resources you can request</h2>
               <div className="flex flex-wrap gap-2">
                 {space.resources.map((r) => (
                   <Badge key={r} variant="secondary" className="h-7 px-3">{r}</Badge>
@@ -198,21 +217,21 @@ export default async function SpaceDetailsPage({ params }: Params) {
 
           {space.usage_rules && (
             <section aria-labelledby="rules">
-              <h2 id="rules" className="mb-3 text-xl font-semibold">House rules</h2>
-              <p className="whitespace-pre-line rounded-xl bg-muted/60 p-4 text-sm leading-relaxed">{space.usage_rules}</p>
+              <h2 id="rules" className="mb-3 text-2xl">House rules</h2>
+              <p className="whitespace-pre-line rounded-lg border bg-card p-4 text-sm leading-relaxed">{space.usage_rules}</p>
             </section>
           )}
 
           <section aria-labelledby="schedule">
-            <h2 id="schedule" className="mb-1 text-xl font-semibold">Upcoming availability</h2>
+            <h2 id="schedule" className="mb-1 text-2xl">Upcoming availability</h2>
             <p className="mb-3 text-sm text-muted-foreground">
-              Times are local to the space ({timezoneLabel}). Booked slots are shown without any personal details.
+              Times are local to the space: {timezoneLabel}. Booked slots are shown without any personal details.
             </p>
             <ScheduleOverview entries={schedule} timezoneLabel={timezoneLabel} limit={12} />
           </section>
 
           <section aria-labelledby="location">
-            <h2 id="location" className="mb-3 text-xl font-semibold">Location</h2>
+            <h2 id="location" className="mb-3 text-2xl">Location</h2>
             <p className="text-sm">
               {space.neighbourhood}, {space.city}, {space.state}
             </p>
@@ -264,7 +283,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
                 <CardTitle className="text-2xl">
                   {formatPrice(space.pricing_type, space.price_amount, space.pricing_unit, space.currency)}
                 </CardTitle>
-                {space.pricing_type === "discounted" && <Badge className="bg-marigold-soft text-marigold-foreground">Community rate</Badge>}
+                {space.pricing_type === "discounted" && <Badge className="bg-secondary text-secondary-foreground">Community rate</Badge>}
                 {isLowCost && <Badge className="bg-success-soft text-success">Low cost</Badge>}
               </div>
               <CardDescription className="flex items-center gap-1.5">
@@ -328,14 +347,11 @@ function WomenFeaturesSection({ women }: { women: SpaceWomenFeatures }) {
   if (!hasAny) return null;
 
   return (
-    <section aria-labelledby="women" className="rounded-2xl border border-women/25 bg-women-soft/60 p-5">
-      <h2 id="women" className="mb-1 text-xl font-semibold">Safety, privacy &amp; women-focused features</h2>
-      <p className="mb-4 text-sm text-muted-foreground">
-        {women.verification_status === "verified"
-          ? "These features have been verified by the platform."
-          : "Reported by the provider. Platform verification is coming soon, so please confirm details with the provider."}
-      </p>
-      <div className="grid gap-5 sm:grid-cols-2">
+    <section aria-labelledby="women" className="rounded-lg border-l-2 border-women bg-women-soft/50 p-5">
+      <h2 id="women" className="mb-2 text-2xl">Safety, privacy and women-focused features</h2>
+      <VerificationNote status={women.verification_status} />
+      {(amenities.length > 0 || women.privacy_features.length > 0 || women.security_features.length > 0) && (
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
         {amenities.length > 0 && (
           <FeatureList title="Amenities" items={amenities.map((a) => a.label)} />
         )}
@@ -346,14 +362,42 @@ function WomenFeaturesSection({ women }: { women: SpaceWomenFeatures }) {
           <FeatureList title="Security" items={women.security_features.map((s) => SECURITY_FEATURE_LABELS[s])} />
         )}
       </div>
+      )}
     </section>
+  );
+}
+
+/**
+ * Says plainly who stands behind the women-focused details. Provider-declared
+ * details are never presented as checked, and a check is not a safety certificate.
+ */
+function VerificationNote({ status }: { status: WomenVerificationStatus }) {
+  const verified = status === "verified";
+  const text = verified
+    ? "Our team has reviewed these details with the provider. This is not a safety certification, so confirm anything important with the provider."
+    : status === "pending"
+      ? "Declared by the provider. Our team's review is in progress. Please confirm details with the provider."
+      : "Declared by the provider and not verified by the platform. Please confirm details with the provider.";
+  return (
+    <p className="flex items-start gap-2 text-sm">
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
+          verified ? "bg-women text-white" : "border border-women/40 bg-card text-women-foreground",
+        )}
+      >
+        {verified && <BadgeCheck className="size-3.5" aria-hidden="true" />}
+        {verified ? "Verified" : "Self-reported"}
+      </span>
+      <span className="text-foreground/80">{text}</span>
+    </p>
   );
 }
 
 function FeatureList({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <h3 className="mb-2 font-sans text-sm font-semibold tracking-normal">{title}</h3>
+      <h3 className="mb-2 text-sm font-semibold">{title}</h3>
       <ul className="space-y-1.5">
         {items.map((i) => (
           <li key={i} className="flex items-center gap-2 text-sm">

@@ -4,6 +4,7 @@ import { DashboardNav, type DashboardNavGroup } from "@/components/layout/dashbo
 import { getPendingDecisionCount } from "@/features/bookings/queries";
 import { getMyOrganizations } from "@/features/organizations/queries";
 import { hasRole, requireUser } from "@/lib/auth";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
 export const metadata: Metadata = {
   title: { default: "Dashboard", template: "%s · Dashboard · Community Space Bank" },
@@ -12,44 +13,46 @@ export const metadata: Metadata = {
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // The proxy already redirects signed-out visitors; this is the authoritative check.
-  const user = await requireUser("/dashboard");
+  const user = await requireUser(ROUTES.dashboard);
   const isProvider = hasRole(user, "owner") || hasRole(user, "organization_representative");
   const [pending, memberships] = await Promise.all([
     isProvider ? getPendingDecisionCount(user.id) : Promise.resolve(0),
     getMyOrganizations(user.id),
   ]);
-  const showOrganizations = hasRole(user, "organization_representative") || memberships.length > 0;
 
   const groups: DashboardNavGroup[] = [
     {
       items: [
-        { href: "/dashboard", label: "Overview", icon: "overview", exact: true },
-        { href: "/dashboard/requests", label: "My requests", icon: "requests" },
-        { href: "/dashboard/favorites", label: "Favourites", icon: "favorites" },
+        { href: ROUTES.dashboard, label: PAGE_NAMES.overview, icon: "overview", exact: true },
+        { href: ROUTES.myRequests, label: PAGE_NAMES.myRequests, icon: "requests" },
+        { href: ROUTES.favourites, label: PAGE_NAMES.favourites, icon: "favorites" },
+      ],
+    },
+    {
+      label: "Hosting",
+      // Accounts that do not host yet still see where to start; the pages
+      // themselves offer the one-click role activation.
+      items: isProvider
+        ? [
+            { href: ROUTES.mySpaces, label: PAGE_NAMES.mySpaces, icon: "spaces" },
+            { href: ROUTES.bookingRequests, label: PAGE_NAMES.bookingRequests, icon: "bookings", badge: pending },
+            { href: ROUTES.organisations, label: PAGE_NAMES.organisations, icon: "organizations" },
+          ]
+        : [
+            { href: ROUTES.newSpace, label: PAGE_NAMES.listSpace, icon: "listSpace" },
+            memberships.length > 0
+              ? { href: ROUTES.organisations, label: PAGE_NAMES.organisations, icon: "organizations" }
+              : { href: ROUTES.newOrganisation, label: PAGE_NAMES.registerOrganisation, icon: "organizations" },
+          ],
+    },
+    {
+      label: "Account",
+      items: [
+        { href: ROUTES.profile, label: PAGE_NAMES.profile, icon: "profile" },
+        ...(hasRole(user, "admin") ? ([{ href: ROUTES.admin, label: PAGE_NAMES.admin, icon: "admin" }] as const) : []),
       ],
     },
   ];
-  if (isProvider || showOrganizations) {
-    groups.push({
-      label: "Hosting",
-      items: [
-        ...(isProvider
-          ? ([
-              { href: "/dashboard/spaces", label: "My spaces", icon: "spaces" },
-              { href: "/dashboard/bookings", label: "Booking requests", icon: "bookings", badge: pending },
-            ] as const)
-          : []),
-        ...(showOrganizations ? ([{ href: "/dashboard/organizations", label: "Organisations", icon: "organizations" }] as const) : []),
-      ],
-    });
-  }
-  groups.push({
-    label: "Account",
-    items: [
-      { href: "/dashboard/profile", label: "Profile & roles", icon: "profile" },
-      ...(hasRole(user, "admin") ? ([{ href: "/admin", label: "Admin", icon: "admin" }] as const) : []),
-    ],
-  });
 
   return (
     <>

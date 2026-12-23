@@ -3,15 +3,29 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { signOut } from "@/features/auth/actions";
+import { ACTION_LABELS, PAGE_NAMES, ROUTES } from "@/lib/navigation";
+import { ROLE_LABELS } from "@/lib/constants";
+import type { AppRole } from "@/types/app";
 import { Logo } from "./logo";
 
 export interface NavItem {
   href: string;
   label: string;
+}
+
+export interface HeaderAccount {
+  name: string;
+  email: string;
+  photo: string | null;
+  roles: AppRole[];
+  isAdmin: boolean;
+  isProvider: boolean;
+  pendingDecisions: number;
 }
 
 function isActive(pathname: string, href: string) {
@@ -23,69 +37,108 @@ function isActive(pathname: string, href: string) {
 export function MainNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="ml-6 hidden items-center gap-1 lg:flex">
-      {items.map((item) => (
-        <Link
-          key={item.label}
-          href={item.href}
-          className={cn(
-            "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-            isActive(pathname, item.href) && "bg-accent text-accent-foreground",
-          )}
-        >
-          {item.label}
-        </Link>
-      ))}
+    <nav aria-label="Main" className="ml-6 hidden items-center gap-0.5 lg:flex">
+      {items.map((item) => {
+        const active = isActive(pathname, item.href);
+        return (
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "relative rounded-md px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:text-foreground",
+              "after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity",
+              active && "text-primary after:opacity-100",
+            )}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
 
-export function MobileNav({ items, signedIn }: { items: NavItem[]; signedIn: boolean }) {
+const sheetLink = "flex items-center gap-3 rounded-md px-3 py-2.5 text-[0.95rem] font-medium hover:bg-muted";
+
+export function MobileNav({ items, account }: { items: NavItem[]; account: HeaderAccount | null }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // Remember which page the sheet was opened on: it closes by itself after any
+  // navigation (a link, or the redirect that follows signing out).
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
+  const close = () => setOpen(false);
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon-lg" className="lg:hidden" aria-label="Open menu">
-          <Menu />
+        <Button variant="ghost" size="icon" className="-ml-2 lg:hidden" aria-label="Open menu">
+          <Menu className="size-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72">
-        <SheetHeader>
+      <SheetContent side="left" className="flex w-80 max-w-[85vw] flex-col gap-0 bg-background p-0">
+        <SheetHeader className="border-b px-5 py-4">
           <SheetTitle asChild>
             <div>
               <Logo />
             </div>
           </SheetTitle>
+          <SheetDescription className="sr-only">Site navigation and account</SheetDescription>
         </SheetHeader>
-        <nav aria-label="Mobile" className="flex flex-col gap-1 px-4">
-          {items.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted",
-                isActive(pathname, item.href) && "bg-accent text-accent-foreground",
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+
+        <nav aria-label="Mobile" className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
+          {items.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={close}
+                aria-current={active ? "page" : undefined}
+                className={cn(sheetLink, active && "bg-secondary text-secondary-foreground")}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+
           <div className="my-3 border-t" />
-          {signedIn ? (
-            <Link href="/dashboard" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted">
-              Dashboard
-            </Link>
-          ) : (
+
+          {account ? (
             <>
-              <Link href="/login" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted">
-                Sign in
+              <div className="px-3 pb-2">
+                <p className="truncate text-sm font-semibold">{account.name}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {account.roles.map((r) => ROLE_LABELS[r]).join(" · ")}
+                </p>
+              </div>
+              <Link href={ROUTES.dashboard} onClick={close} className={sheetLink}>
+                <LayoutDashboard className="size-4.5 text-muted-foreground" aria-hidden="true" /> {PAGE_NAMES.dashboard}
               </Link>
-              <Link href="/register" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted">
-                Create an account
+              <Link href={ROUTES.profile} onClick={close} className={sheetLink}>
+                <UserRound className="size-4.5 text-muted-foreground" aria-hidden="true" /> {PAGE_NAMES.profile}
               </Link>
+              {/* A real form post to the signOut Server Action (Supabase auth.signOut). */}
+              <form action={signOut}>
+                <button type="submit" className={cn(sheetLink, "w-full text-left text-destructive")}>
+                  <LogOut className="size-4.5" aria-hidden="true" /> {ACTION_LABELS.signOut}
+                </button>
+              </form>
             </>
+          ) : (
+            <div className="grid gap-2 px-3">
+              <Button asChild variant="outline" size="lg">
+                <Link href={ROUTES.login} onClick={close}>
+                  {ACTION_LABELS.signIn}
+                </Link>
+              </Button>
+              <Button asChild size="lg">
+                <Link href={ROUTES.register} onClick={close}>
+                  {ACTION_LABELS.createAccount}
+                </Link>
+              </Button>
+            </div>
           )}
         </nav>
       </SheetContent>

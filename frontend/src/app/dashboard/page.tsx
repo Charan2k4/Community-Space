@@ -11,26 +11,28 @@ import {
   PartyPopper,
   Plus,
   Search,
+  Settings2,
   Warehouse,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
+import { RoleBadges } from "@/components/common/role-badges";
 import { StatCard } from "@/components/common/stat-card";
 import { BookingList, BookingListItem } from "@/features/bookings/components/booking-list-item";
 import { getIncomingBookings, getMyRequests } from "@/features/bookings/queries";
 import { getFavoriteIds } from "@/features/favorites/queries";
-import { getMyOrganizations } from "@/features/organizations/queries";
+import { MANAGER_ROLES, getMyOrganizations } from "@/features/organizations/queries";
 import { getManagedSpaces } from "@/features/spaces/queries";
 import { hasRole, requireUser } from "@/lib/auth";
-import { ROLE_LABELS } from "@/lib/constants";
+import { MEMBERSHIP_ROLE_LABELS } from "@/lib/constants";
 import { isPastInTimeZone, todayInTimeZone } from "@/lib/format";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: PAGE_NAMES.overview };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await requireUser("/dashboard");
+  const user = await requireUser(ROUTES.dashboard);
   const sp = await searchParams;
   const isOwner = hasRole(user, "owner");
   const isOrgRep = hasRole(user, "organization_representative");
@@ -55,32 +57,64 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const upcomingHosted = incoming.filter((b) => b.status === "accepted" && b.booking_date >= today && !isPastInTimeZone(b.booking_date, b.end_time, tz(b)));
   const published = spaces.filter((s) => s.listing_status === "published").length;
   const firstName = user.fullName.split(" ")[0] || "there";
+  // Organisations this account represents (it can manage their spaces).
+  const represented = memberships.filter((m) => MANAGER_ROLES.includes(m.role));
 
   return (
     <div className="space-y-10">
       <PageHeader
         title={`Hi, ${firstName}`}
-        description={`Signed in as ${user.roles.filter((r) => r !== "seeker").map((r) => ROLE_LABELS[r]).join(", ") || ROLE_LABELS.seeker}.`}
+        description="Your bookings, saved spaces and anything you host, in one place."
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href="/explore">
-                <Search /> Find a space
+              <Link href={ROUTES.explore}>
+                <Search /> {PAGE_NAMES.explore}
               </Link>
             </Button>
-            {isProvider && (
-              <Button asChild>
-                <Link href="/dashboard/spaces/new">
-                  <Plus /> List a space
-                </Link>
-              </Button>
-            )}
+            <Button asChild>
+              <Link href={ROUTES.newSpace}>
+                <Plus /> {PAGE_NAMES.listSpace}
+              </Link>
+            </Button>
           </>
         }
       />
 
+      {/* The account's real roles, read from the database on every request. */}
+      <section
+        aria-labelledby="account-heading"
+        className="flex flex-col gap-4 border-y py-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="space-y-2">
+          <h2 id="account-heading" className="font-sans text-sm font-medium text-muted-foreground">
+            Signed in as {user.email}
+          </h2>
+          <RoleBadges roles={user.roles} />
+          {represented.length > 0 && (
+            <p className="text-sm">
+              <span className="text-muted-foreground">Representing </span>
+              {represented.map((m, i) => (
+                <span key={m.organization.id}>
+                  {i > 0 && ", "}
+                  <Link href={`${ROUTES.organisations}/${m.organization.id}`} className="font-medium text-primary hover:underline">
+                    {m.organization.organization_name}
+                  </Link>
+                  <span className="text-muted-foreground"> ({MEMBERSHIP_ROLE_LABELS[m.role]})</span>
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+        <Button asChild variant="ghost" size="sm" className="self-start sm:self-center">
+          <Link href={ROUTES.roles}>
+            <Settings2 /> Manage roles
+          </Link>
+        </Button>
+      </section>
+
       {sp.welcome === "1" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-accent/60 p-4">
+        <div className="flex items-start gap-3 rounded-lg border border-primary/20 bg-secondary p-4">
           <PartyPopper className="mt-0.5 size-5 text-primary" aria-hidden="true" />
           <div className="text-sm">
             <p className="font-medium">Welcome to Community Space Bank!</p>
@@ -97,11 +131,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {/* Seeker */}
       <section aria-labelledby="my-bookings" className="space-y-4">
-        <h2 id="my-bookings" className="text-xl font-semibold">Your bookings</h2>
+        <h2 id="my-bookings" className="text-2xl">Your bookings</h2>
         <div className="grid gap-3 sm:grid-cols-3">
-          <StatCard label="Awaiting response" value={pendingMine.length} icon={Clock3} tone="warning" href="/dashboard/requests?status=pending" />
-          <StatCard label="Upcoming confirmed" value={upcomingMine.length} icon={CalendarCheck} tone="success" href="/dashboard/requests?status=accepted" />
-          <StatCard label="Saved spaces" value={favoriteIds.size} icon={Heart} tone="women" href="/dashboard/favorites" />
+          <StatCard label="Awaiting response" value={pendingMine.length} icon={Clock3} tone="warning" href={`${ROUTES.myRequests}?status=pending`} />
+          <StatCard label="Upcoming confirmed" value={upcomingMine.length} icon={CalendarCheck} tone="success" href={`${ROUTES.myRequests}?status=accepted`} />
+          <StatCard label="Saved spaces" value={favoriteIds.size} icon={Heart} href={ROUTES.favourites} />
         </div>
         {upcomingMine.length > 0 ? (
           <BookingList>
@@ -110,7 +144,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 key={b.id}
                 item={{
                   id: b.id,
-                  href: `/dashboard/requests/${b.id}`,
+                  href: `${ROUTES.myRequests}/${b.id}`,
                   spaceName: b.spaces?.space_name ?? "Space",
                   cover: b.cover,
                   bookingDate: b.booking_date,
@@ -131,14 +165,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             description="Find a hall, classroom or meeting room for your next workshop, class or meeting."
             action={
               <Button asChild>
-                <Link href="/explore">Explore spaces</Link>
+                <Link href={ROUTES.explore}>{PAGE_NAMES.explore}</Link>
               </Button>
             }
           />
         ) : (
           <p className="text-sm text-muted-foreground">
             No upcoming confirmed bookings.{" "}
-            <Link href="/dashboard/requests" className="text-primary hover:underline">See all your requests</Link>
+            <Link href={ROUTES.myRequests} className="text-primary hover:underline">See all your requests</Link>
           </p>
         )}
       </section>
@@ -147,15 +181,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {isProvider ? (
         <section aria-labelledby="hosting" className="space-y-4">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="hosting" className="text-xl font-semibold">Hosting</h2>
-            <Link href="/dashboard/bookings" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-              All requests <ArrowRight className="size-4" />
+            <h2 id="hosting" className="text-2xl">Hosting</h2>
+            <Link href={ROUTES.bookingRequests} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              {PAGE_NAMES.bookingRequests} <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="Spaces listed" value={spaces.length} hint={`${published} published`} icon={Warehouse} href="/dashboard/spaces" />
-            <StatCard label="Need your decision" value={pendingIncoming.length} icon={Inbox} tone="warning" href="/dashboard/bookings?status=pending" />
-            <StatCard label="Upcoming hosted" value={upcomingHosted.length} icon={CalendarCheck} tone="success" href="/dashboard/bookings?status=accepted" />
+            <StatCard label="Spaces listed" value={spaces.length} hint={`${published} published`} icon={Warehouse} href={ROUTES.mySpaces} />
+            <StatCard label="Need your decision" value={pendingIncoming.length} icon={Inbox} tone="warning" href={`${ROUTES.bookingRequests}?status=pending`} />
+            <StatCard label="Upcoming hosted" value={upcomingHosted.length} icon={CalendarCheck} tone="success" href={`${ROUTES.bookingRequests}?status=accepted`} />
           </div>
           {spaces.length === 0 ? (
             <EmptyState
@@ -164,8 +198,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               description="Add photos, set your price (free is welcome!) and choose when the space is open."
               action={
                 <Button asChild>
-                  <Link href="/dashboard/spaces/new">
-                    <Plus /> List a space
+                  <Link href={ROUTES.newSpace}>
+                    <Plus /> {PAGE_NAMES.listSpace}
                   </Link>
                 </Button>
               }
@@ -177,7 +211,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   key={b.id}
                   item={{
                     id: b.id,
-                    href: `/dashboard/bookings/${b.id}`,
+                    href: `${ROUTES.bookingRequests}/${b.id}`,
                     spaceName: b.spaces?.space_name ?? "Space",
                     cover: b.cover,
                     bookingDate: b.booking_date,
@@ -199,39 +233,73 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ) : (
             <p className="text-sm text-muted-foreground">You&apos;re all caught up. No requests are waiting for a decision.</p>
           )}
-          {isOrgRep && memberships.length === 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 font-sans text-base">
-                  <Building2 className="size-4.5" /> Set up your organisation
-                </CardTitle>
-                <CardDescription>Create a profile for your NGO, school or society so spaces can be listed under its name and your team can help manage them.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button asChild size="sm">
-                  <Link href="/dashboard/organizations/new">Create organisation</Link>
-                </Button>
-              </CardContent>
-            </Card>
+          {isOrgRep && represented.length === 0 && (
+            <ActionRow
+              icon={Building2}
+              title="Set up your organisation"
+              text="Create a profile for your NGO, school or society so spaces can be listed under its name and your team can help manage them."
+              href={ROUTES.newOrganisation}
+              label={PAGE_NAMES.registerOrganisation}
+            />
           )}
         </section>
       ) : (
-        <Card className="bg-gradient-to-br from-marigold-soft/70 to-card">
-          <CardHeader>
-            <CardTitle className="font-sans text-base">Have a space you could share?</CardTitle>
-            <CardDescription>
-              Turn on space provider features to list a hall, classroom or room, or register as an organisation
-              representative. You keep your seeker access.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild size="sm" variant="outline">
-              <Link href="/dashboard/profile#roles">Become a provider</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <section aria-labelledby="share-heading" className="space-y-4">
+          <div className="space-y-1">
+            <h2 id="share-heading" className="text-2xl">Have a space you could share?</h2>
+            <p className="text-sm text-muted-foreground">
+              Use this same account. The right role is added in one step, and you keep everything you can do now.
+            </p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <ActionRow
+              icon={Warehouse}
+              title={PAGE_NAMES.listSpace}
+              text="A hall, classroom or room you own or manage."
+              href={ROUTES.newSpace}
+              label="Start listing"
+            />
+            <ActionRow
+              icon={Building2}
+              title={PAGE_NAMES.registerOrganisation}
+              text="An NGO, school, college or society that shares its spaces."
+              href={ROUTES.newOrganisation}
+              label="Register"
+            />
+          </div>
+        </section>
       )}
+    </div>
+  );
+}
 
+function ActionRow({
+  icon: Icon,
+  title,
+  text,
+  href,
+  label,
+}: {
+  icon: typeof Warehouse;
+  title: string;
+  text: string;
+  href: string;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-4 rounded-lg border bg-card p-4">
+      <div className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground">
+        <Icon className="size-5" aria-hidden="true" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{title}</p>
+        <p className="text-sm text-muted-foreground">{text}</p>
+      </div>
+      <Button asChild variant="outline" size="sm">
+        <Link href={href}>
+          {label} <ArrowRight aria-hidden="true" />
+        </Link>
+      </Button>
     </div>
   );
 }

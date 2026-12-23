@@ -16,7 +16,7 @@ export default function GlobalRouteError({ error, reset }: { error: Error & { di
         <AlertTriangle className="size-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Something went wrong</h1>
+        <h1 className="text-3xl">Something went wrong</h1>
         <p className="max-w-md text-muted-foreground">
           We couldn&apos;t load this page. Please try again. If it keeps happening, check your connection.
         </p>

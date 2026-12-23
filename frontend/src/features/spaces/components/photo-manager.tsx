@@ -100,7 +100,7 @@ export function PhotoManager({ spaceId, photos: initial }: { spaceId: string; ph
     <div className="space-y-5">
       <div
         className={cn(
-          "flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-8 text-center",
+          "flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-8 text-center",
           remaining <= 0 && "opacity-60",
         )}
         onDragOver={(e) => e.preventDefault()}
@@ -137,12 +137,12 @@ export function PhotoManager({ spaceId, photos: initial }: { spaceId: string; ph
       {photos.length + uploads.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label="Photos">
           {photos.map((p, i) => (
-            <li key={p.id} className="group overflow-hidden rounded-xl border bg-card">
+            <li key={p.id} className="group overflow-hidden rounded-lg border bg-card">
               <div className="relative aspect-[4/3] bg-muted">
                 <Image src={spacePhotoUrl(p.storage_path)!} alt={`Photo ${i + 1}`} fill sizes="(min-width: 1024px) 20vw, 45vw" className="object-cover" />
                 {i === 0 && (
                   <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">
-                    <Star className="size-3 fill-marigold text-marigold" /> Cover
+                    <Star className="size-3 fill-warning text-warning" aria-hidden="true" /> Cover
                   </span>
                 )}
               </div>

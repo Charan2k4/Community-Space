@@ -1,32 +1,40 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Info } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { AccessDenied } from "@/components/common/access-denied";
 import { PageHeader } from "@/components/common/page-header";
 import { OrganizationForm } from "@/features/organizations/components/organization-form";
 import { hasRole, requireUser } from "@/lib/auth";
+import { ROLE_LABELS } from "@/lib/constants";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "New organisation" };
+export const metadata: Metadata = { title: PAGE_NAMES.registerOrganisation };
 
+/**
+ * Register an Organisation, for any signed-in account. No second account is
+ * needed: the organisation representative role is added to this account when
+ * the organisation is created (see createOrganization).
+ */
 export default async function NewOrganizationPage() {
-  const user = await requireUser("/dashboard/organizations/new");
-  if (!hasRole(user, "organization_representative")) {
-    return (
-      <AccessDenied
-        title="Organisation representatives only"
-        description="Turn on the organisation representative role in your profile to create an organisation."
-        action={
-          <Button asChild size="lg">
-            <Link href="/dashboard/profile#roles">Go to profile</Link>
-          </Button>
-        }
-      />
-    );
-  }
+  const user = await requireUser(ROUTES.newOrganisation);
+  const isRepresentative = hasRole(user, "organization_representative");
+
   return (
     <div className="space-y-6">
-      <PageHeader title="New organisation" description="You'll be its owner and can invite your team afterwards." />
+      <PageHeader
+        eyebrow={PAGE_NAMES.organisations}
+        title={PAGE_NAMES.registerOrganisation}
+        description="Create a profile for your NGO, school, college, housing society or community group. You'll be its owner and can invite your team afterwards."
+      />
+      {!isRepresentative && (
+        <div className="flex items-start gap-3 rounded-lg border border-primary/20 bg-secondary px-4 py-3 text-sm text-secondary-foreground">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            You&apos;re registering with your current account ({user.email}). When you create the organisation, the{" "}
+            <strong className="font-semibold">{ROLE_LABELS.organization_representative}</strong> role is added to it. You keep
+            everything you can do now.
+          </p>
+        </div>
+      )}
       <Card>
         <CardContent>
           <OrganizationForm

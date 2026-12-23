@@ -25,6 +25,7 @@ import { formatDate, formatDateTime, formatTimeRange, isPastInTimeZone } from "@
 import type { getBookingDetail } from "../queries";
 import { CancelBookingDialog } from "./cancel-booking-dialog";
 import { DecisionPanel } from "./decision-panel";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
 type Detail = NonNullable<Awaited<ReturnType<typeof getBookingDetail>>>;
 
@@ -43,10 +44,10 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
   return (
     <div className="space-y-6">
       <Link
-        href={mode === "requester" ? "/dashboard/requests" : "/dashboard/bookings"}
+        href={mode === "requester" ? ROUTES.myRequests : ROUTES.bookingRequests}
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" /> {mode === "requester" ? "My requests" : "Booking requests"}
+        <ArrowLeft className="size-4" aria-hidden="true" /> {mode === "requester" ? PAGE_NAMES.myRequests : PAGE_NAMES.bookingRequests}
       </Link>
 
       {justSent && b.status === "pending" && (
@@ -60,7 +61,7 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
             <BookingStatusBadge status={b.status} expired={expired} />
             {b.status === "accepted" && ended && <Badge variant="secondary">Completed</Badge>}
           </div>
-          <h1 className="text-2xl font-semibold sm:text-3xl">
+          <h1 className="text-2xl sm:text-3xl">
             {space ? (
               <Link href={`/spaces/${space.id}`} className="hover:underline">{space.space_name}</Link>
             ) : (
@@ -86,8 +87,8 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           {mode === "manager" && b.status === "pending" && !expired && (acceptedConflict || pendingConflicts.length > 0) && (
-            <div role="alert" className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning-soft p-4 text-sm">
-              <AlertTriangle className="mt-0.5 size-4.5 shrink-0 text-marigold-foreground" aria-hidden="true" />
+            <div role="alert" className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning-soft p-4 text-sm">
+              <AlertTriangle className="mt-0.5 size-4.5 shrink-0 text-warning-foreground" aria-hidden="true" />
               <div className="space-y-1">
                 {acceptedConflict ? (
                   <p className="font-medium">This time overlaps a booking you have already accepted, so it can&apos;t be accepted.</p>

@@ -26,27 +26,36 @@ function toRow(input: OrganizationInput) {
   };
 }
 
+/**
+ * Creates an organisation owned by the signed-in user. Any signed-in account
+ * can register an organisation without making a second account: if the
+ * account does not yet hold the organisation representative role, it is added
+ * first through the add_my_role database function (which can never grant
+ * admin). Row Level Security still requires that role for the insert.
+ */
 export async function createOrganization(input: OrganizationInput): Promise<ActionResult<{ id: string }>> {
   const user = await getSessionUser();
   if (!user) return fail("Please sign in to continue.");
-  if (!hasRole(user, "organization_representative")) {
-    return fail("Enable the organization representative capability on your profile first.");
-  }
   const parsed = organizationSchema.safeParse(input);
   if (!parsed.success) return failFromZod(parsed.error);
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("organizations").insert(toRow(parsed.data)).select("id").single();
-  if (error || !data) return fail(friendlyDbError(error, "We could not create the organization."));
+  if (!hasRole(user, "organization_representative")) {
+    const { error: roleError } = await supabase.rpc("add_my_role", { p_role: "organization_representative" });
+    if (roleError) return fail(friendlyDbError(roleError, "We could not add the organisation representative role to your account."));
+  }
 
-  revalidatePath("/dashboard", "layout");
-  return ok({ id: data.id }, "Organization created.");
+  const { data, error } = await supabase.from("organizations").insert(toRow(parsed.data)).select("id").single();
+  if (error || !data) return fail(friendlyDbError(error, "We could not create the organisation."));
+
+  revalidatePath("/", "layout");
+  return ok({ id: data.id }, "Organisation created.");
 }
 
 export async function updateOrganization(organizationId: string, input: OrganizationInput): Promise<ActionResult> {
   const user = await getSessionUser();
   if (!user) return fail("Please sign in to continue.");
-  if (!z.uuid().safeParse(organizationId).success) return fail("Organization not found.");
+  if (!z.uuid().safeParse(organizationId).success) return fail("Organisation not found.");
   const parsed = organizationSchema.safeParse(input);
   if (!parsed.success) return failFromZod(parsed.error);
 
@@ -56,18 +65,18 @@ export async function updateOrganization(organizationId: string, input: Organiza
     .update(toRow(parsed.data))
     .eq("id", organizationId)
     .select("id");
-  if (error) return fail(friendlyDbError(error, "We could not save the organization."));
-  if (!data?.length) return fail("Only organization owners and admins can edit this profile.");
+  if (error) return fail(friendlyDbError(error, "We could not save the organisation."));
+  if (!data?.length) return fail("Only organisation owners and admins can edit this profile.");
 
   revalidatePath(`/dashboard/organizations/${organizationId}`);
   revalidatePath(`/organizations/${organizationId}`);
-  return ok(null, "Organization saved.");
+  return ok(null, "Organisation saved.");
 }
 
 export async function deleteOrganization(organizationId: string): Promise<ActionResult> {
   const user = await getSessionUser();
   if (!user) return fail("Please sign in to continue.");
-  if (!z.uuid().safeParse(organizationId).success) return fail("Organization not found.");
+  if (!z.uuid().safeParse(organizationId).success) return fail("Organisation not found.");
 
   const supabase = await createClient();
   const { count } = await supabase
@@ -75,15 +84,15 @@ export async function deleteOrganization(organizationId: string): Promise<Action
     .select("id", { count: "exact", head: true })
     .eq("organization_id", organizationId);
   if (count && count > 0) {
-    return fail("Remove or reassign this organization's spaces before deleting it.");
+    return fail("Remove or reassign this organisation's spaces before deleting it.");
   }
 
   const { data, error } = await supabase.from("organizations").delete().eq("id", organizationId).select("id");
-  if (error) return fail(friendlyDbError(error, "We could not delete the organization."));
-  if (!data?.length) return fail("Only organization owners can delete the organization.");
+  if (error) return fail(friendlyDbError(error, "We could not delete the organisation."));
+  if (!data?.length) return fail("Only organisation owners can delete the organisation.");
 
   revalidatePath("/dashboard", "layout");
-  return ok(null, "Organization deleted.");
+  return ok(null, "Organisation deleted.");
 }
 
 export async function addOrganizationMember(input: AddMemberInput): Promise<ActionResult> {

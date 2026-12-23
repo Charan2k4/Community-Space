@@ -13,6 +13,8 @@ export interface E2EUsers {
   seeker: E2EUser;
   rep: E2EUser;
   adminUser: E2EUser;
+  /** Starts as a plain seeker; the onboarding tests add roles to it, so no other test uses it. */
+  newcomer: E2EUser;
 }
 
 export const AUTH_FILE = path.join(__dirname, ".auth", "users.json");

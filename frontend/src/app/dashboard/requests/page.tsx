@@ -10,8 +10,9 @@ import { getMyRequests } from "@/features/bookings/queries";
 import { requireUser } from "@/lib/auth";
 import { BOOKING_STATUS_LABELS } from "@/lib/constants";
 import type { BookingStatus } from "@/types/app";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "My requests" };
+export const metadata: Metadata = { title: PAGE_NAMES.myRequests };
 
 const STATUSES: BookingStatus[] = ["pending", "accepted", "rejected", "cancelled"];
 
@@ -26,7 +27,7 @@ export default async function MyRequestsPage({ searchParams }: { searchParams: P
   return (
     <div className="space-y-6">
       <PageHeader
-        title="My requests"
+        title={PAGE_NAMES.myRequests}
         description="Booking requests you've sent and their status."
         actions={
           <Button asChild>
@@ -54,7 +55,7 @@ export default async function MyRequestsPage({ searchParams }: { searchParams: P
           action={
             !status && (
               <Button asChild>
-                <Link href="/explore">Explore spaces</Link>
+                <Link href={ROUTES.explore}>{PAGE_NAMES.explore}</Link>
               </Button>
             )
           }

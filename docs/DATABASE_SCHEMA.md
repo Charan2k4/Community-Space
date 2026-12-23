@@ -1,6 +1,6 @@
 # Database design
 
-The whole database is defined by the SQL files in [`backend/supabase/migrations/`](../backend/supabase/migrations). They run in filename order. **All 9 are applied to the hosted project** `ctlsjygyxlhwvszsppht` (PostgreSQL 17); `npm run db:inspect` checks the live state.
+The whole database is defined by the SQL files in [`backend/supabase/migrations/`](../backend/supabase/migrations). They run in filename order. **All 10 are applied to the hosted project** `ctlsjygyxlhwvszsppht` (PostgreSQL 17); `npm run db:inspect` checks the live state.
 
 | Migration | Contents |
 | --- | --- |
@@ -13,6 +13,7 @@ The whole database is defined by the SQL files in [`backend/supabase/migrations/
 | `…000700_discovery_and_listing_functions` | `search_spaces()`, `get_space_host()`, `delete_space()` |
 | `…000800_storage` | Storage buckets and storage policies |
 | `…000900_space_location_privacy` | Hides a space's exact address and coordinates from the public API; adds `get_space_location()` |
+| `20261223000100_activity_taxonomy` | Adds activity values (`womens_networking`, `ngo_workshop`, `community_outreach`, `social_awareness`, `incubation_mentoring`) and the `training_centre` space type for the grouped taxonomy in `frontend/src/lib/taxonomy.ts`. Additive only. |
 
 Apply new migrations with `npm run db:push -- --apply` (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)). Test them locally first with `npm run db:verify` and `npm run test:db`.
 

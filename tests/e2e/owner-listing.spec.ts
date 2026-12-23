@@ -12,11 +12,16 @@ test.describe("Checkpoints 2 & 3 · listing a space", () => {
     await page.getByLabel("Description").fill("A bright ground-floor hall used for evening classes and meetings.");
     await page.getByLabel("Street address").fill("12 Listing Road");
     await page.getByLabel("Neighbourhood / locality").fill("Kothrud");
-    await page.getByLabel("City").fill(`Listcity${runId}`);
+    await page.getByLabel("City", { exact: true }).fill(`Listcity${runId}`);
     await page.getByLabel("State").fill("Maharashtra");
     await page.getByLabel("PIN / postal code").fill("411038");
     await page.getByLabel("Maximum people").fill("25");
-    await page.getByRole("button", { name: "Workshops" }).click();
+    // One native checkbox per activity, grouped by the shared taxonomy.
+    const activities = page.getByRole("group", { name: "Suitable activities" });
+    await activities.getByRole("checkbox", { name: "Educational workshops" }).check();
+    await activities.getByRole("checkbox", { name: "Women's networking" }).check();
+    await activities.getByRole("checkbox", { name: "NGO workshops" }).check();
+    await expect(activities.getByRole("checkbox", { name: "Other activities" })).toHaveCount(1);
     await page.getByRole("button", { name: "Publish listing" }).click();
 
     await expect(page).toHaveURL(/\/dashboard\/spaces\/[0-9a-f-]{36}\?created=1/);
@@ -42,6 +47,13 @@ test.describe("Checkpoints 2 & 3 · listing a space", () => {
     await expect(publicPage.getByRole("heading", { name })).toBeVisible();
     await expect(publicPage.getByText(`Listcity${runId}`).first()).toBeVisible();
     await expect(publicPage.getByText("12 Listing Road")).toHaveCount(0);
+    // The chosen activities were stored and are shown under their groups.
+    const suitable = publicPage.getByRole("region", { name: "Suitable for" });
+    await expect(suitable.getByRole("heading", { name: "Women-focused activities" })).toBeVisible();
+    await expect(suitable.getByText("Women's networking")).toBeVisible();
+    await expect(suitable.getByRole("heading", { name: "NGO and community programmes" })).toBeVisible();
+    await expect(suitable.getByText("NGO workshops")).toBeVisible();
+    await expect(suitable.getByText("Educational workshops")).toBeVisible();
     await publicPage.close();
   });
 });

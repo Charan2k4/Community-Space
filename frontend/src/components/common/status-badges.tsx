@@ -6,7 +6,7 @@ import type { BookingStatus, ListingStatus, VerificationStatus } from "@/types/a
 const pill = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap";
 
 const bookingStyles: Record<BookingStatus, string> = {
-  pending: "bg-warning-soft text-marigold-foreground",
+  pending: "bg-warning-soft text-warning-foreground",
   accepted: "bg-success-soft text-success",
   rejected: "bg-destructive/10 text-destructive",
   cancelled: "bg-muted text-muted-foreground",

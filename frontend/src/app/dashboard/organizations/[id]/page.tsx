@@ -39,7 +39,7 @@ export default async function OrganizationDetailPage({ params }: { params: Promi
             <OrgVerificationBadge status={org.verification_status} />
             <span className="text-sm text-muted-foreground">Your role: {MEMBERSHIP_ROLE_LABELS[myRole]}</span>
           </div>
-          <h1 className="text-2xl font-semibold sm:text-3xl">{org.organization_name}</h1>
+          <h1 className="text-2xl sm:text-3xl">{org.organization_name}</h1>
           {org.description && <p className="max-w-2xl whitespace-pre-line text-muted-foreground">{org.description}</p>}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
