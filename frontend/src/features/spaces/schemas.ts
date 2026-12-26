@@ -26,7 +26,8 @@ export const PRICING_UNITS = keys<PricingUnit>(PRICING_UNIT_LABELS);
 export const PRIVACY_FEATURES = keys<PrivacyFeature>(PRIVACY_FEATURE_LABELS);
 export const SECURITY_FEATURES = keys<SecurityFeature>(SECURITY_FEATURE_LABELS);
 export const PRICING_TYPES = ["free", "discounted", "paid"] as const;
-export const EDITABLE_STATUSES = ["draft", "published", "unpublished"] as const;
+/** What a provider may ask for. The database decides whether the change is allowed. */
+export const EDITABLE_STATUSES = ["draft", "pending_approval", "published", "unpublished"] as const;
 
 const coordinate = (min: number, max: number) =>
   z.number().min(min).max(max).nullable();
@@ -97,7 +98,6 @@ export type WomenFeaturesInput = z.infer<typeof womenFeaturesSchema>;
 export const spaceFormSchema = z.object({
   details: spaceDetailsSchema,
   women: womenFeaturesSchema,
-  publish: z.boolean(),
 });
 export type SpaceFormInput = z.infer<typeof spaceFormSchema>;
 

@@ -8,10 +8,14 @@ import type {
   PricingType,
   PricingUnit,
   PrivacyFeature,
+  ReportCategory,
+  ReportStatus,
   SecurityFeature,
   SpaceFacility,
+  VerificationAnswer,
+  VerificationClaim,
+  VerificationRequestStatus,
   VerificationStatus,
-  WomenVerificationStatus,
 } from "@/types/app";
 
 export const APP_NAME = "Community Space Bank";
@@ -114,17 +118,61 @@ export const PRICE_TIER_LABELS = {
 
 export const LISTING_STATUS_LABELS = {
   draft: "Draft",
-  published: "Published",
+  pending_approval: "Pending approval",
+  changes_requested: "Changes requested",
+  rejected: "Not approved",
+  // "published" in the database: approved by the platform and visible to everyone.
+  published: "Approved",
   unpublished: "Unpublished",
   archived: "Archived",
 } satisfies Record<ListingStatus, string>;
 
-export const WOMEN_VERIFICATION_LABELS = {
-  self_reported: "Self-reported by provider",
-  pending: "Verification pending",
-  verified: "Verified by platform",
-  rejected: "Not verified",
-} satisfies Record<WomenVerificationStatus, string>;
+/** Entries of a listing's review history. */
+export const REVIEW_ACTION_LABELS: Record<string, string> = {
+  submitted: "Submitted for approval",
+  approved: "Approved",
+  changes_requested: "Changes requested",
+  rejected: "Not approved",
+};
+
+export const VERIFICATION_CLAIM_LABELS = {
+  women_friendly: "Women-friendly",
+  women_only: "Women-only",
+} satisfies Record<VerificationClaim, string>;
+
+export const VERIFICATION_REQUEST_LABELS = {
+  draft: "Not submitted",
+  pending: "Pending review",
+  under_review: "Under review",
+  changes_requested: "Changes requested",
+  verified: "Verified",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
+} satisfies Record<VerificationRequestStatus, string>;
+
+export const VERIFICATION_ANSWER_LABELS = {
+  yes: "Yes",
+  partly: "Partly",
+  no: "No",
+  not_applicable: "Not applicable",
+} satisfies Record<VerificationAnswer, string>;
+
+export const REPORT_CATEGORY_LABELS = {
+  misleading_listing: "Misleading listing",
+  incorrect_facilities: "Incorrect facilities",
+  inappropriate_content: "Inappropriate content",
+  suspected_fraud: "Suspected fraud",
+  safety_concern: "Safety concern",
+  booking_problem: "Problem with a booking",
+  other: "Something else",
+} satisfies Record<ReportCategory, string>;
+
+export const REPORT_STATUS_LABELS = {
+  submitted: "Submitted",
+  under_review: "Under review",
+  resolved: "Resolved",
+  dismissed: "Dismissed",
+} satisfies Record<ReportStatus, string>;
 
 export const PRIVACY_FEATURE_LABELS = {
   private_room: "Private or closed room",

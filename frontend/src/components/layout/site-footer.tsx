@@ -61,15 +61,15 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-auto bg-forest text-forest-foreground">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-[1.5fr_repeat(3,1fr)]">
-        <div className="space-y-4">
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-8 md:grid-cols-[1.4fr_repeat(3,1fr)] md:py-10">
+        <div className="col-span-2 space-y-3 md:col-span-1">
           <Logo tone="inverse" />
           <p className="max-w-xs text-sm leading-relaxed text-forest-foreground/80">{APP_TAGLINE}</p>
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={`Footer: ${col.title}`}>
-            <h2 className="eyebrow mb-4 text-forest-foreground/70">{col.title}</h2>
-            <ul className="space-y-2.5 text-sm">
+            <h2 className="eyebrow mb-3 text-forest-foreground/70">{col.title}</h2>
+            <ul className="space-y-1.5 text-sm">
               {col.links.map((l) => (
                 <li key={l.label}>
                   <Link href={l.href} className="text-forest-foreground/90 underline-offset-4 hover:text-forest-foreground hover:underline">
@@ -95,12 +95,12 @@ export async function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-forest-foreground/15">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-forest-foreground/75 sm:flex-row sm:justify-between">
+        <div className="container-page flex flex-col gap-2 py-4 text-xs text-forest-foreground/75 sm:flex-row sm:justify-between">
           <p>
             © {new Date().getFullYear()} {APP_NAME}. Built for communities, NGOs and grassroots groups.
           </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
-            <span>Women-focused labels are declared by space providers unless marked as verified.</span>
+            <span>Women-focused labels are declared by space providers unless marked Platform Verified.</span>
             <Link href="/credits" className="underline underline-offset-4 hover:text-forest-foreground">
               Photo credits
             </Link>

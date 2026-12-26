@@ -3,21 +3,29 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BadgeCheck,
+  Bell,
   Building2,
   CalendarCheck,
+  ChartColumn,
+  Flag,
   Heart,
   Inbox,
   LayoutDashboard,
   LogOut,
+  MessageCircleQuestion,
   Plus,
+  ScrollText,
   ShieldCheck,
+  SlidersHorizontal,
   UserRound,
+  Users,
   Warehouse,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/features/auth/actions";
-import { ACTION_LABELS } from "@/lib/navigation";
+import { ACTION_LABELS, activeNavHref, ariaCurrent } from "@/lib/navigation";
 
 const ICONS = {
   overview: LayoutDashboard,
@@ -29,6 +37,14 @@ const ICONS = {
   organizations: Building2,
   profile: UserRound,
   admin: ShieldCheck,
+  notifications: Bell,
+  enquiries: MessageCircleQuestion,
+  reports: Flag,
+  users: Users,
+  analytics: ChartColumn,
+  settings: SlidersHorizontal,
+  audit: ScrollText,
+  verifications: BadgeCheck,
 } satisfies Record<string, LucideIcon>;
 
 export interface DashboardNavItem {
@@ -43,25 +59,15 @@ export interface DashboardNavGroup {
   items: DashboardNavItem[];
 }
 
-function isActive(pathname: string, item: DashboardNavItem) {
-  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
-
-/** Most specific match wins, so "List a Space" (/dashboard/spaces/new) doesn't also light up "My Spaces". */
-function activeHref(pathname: string, items: DashboardNavItem[]): string | null {
-  const matches = items.filter((item) => isActive(pathname, item));
-  return matches.sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
-}
-
-export function DashboardNav({ groups }: { groups: DashboardNavGroup[] }) {
+export function DashboardNav({ groups, label = "Dashboard" }: { groups: DashboardNavGroup[]; label?: string }) {
   const pathname = usePathname();
   const all = groups.flatMap((g) => g.items);
-  const current = activeHref(pathname, all);
+  const current = activeNavHref(pathname, all);
 
   return (
     <>
       {/* Mobile: horizontal scroller */}
-      <nav aria-label="Dashboard" className="-mx-4 mb-6 overflow-x-auto px-4 pb-1 lg:hidden">
+      <nav aria-label={label} className="-mx-4 mb-6 overflow-x-auto px-4 pb-1 lg:hidden">
         <ul className="flex w-max gap-1.5">
           {all.map((item) => {
             const Icon = ICONS[item.icon];
@@ -70,7 +76,7 @@ export function DashboardNav({ groups }: { groups: DashboardNavGroup[] }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={ariaCurrent(pathname, item.href, active)}
                   className={cn(
                     "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors",
                     active ? "border-primary bg-primary text-primary-foreground" : "border-foreground/15 bg-card hover:bg-muted",
@@ -97,7 +103,7 @@ export function DashboardNav({ groups }: { groups: DashboardNavGroup[] }) {
       </nav>
 
       {/* Desktop: sidebar */}
-      <nav aria-label="Dashboard" className="sticky top-24 hidden space-y-7 lg:block">
+      <nav aria-label={label} className="sticky top-24 hidden space-y-7 lg:block">
         {groups.map((group, i) => (
           <div key={group.label ?? i}>
             {group.label && <p className="eyebrow mb-2 px-3 text-muted-foreground">{group.label}</p>}
@@ -109,7 +115,7 @@ export function DashboardNav({ groups }: { groups: DashboardNavGroup[] }) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      aria-current={active ? "page" : undefined}
+                      aria-current={ariaCurrent(pathname, item.href, active)}
                       className={cn(
                         "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",
                         active
@@ -147,7 +153,7 @@ function CountBadge({ value, inverted }: { value: number; inverted?: boolean }) 
         "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold tabular-nums",
         inverted ? "bg-primary-foreground text-primary" : "bg-warning-soft text-warning-foreground",
       )}
-      aria-label={`${value} pending`}
+      aria-label={`${value} waiting`}
     >
       {value > 99 ? "99+" : value}
     </span>

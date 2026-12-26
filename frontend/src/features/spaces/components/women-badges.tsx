@@ -1,43 +1,42 @@
 import { BadgeCheck, HeartHandshake, Sparkles, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { WomenVerificationStatus } from "@/types/app";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface WomenBadgesProps {
   womenFriendly: boolean;
   womenOnly: boolean;
   womenLed: boolean;
-  status: WomenVerificationStatus;
+  /** Reviewed by an administrator and not expired (see features/verification/status). */
+  verified: boolean;
   size?: "sm" | "md";
   className?: string;
 }
 
 /**
- * Women-focused labels: berry for women-friendly / women-only, terracotta for
- * a women-led provider. They are provider-declared ("self-reported") unless the
- * platform has verified them, in which case a check mark is shown; the full
- * status is in the tooltip and in the screen-reader text.
+ * Four labels with four meanings:
+ *  - Women-friendly, Women-only, Women-led provider: what the PROVIDER declares;
+ *  - Platform Verified: the platform team reviewed the checklist and evidence.
+ * The declared labels look the same either way, so a declaration can never be
+ * mistaken for a check. The full meaning is in the tooltip and read aloud.
  */
-export function WomenBadges({ womenFriendly, womenOnly, womenLed, status, size = "sm", className }: WomenBadgesProps) {
+export function WomenBadges({ womenFriendly, womenOnly, womenLed, verified, size = "sm", className }: WomenBadgesProps) {
   if (!womenFriendly && !womenOnly && !womenLed) return null;
-  const verified = status === "verified";
   const base = cn(
     "inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap",
     size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
   );
-  const note = verified ? "Verified by the platform" : "Self-reported by the space provider (not yet verified)";
+  const note = "Declared by the space provider";
 
   return (
     <div className={cn("flex flex-wrap gap-1.5", className)}>
       {womenOnly ? (
-        <Badge label="Women-only" icon={<Sparkles className="size-3" />} className={cn(base, "bg-women text-white")} note={note} verified={verified} />
+        <Badge label="Women-only" icon={<Sparkles className="size-3" />} className={cn(base, "bg-women text-white")} note={note} />
       ) : womenFriendly ? (
         <Badge
           label="Women-friendly"
           icon={<HeartHandshake className="size-3" />}
           className={cn(base, "bg-women-soft text-women-foreground ring-1 ring-women/20")}
           note={note}
-          verified={verified}
         />
       ) : null}
       {womenLed && (
@@ -45,8 +44,15 @@ export function WomenBadges({ womenFriendly, womenOnly, womenLed, status, size =
           label="Women-led provider"
           icon={<UserRound className="size-3" />}
           className={cn(base, "bg-women-led-soft text-women-led-foreground ring-1 ring-women-led/40")}
-          note={verified ? "Verified by the platform" : "Declared by the space provider"}
-          verified={verified}
+          note={note}
+        />
+      )}
+      {verified && (
+        <Badge
+          label="Platform Verified"
+          icon={<BadgeCheck className="size-3" />}
+          className={cn(base, "bg-primary text-primary-foreground")}
+          note="The platform team reviewed the provider's checklist and evidence. This is not a guarantee of safety."
         />
       )}
     </div>
@@ -58,13 +64,11 @@ function Badge({
   icon,
   className,
   note,
-  verified,
 }: {
   label: string;
   icon: React.ReactNode;
   className: string;
   note: string;
-  verified: boolean;
 }) {
   return (
     <Tooltip>
@@ -72,7 +76,6 @@ function Badge({
         <span className={className} tabIndex={0}>
           {icon}
           {label}
-          {verified && <BadgeCheck className="size-3" aria-label="verified" />}
           <span className="sr-only">. {note}</span>
         </span>
       </TooltipTrigger>

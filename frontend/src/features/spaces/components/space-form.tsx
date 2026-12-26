@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch, type Control, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Plus, Save, Send, X } from "lucide-react";
+import { ArrowRight, Loader2, Plus, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,16 +51,18 @@ export function SpaceForm({
   defaults,
   organizations,
   canListPersonally,
+  disabled = { categories: [], purposes: [] },
 }: {
   mode: "create" | "edit";
   spaceId?: string;
   defaults: SpaceFormInput;
   organizations: { id: string; name: string }[];
   canListPersonally: boolean;
+  /** Space types and activities administrators have switched off. A listing keeps the ones it already has. */
+  disabled?: { categories: string[]; purposes: string[] };
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [submitKind, setSubmitKind] = useState<"draft" | "publish" | "save">("save");
   const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<SpaceFormInput>({ resolver: zodResolver(spaceFormSchema), defaultValues: defaults, mode: "onTouched" });
@@ -70,15 +72,12 @@ export function SpaceForm({
   const pricingType = useWatch({ control, name: "details.pricingType" });
   const womenOnly = useWatch({ control, name: "women.womenOnly" });
 
-  const submit = (kind: "draft" | "publish" | "save") =>
-    handleSubmit(
+  const submit = handleSubmit(
       (values) => {
         setServerError(null);
-        setSubmitKind(kind);
         startTransition(async () => {
-          const payload = { ...values, publish: kind === "publish" };
           if (mode === "create") {
-            const r = await createSpace(payload);
+            const r = await createSpace(values);
             if (!r.ok) {
               setServerError(r.error);
               toast.error(r.error);
@@ -87,7 +86,7 @@ export function SpaceForm({
             toast.success(r.message);
             router.push(`/dashboard/spaces/${r.data.id}?created=1`);
           } else {
-            const r = await updateSpace(spaceId!, payload);
+            const r = await updateSpace(spaceId!, values);
             if (!r.ok) {
               setServerError(r.error);
               toast.error(r.error);
@@ -107,7 +106,7 @@ export function SpaceForm({
     );
 
   return (
-    <form onSubmit={submit(mode === "create" ? "publish" : "save")} noValidate>
+    <form onSubmit={submit} noValidate>
       <Section title="The basics" description="What is the space and what is it like?">
         <FieldGroup className="gap-4">
           <Field data-invalid={Boolean(e?.spaceName)}>
@@ -129,7 +128,7 @@ export function SpaceForm({
                   onBlur={field.onBlur}
                   aria-invalid={fieldState.invalid}
                 >
-                  {CATEGORIES.map((c) => (
+                  {CATEGORIES.filter((c) => !disabled.categories.includes(c) || c === defaults.details.category).map((c) => (
                     <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
                   ))}
                 </NativeSelect>
@@ -250,7 +249,7 @@ export function SpaceForm({
             <Input id="capacity" type="number" min={1} inputMode="numeric" aria-invalid={Boolean(e?.capacity)} {...register("details.capacity", { valueAsNumber: true })} />
             <FieldError errors={[e?.capacity]} />
           </Field>
-          <ActivityGroups control={control} error={e?.suitablePurposes?.message} />
+          <ActivityGroups control={control} error={e?.suitablePurposes?.message} hidden={disabled.purposes.filter((p) => !(defaults.details.suitablePurposes as string[]).includes(p))} />
           <CheckboxGrid
             control={control}
             name="details.facilities"
@@ -353,7 +352,7 @@ export function SpaceForm({
 
       <Section
         title="Safety, privacy & women-focused features"
-        description="Tell women's groups and NGOs what to expect. These are shown as “self-reported” until the platform verifies them."
+        description="Tell women's groups and NGOs what to expect. They are shown as your own description. You can ask for them to be verified later."
         tone="women"
       >
         <FieldGroup className="gap-5">
@@ -398,14 +397,9 @@ export function SpaceForm({
 
       <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex flex-col-reverse gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:justify-end sm:rounded-lg sm:border">
         {mode === "create" ? (
-          <>
-            <Button type="button" variant="outline" disabled={pending} onClick={submit("draft")}>
-              {pending && submitKind === "draft" ? <Loader2 className="animate-spin" /> : <Save />} Save as draft
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending && submitKind === "publish" ? <Loader2 className="animate-spin" /> : <Send />} Publish listing
-            </Button>
-          </>
+          <Button type="submit" disabled={pending}>
+            {pending ? <Loader2 className="animate-spin" /> : <ArrowRight />} Save and continue
+          </Button>
         ) : (
           <Button type="submit" disabled={pending || !formState.isDirty}>
             {pending ? <Loader2 className="animate-spin" /> : <Save />} Save changes
@@ -491,7 +485,7 @@ function CheckboxGrid({
 }
 
 /** Suitable activities, grouped by the shared taxonomy (lib/taxonomy.ts). */
-function ActivityGroups({ control, error }: { control: Control<SpaceFormInput>; error?: string }) {
+function ActivityGroups({ control, error, hidden }: { control: Control<SpaceFormInput>; error?: string; hidden: string[] }) {
   return (
     <Controller
       control={control}
@@ -525,7 +519,7 @@ function ActivityGroups({ control, error }: { control: Control<SpaceFormInput>; 
                     {group.title}
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                    {group.purposes.map((p) => (
+                    {group.purposes.filter((p) => !hidden.includes(p)).map((p) => (
                       <CheckOption
                         key={p}
                         tone={group.tone}

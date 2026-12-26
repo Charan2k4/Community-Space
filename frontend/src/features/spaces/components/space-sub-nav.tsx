@@ -12,6 +12,7 @@ export function SpaceSubNav({ spaceId }: { spaceId: string }) {
     { href: `${base}/edit`, label: "Details" },
     { href: `${base}/photos`, label: "Photos" },
     { href: `${base}/availability`, label: "Availability" },
+    { href: `${base}/verification`, label: "Verification" },
   ];
   return (
     <nav aria-label="Manage space" className="-mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">

@@ -57,8 +57,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
             <p className="flex max-w-3xl items-start gap-2 text-sm text-women-foreground">
               <BadgeCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span>
-                Women-focused details are declared by each space provider. A <strong className="font-semibold">Verified</strong> mark
-                means our team has checked them; other labels are self-reported.
+                Women-focused labels are declared by each provider. <strong className="font-semibold">Platform Verified</strong> means our
+                team reviewed the provider&apos;s checklist and evidence; it is not a guarantee of safety.
               </span>
             </p>
           )}

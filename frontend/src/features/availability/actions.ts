@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth";
 import { fail, failFromZod, friendlyDbError, ok, type ActionResult } from "@/lib/action-result";
 import { emptyToNull, toMinutes } from "@/schemas/common";
-import { addSlotsSchema, blockSchema, expandDates, type AddSlotsInput, type BlockInput } from "./schemas";
+import { addSlotsSchema, blockSchema, expandDates, slotTimesSchema, type AddSlotsInput, type BlockInput } from "./schemas";
 
 const MAX_SLOTS_PER_REQUEST = 400;
 
@@ -92,6 +92,27 @@ export async function setSlotAvailable(slotId: string, isAvailable: boolean): Pr
 
   revalidateAvailability(data[0].space_id);
   return ok(null, isAvailable ? "Slot reopened." : "Slot closed.");
+}
+
+/** Changes the hours of one slot. The database refuses it when an accepted booking would lose its cover. */
+export async function updateSlotTimes(input: { slotId: string; start: string; end: string }): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (!user) return fail("Please sign in to continue.");
+  const parsed = slotTimesSchema.safeParse(input);
+  if (!parsed.success) return failFromZod(parsed.error);
+  const v = parsed.data;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("space_availability")
+    .update({ start_time: v.start, end_time: v.end })
+    .eq("id", v.slotId)
+    .select("space_id");
+  if (error) return fail(friendlyDbError(error, "We could not change that slot."));
+  if (!data?.length) return fail("You are not allowed to change that slot.");
+
+  revalidateAvailability(data[0].space_id);
+  return ok(null, "Slot updated.");
 }
 
 export async function deleteAvailabilitySlot(slotId: string): Promise<ActionResult> {

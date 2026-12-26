@@ -19,6 +19,12 @@ export type WomenVerificationStatus = Enums<"women_verification_status">;
 export type PrivacyFeature = Enums<"privacy_feature">;
 export type SecurityFeature = Enums<"security_feature">;
 export type BookingStatus = Enums<"booking_status">;
+export type NotificationType = Enums<"notification_type">;
+export type VerificationClaim = Enums<"verification_claim">;
+export type VerificationRequestStatus = Enums<"verification_request_status">;
+export type VerificationAnswer = Enums<"verification_answer">;
+export type ReportCategory = Enums<"report_category">;
+export type ReportStatus = Enums<"report_status">;
 
 export type Space = Tables<"spaces">;
 export type SpacePhoto = Tables<"space_photos">;

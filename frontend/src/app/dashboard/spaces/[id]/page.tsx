@@ -6,14 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/common/stat-card";
 import { ListingActions } from "@/features/spaces/components/listing-actions";
-import { getManagedSpace } from "@/features/spaces/queries";
+import { getListingReview, getManagedSpace } from "@/features/spaces/queries";
 import { getAvailabilityForManager } from "@/features/availability/queries";
 import { getIncomingBookings } from "@/features/bookings/queries";
 import { requireUser } from "@/lib/auth";
 import { formatInTimeZone } from "date-fns-tz";
-import { isPastInTimeZone } from "@/lib/format";
+import { formatDateTime, isPastInTimeZone } from "@/lib/format";
+import { REVIEW_ACTION_LABELS } from "@/lib/constants";
+import type { ListingStatus } from "@/types/app";
 
 export const metadata: Metadata = { title: "Manage space" };
+
+const STATUS_HELP: Record<ListingStatus, string> = {
+  draft: "Only you and your team can see a draft. Submit it when it is ready; the platform team reviews every listing before it is public.",
+  pending_approval: "The platform team is reviewing this listing. You will get a notification with the decision.",
+  changes_requested: "Make the changes below, then submit the listing again.",
+  rejected: "This listing was not approved. You can change it and submit it again.",
+  published: "Approved listings appear in search and accept requests. Unpublishing hides the space but keeps existing bookings.",
+  unpublished: "Hidden from search. Existing bookings are kept.",
+  archived: "Kept for booking history only.",
+};
 
 export default async function ManageSpacePage({
   params,
@@ -29,9 +41,10 @@ export default async function ManageSpacePage({
   const sp = await searchParams;
 
   const today = formatInTimeZone(new Date(), space.timezone, "yyyy-MM-dd");
-  const [availability, bookings] = await Promise.all([
+  const [availability, bookings, review] = await Promise.all([
     getAvailabilityForManager(space.id, today),
     getIncomingBookings(user.id, { spaceId: space.id }),
+    getListingReview(space.id),
   ]);
   const openSlots = availability.slots.filter((s) => s.is_available).length;
   const pending = bookings.filter((b) => b.status === "pending" && !isPastInTimeZone(b.booking_date, b.start_time, space.timezone)).length;
@@ -41,9 +54,14 @@ export default async function ManageSpacePage({
     { done: true, label: "Add the space details", href: `/dashboard/spaces/${space.id}/edit` },
     { done: space.space_photos.length > 0, label: "Upload at least one photo", href: `/dashboard/spaces/${space.id}/photos` },
     { done: openSlots > 0, label: "Add upcoming availability", href: `/dashboard/spaces/${space.id}/availability` },
-    { done: space.listing_status === "published", label: "Publish the listing", href: null },
+    {
+      done: ["pending_approval", "published"].includes(space.listing_status) || (review.approvedAt !== null && !review.editedSinceReview),
+      label: "Submit the listing for approval (below)",
+      href: null,
+    },
   ];
   const archived = space.listing_status === "archived";
+  const lastDecision = review.reviews.find((r) => r.action !== "submitted");
 
   return (
     <div className="space-y-6">
@@ -93,12 +111,39 @@ export default async function ManageSpacePage({
       <Card>
         <CardHeader>
           <CardTitle className="font-sans text-base">Listing status</CardTitle>
-          <CardDescription>
-            Published listings appear in search and accept requests. Unpublishing hides the space but keeps existing bookings.
-          </CardDescription>
+          <CardDescription>{STATUS_HELP[space.listing_status]}</CardDescription>
         </CardHeader>
-        <CardContent>
-          <ListingActions spaceId={space.id} status={space.listing_status} canPublish />
+        <CardContent className="space-y-5">
+          {lastDecision?.comments && ["changes_requested", "rejected"].includes(space.listing_status) && (
+            <div className="rounded-lg border-l-2 border-warning bg-warning-soft/60 p-4 text-sm">
+              <p className="font-semibold">Message from the platform team</p>
+              <p className="mt-1 break-words whitespace-pre-line">{lastDecision.comments}</p>
+            </div>
+          )}
+          {space.listing_status === "published" && review.editedSinceReview && (
+            <p className="text-sm text-muted-foreground">
+              You changed this listing after it was approved. It stays public while the platform team looks at the changes.
+            </p>
+          )}
+          <ListingActions
+            spaceId={space.id}
+            status={space.listing_status}
+            needsReview={review.approvedAt === null || review.editedSinceReview}
+          />
+          {review.reviews.length > 0 && (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-medium">Review history</summary>
+              <ol className="mt-3 space-y-2 border-l pl-4">
+                {review.reviews.map((r) => (
+                  <li key={r.id}>
+                    <span className="font-medium">{REVIEW_ACTION_LABELS[r.action] ?? r.action}</span>{" "}
+                    <time dateTime={r.created_at} className="text-muted-foreground">{formatDateTime(r.created_at)}</time>
+                    {r.comments && <p className="break-words whitespace-pre-line">{r.comments}</p>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
         </CardContent>
       </Card>
 

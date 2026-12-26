@@ -68,7 +68,7 @@ export async function createSpace(input: SpaceFormInput): Promise<ActionResult<{
   if (!user) return fail("Please sign in to continue.");
   const parsed = spaceFormSchema.safeParse(input);
   if (!parsed.success) return failFromZod(parsed.error);
-  const { details, women, publish } = parsed.data;
+  const { details, women } = parsed.data;
 
   if (!details.organizationId && !hasRole(user, "owner")) {
     return fail("Enable the space owner capability on your profile to list a personal space.");
@@ -77,7 +77,7 @@ export async function createSpace(input: SpaceFormInput): Promise<ActionResult<{
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("spaces")
-    .insert({ ...detailsToRow(details), owner_id: user.id, listing_status: publish ? "published" : "draft" })
+    .insert({ ...detailsToRow(details), owner_id: user.id, listing_status: "draft" })
     .select("id")
     .single();
   if (error || !data) return fail(friendlyDbError(error, "We could not create the listing."));
@@ -89,7 +89,7 @@ export async function createSpace(input: SpaceFormInput): Promise<ActionResult<{
   }
 
   revalidateSpace(data.id);
-  return ok({ id: data.id }, publish ? "Listing published." : "Draft saved.");
+  return ok({ id: data.id }, "Draft saved. Add photos and opening times, then submit it for approval.");
 }
 
 export async function updateSpace(spaceId: string, input: SpaceFormInput): Promise<ActionResult> {
@@ -128,7 +128,12 @@ export async function setListingStatus(spaceId: string, status: string): Promise
   if (!data?.length) return fail("You are not allowed to change this listing.");
 
   revalidateSpace(parsed.data.spaceId);
-  const messages = { published: "Listing published.", unpublished: "Listing hidden from search.", draft: "Listing moved to drafts." };
+  const messages = {
+    pending_approval: "Submitted. The platform team will review your listing.",
+    published: "Listing is public again.",
+    unpublished: "Listing hidden from search.",
+    draft: "Listing moved to drafts.",
+  };
   return ok(null, messages[parsed.data.status]);
 }
 
@@ -146,8 +151,8 @@ export async function deleteSpace(spaceId: string): Promise<ActionResult<{ resul
   const result = data === "archived" ? "archived" : "deleted";
 
   if (result === "deleted" && photos?.length) {
-    // Rows are gone (cascade); remove the files too. Failures here only leave
-    // orphaned files, never broken listings.
+    // Rows are gone (cascade); remove the files too. A storage policy lets the
+    // uploader delete files whose listing no longer exists.
     const { error: storageError } = await supabase.storage
       .from(SPACE_PHOTOS_BUCKET)
       .remove(photos.map((p) => p.storage_path));

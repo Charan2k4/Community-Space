@@ -1,9 +1,12 @@
 /**
  * Pure helpers that turn a space's public schedule (available slots, blocked
- * periods and accepted bookings) into free time windows for the booking form.
+ * periods, accepted bookings and pending requests) into free time windows for the booking form.
  * The database re-checks everything on submit; this only guides the user.
  */
 import type { ScheduleEntry } from "@/types/app";
+
+/** How far ahead calendars look (the database function allows 120 days per call). */
+export const SCHEDULE_DAYS = 90;
 
 export interface Window {
   start: number; // minutes since midnight
@@ -59,9 +62,26 @@ export function freeWindowsForDate(entries: ScheduleEntry[], date: string, notBe
     end: timeToMinutes(e.end_time),
   });
   const available = forDate.filter((e) => e.kind === "available").map(toWindow);
-  const taken = forDate.filter((e) => e.kind !== "available").map(toWindow);
+  const taken = forDate.filter((e) => e.kind === "blocked" || e.kind === "booked").map(toWindow); // pending requests hold nothing
   if (notBefore !== undefined) taken.push({ start: 0, end: notBefore });
   return subtractWindows(available, taken);
+}
+
+export type DayState = "available" | "pending" | "booked" | "unavailable";
+
+/**
+ * One state per calendar date, for the availability calendar:
+ *  - available: at least `minMinutes` free and nobody else has asked;
+ *  - pending: still free, but someone has asked for part of the day;
+ *  - booked: opened by the provider and now taken by accepted bookings;
+ *  - unavailable: never opened, blocked or already over.
+ */
+export function dayState(entries: ScheduleEntry[], date: string, notBefore?: number, minMinutes = 30): DayState {
+  const day = entries.filter((e) => e.slot_date === date);
+  if (freeWindowsForDate(day, date, notBefore).some((w) => w.end - w.start >= minMinutes)) {
+    return day.some((e) => e.kind === "pending") ? "pending" : "available";
+  }
+  return day.some((e) => e.kind === "booked") ? "booked" : "unavailable";
 }
 
 /** Dates (sorted) that still have at least `minMinutes` of free time. */
@@ -93,4 +113,27 @@ export function endTimeOptions(windows: Window[], start: string, step = 30, minM
     out.push(minutesToTime(w.end));
   }
   return out;
+}
+
+export interface DaySlot extends Window {
+  state: DayState;
+}
+
+/** What a day looks like hour by hour: free, asked for, booked and blocked parts, in time order. */
+export function daySlots(entries: ScheduleEntry[], date: string, notBefore?: number): DaySlot[] {
+  const day = entries.filter((e) => e.slot_date === date);
+  const windows = (kind: string) =>
+    mergeWindows(day.filter((e) => e.kind === kind).map((e) => ({ start: timeToMinutes(e.start_time), end: timeToMinutes(e.end_time) })));
+  const tag = (list: Window[], state: DayState) => list.map((w) => ({ ...w, state }));
+  const opened = windows("available");
+  // Blocked time only matters where the provider had opened the space.
+  const blockedInHours = windows("blocked").flatMap((b) =>
+    opened.map((o) => ({ start: Math.max(o.start, b.start), end: Math.min(o.end, b.end) })).filter((w) => w.end > w.start),
+  );
+  return [
+    ...tag(freeWindowsForDate(day, date, notBefore), "available"),
+    ...tag(windows("pending"), "pending"),
+    ...tag(windows("booked"), "booked"),
+    ...tag(blockedInHours, "unavailable"),
+  ].sort((a, b) => a.start - b.start || a.end - b.end);
 }

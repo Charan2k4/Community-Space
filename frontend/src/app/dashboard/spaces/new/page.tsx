@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
 import { SpaceForm } from "@/features/spaces/components/space-form";
 import { ListSpaceOnboarding } from "@/features/spaces/components/list-space-onboarding";
+import { getDisabledTaxonomy } from "@/features/spaces/queries";
+import { CATEGORIES } from "@/features/spaces/schemas";
 import { emptySpaceForm } from "@/features/spaces/form-defaults";
 import { getManageableOrganizations } from "@/features/organizations/queries";
 import { hasRole, requireUser } from "@/lib/auth";
@@ -29,15 +31,18 @@ export default async function NewSpacePage({ searchParams }: { searchParams: Pro
 
   const sp = await searchParams;
   const requestedOrg = typeof sp.organization === "string" ? orgs.find((o) => o.id === sp.organization)?.id : undefined;
-  const defaultOrg = requestedOrg ?? (isOwner ? null : orgs[0].id);
+  const disabled = await getDisabledTaxonomy();
+  const defaults = emptySpaceForm(requestedOrg ?? (isOwner ? null : orgs[0].id));
+  // Start from a space type that is still offered.
+  defaults.details.category = CATEGORIES.find((c) => !disabled.categories.includes(c)) ?? defaults.details.category;
 
   return (
     <div className="space-y-8">
       <PageHeader
         title={PAGE_NAMES.listSpace}
-        description="Start with the details below. After saving, you'll add photos and the times the space is open."
+        description="Start with the details below. Next you'll add photos and opening times, then submit the listing for approval."
       />
-      <SpaceForm mode="create" defaults={emptySpaceForm(defaultOrg)} organizations={orgs} canListPersonally={isOwner} />
+      <SpaceForm mode="create" defaults={defaults} organizations={orgs} disabled={disabled} canListPersonally={isOwner} />
     </div>
   );
 }

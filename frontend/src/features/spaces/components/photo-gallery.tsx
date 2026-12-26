@@ -16,7 +16,8 @@ export function PhotoGallery({ photos, name }: { photos: { id: string; storage_p
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-muted">
+      <div className={cn("grid gap-3", photos.length > 2 && "lg:grid-cols-[2.4fr_1fr]")}>
+      <div className={cn("relative aspect-[4/3] overflow-hidden rounded-lg bg-muted sm:aspect-[16/9]", photos.length <= 2 && "lg:aspect-[21/9]")}>
         <Image
           src={spacePhotoUrl(current.storage_path)!}
           alt={`${name}: photo ${active + 1} of ${photos.length}`}
@@ -26,6 +27,20 @@ export function PhotoGallery({ photos, name }: { photos: { id: string; storage_p
           sizes="(min-width: 1024px) 66vw, 100vw"
           className="object-cover"
         />
+      </div>
+      {/* On wide screens the next two photos stand beside the main one. */}
+      {photos.length > 2 && (
+        <div className="hidden grid-rows-2 gap-3 lg:grid">
+          {[1, 2].map((offset) => {
+            const i = (active + offset) % photos.length;
+            return (
+              <button key={offset} type="button" onClick={() => setActive(i)} aria-label={`Enlarge photo ${i + 1}`} className="relative overflow-hidden rounded-lg bg-muted">
+                <Image src={spacePhotoUrl(photos[i].storage_path)!} alt="" fill sizes="28vw" className="object-cover" />
+              </button>
+            );
+          })}
+        </div>
+      )}
       </div>
       {photos.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Photos">

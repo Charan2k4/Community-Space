@@ -12,6 +12,8 @@ export interface SessionUser {
   generalLocation: string | null;
   profilePhoto: string | null;
   roles: AppRole[];
+  /** Set when an administrator has restricted the account; the database blocks every change. */
+  restriction: { reason: string } | null;
 }
 
 /**
@@ -26,13 +28,14 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const userId = data?.claims?.sub;
   if (error || !userId) return null;
 
-  const [profileResult, rolesResult] = await Promise.all([
+  const [profileResult, rolesResult, restrictionResult] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, full_name, email, phone, general_location, profile_photo")
       .eq("id", userId)
       .maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", userId),
+    supabase.from("account_restrictions").select("reason").eq("user_id", userId).maybeSingle(),
   ]);
 
   const profile = profileResult.data;
@@ -44,6 +47,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     generalLocation: profile?.general_location ?? null,
     profilePhoto: profile?.profile_photo ?? null,
     roles: (rolesResult.data ?? []).map((r) => r.role),
+    restriction: restrictionResult.data ?? null,
   };
 });
 
@@ -58,4 +62,13 @@ export async function requireUser(nextPath?: string): Promise<SessionUser> {
     redirect(nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login");
   }
   return user;
+}
+
+/**
+ * For administrator Server Actions and pages. The database functions check the
+ * role again, so this is an early, friendly refusal and not the only guard.
+ */
+export async function getAdminUser(): Promise<SessionUser | null> {
+  const user = await getSessionUser();
+  return hasRole(user, "admin") ? user : null;
 }

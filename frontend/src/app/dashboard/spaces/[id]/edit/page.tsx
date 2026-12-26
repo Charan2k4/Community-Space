@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SpaceForm } from "@/features/spaces/components/space-form";
 import { spaceToForm } from "@/features/spaces/form-defaults";
-import { getManagedSpace, getSpaceLocation } from "@/features/spaces/queries";
+import { getDisabledTaxonomy, getManagedSpace, getSpaceLocation } from "@/features/spaces/queries";
 import { getManageableOrganizations } from "@/features/organizations/queries";
 import { hasRole, requireUser } from "@/lib/auth";
 import type { SpaceWomenFeatures } from "@/types/app";
@@ -19,7 +19,11 @@ export default async function EditSpacePage({ params }: { params: Promise<{ id: 
   }
 
   const women = (Array.isArray(space.women) ? space.women[0] : space.women) as SpaceWomenFeatures | null;
-  const [location, manageable] = await Promise.all([getSpaceLocation(space.id), getManageableOrganizations(user.id)]);
+  const [location, manageable, disabled] = await Promise.all([
+    getSpaceLocation(space.id),
+    getManageableOrganizations(user.id),
+    getDisabledTaxonomy(),
+  ]);
   const orgs = manageable.map((m) => ({ id: m.organization.id, name: m.organization.organization_name }));
   if (space.organizations && !orgs.some((o) => o.id === space.organizations!.id)) {
     orgs.unshift({ id: space.organizations.id, name: space.organizations.organization_name });
@@ -33,6 +37,7 @@ export default async function EditSpacePage({ params }: { params: Promise<{ id: 
       spaceId={space.id}
       defaults={spaceToForm(space, women, location)}
       organizations={orgs}
+      disabled={disabled}
       canListPersonally={canListPersonally || space.organization_id === null}
     />
   );

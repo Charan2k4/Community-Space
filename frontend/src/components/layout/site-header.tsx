@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getSessionUser, hasRole } from "@/lib/auth";
 import { getPendingDecisionCount } from "@/features/bookings/queries";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { getUnreadCount } from "@/features/notifications/queries";
 import { Button } from "@/components/ui/button";
 import { ACTION_LABELS, PAGE_NAMES, ROUTES, listSpaceHref, myRequestsHref } from "@/lib/navigation";
 import { Logo } from "./logo";
@@ -11,16 +13,19 @@ export async function SiteHeader() {
   const user = await getSessionUser();
   const signedIn = Boolean(user);
   const isProvider = hasRole(user, "owner") || hasRole(user, "organization_representative");
-  const pendingDecisions = user && isProvider ? await getPendingDecisionCount(user.id) : 0;
+  const [pendingDecisions, unread] = await Promise.all([
+    user && isProvider ? getPendingDecisionCount(user.id) : 0,
+    user ? getUnreadCount() : 0,
+  ]);
 
   // Every destination and label comes from lib/navigation, so the header,
   // footer and dashboard can never disagree about where "List a Space" goes.
   const items: NavItem[] = [
-    { href: ROUTES.home, label: PAGE_NAMES.home },
-    { href: ROUTES.explore, label: PAGE_NAMES.explore },
-    { href: ROUTES.howItWorks, label: PAGE_NAMES.howItWorks },
-    { href: myRequestsHref(signedIn), label: PAGE_NAMES.myRequests },
-    { href: listSpaceHref(signedIn), label: PAGE_NAMES.listSpace },
+    { id: "home", href: ROUTES.home, label: PAGE_NAMES.home },
+    { id: "explore", href: ROUTES.explore, label: PAGE_NAMES.explore },
+    { id: "howItWorks", href: ROUTES.howItWorks, label: PAGE_NAMES.howItWorks },
+    { id: "myRequests", href: myRequestsHref(signedIn), label: PAGE_NAMES.myRequests },
+    { id: "listSpace", href: listSpaceHref(signedIn), label: PAGE_NAMES.listSpace },
   ];
 
   const account = user
@@ -32,6 +37,7 @@ export async function SiteHeader() {
         isAdmin: hasRole(user, "admin"),
         isProvider,
         pendingDecisions,
+        unread,
       }
     : null;
 
@@ -43,7 +49,10 @@ export async function SiteHeader() {
         <MainNav items={items} />
         <div className="ml-auto flex items-center gap-2">
           {account ? (
-            <UserMenu {...account} />
+            <>
+              <NotificationBell userId={user!.id} unread={unread} />
+              <UserMenu {...account} />
+            </>
           ) : (
             <>
               <Button asChild variant="ghost" className="hidden sm:inline-flex">

@@ -128,8 +128,8 @@ export function WomenSpacesSection({
             <p className="flex max-w-md items-start gap-2 text-sm text-muted-foreground">
               <BadgeCheck className="mt-0.5 size-4 shrink-0 text-women" aria-hidden="true" />
               <span>
-                Women-focused labels are declared by space providers. A check mark means our team has reviewed the space; it is not a
-                safety certification.
+                Women-focused labels are declared by space providers. Platform Verified means our team reviewed the checklist and
+                evidence; it is not a guarantee of safety.
               </span>
             </p>
           </div>

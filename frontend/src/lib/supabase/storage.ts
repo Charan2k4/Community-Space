@@ -3,6 +3,11 @@ import { env } from "@/lib/env";
 export const SPACE_PHOTOS_BUCKET = "space-photos";
 export const PROFILE_PHOTOS_BUCKET = "profile-photos";
 
+/** Private bucket: open files only through short-lived signed URLs. */
+export const VERIFICATION_EVIDENCE_BUCKET = "verification-evidence";
+export const EVIDENCE_MAX_BYTES = 5 * 1024 * 1024;
+export const EVIDENCE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
+
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // matches the bucket limit
 export const PROFILE_PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 export const PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -29,6 +34,8 @@ export function fileExtensionFor(mime: string): string {
       return "png";
     case "image/webp":
       return "webp";
+    case "application/pdf":
+      return "pdf";
     default:
       return "jpg";
   }

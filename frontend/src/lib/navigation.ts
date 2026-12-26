@@ -30,7 +30,19 @@ export const ROUTES = {
   newOrganisation: "/dashboard/organizations/new",
   profile: "/dashboard/profile",
   roles: "/dashboard/profile#roles",
+  notifications: "/dashboard/notifications",
+  enquiries: "/dashboard/enquiries",
+  reports: "/dashboard/reports",
+  newReport: "/dashboard/reports/new",
   admin: "/admin",
+  adminListings: "/admin/listings",
+  adminVerifications: "/admin/verifications",
+  adminReports: "/admin/reports",
+  adminUsers: "/admin/users",
+  adminOrganisations: "/admin/organizations",
+  adminAnalytics: "/admin/analytics",
+  adminSettings: "/admin/settings",
+  adminAudit: "/admin/audit",
 } as const;
 
 /** One name per page, used for navigation labels, page titles and buttons that lead there. */
@@ -50,7 +62,10 @@ export const PAGE_NAMES = {
   organisations: "Organisations",
   registerOrganisation: "Register an Organisation",
   profile: "Profile & Roles",
-  admin: "Admin",
+  notifications: "Notifications",
+  enquiries: "Enquiries",
+  reports: "My Reports",
+  admin: "Administration",
 } as const;
 
 /** Account actions (sentence case). */
@@ -68,6 +83,37 @@ export const SEARCH_COPY = {
   wherePlaceholder: "City, area or PIN code",
   submit: "Search",
 } as const;
+
+export type MainNavId = "home" | "explore" | "howItWorks" | "myRequests" | "listSpace";
+
+const within = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
+/**
+ * Which main-navigation item a page belongs to, or null. Listing and
+ * organisation pages are part of Explore Spaces. Pages with their own
+ * navigation (the rest of the dashboard, administration, sign-in) highlight
+ * nothing here, so two places never claim to be current.
+ */
+export function mainNavSection(pathname: string): MainNavId | null {
+  if (pathname === ROUTES.home) return "home";
+  if (["/explore", "/spaces", "/organizations"].some((p) => within(pathname, p))) return "explore";
+  if (within(pathname, ROUTES.howItWorks)) return "howItWorks";
+  if (within(pathname, ROUTES.myRequests)) return "myRequests";
+  if (within(pathname, ROUTES.newSpace)) return "listSpace";
+  return null;
+}
+
+/** For side navigation: the longest matching link wins, so /dashboard/spaces/new does not light up My Spaces. */
+export function activeNavHref(pathname: string, items: { href: string; exact?: boolean }[]): string | null {
+  const matches = items.filter((i) => (i.exact ? pathname === i.href : within(pathname, i.href)));
+  return matches.sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
+}
+
+/** aria-current: "page" for the page itself, "true" for a page inside that section. */
+export function ariaCurrent(pathname: string, href: string, active: boolean): "page" | "true" | undefined {
+  if (!active) return undefined;
+  return pathname === href.split(/[?#]/)[0] ? "page" : "true";
+}
 
 /** Only allow same-site relative redirects (prevents open redirects). */
 export function safeNextPath(next: unknown, fallback: string = ROUTES.dashboard): string {

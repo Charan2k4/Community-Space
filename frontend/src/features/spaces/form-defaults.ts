@@ -63,7 +63,6 @@ export function emptySpaceForm(organizationId: string | null = null): SpaceFormI
       privacyFeatures: [],
       securityFeatures: [],
     },
-    publish: false,
   };
 }
 
@@ -104,6 +103,5 @@ export function spaceToForm(space: SpaceForForm, women: SpaceWomenFeatures | nul
           securityFeatures: women.security_features,
         }
       : base.women,
-    publish: space.listing_status === "published",
   };
 }

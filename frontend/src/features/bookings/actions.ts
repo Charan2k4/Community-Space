@@ -9,6 +9,7 @@ import {
   bookingRequestSchema,
   cancelSchema,
   decisionSchema,
+  outcomeSchema,
   type BookingRequestInput,
   type CancelInput,
   type DecisionInput,
@@ -96,4 +97,31 @@ export async function cancelBooking(input: CancelInput): Promise<ActionResult> {
 
   revalidateBookings(data.space_id, data.id);
   return ok(null, "Booking cancelled. The time slot has been released.");
+}
+
+/** Records whether a finished booking took place and how many people came. */
+export async function recordOutcome(formData: FormData): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (!user) return fail("Please sign in to continue.");
+  const tookPlace = formData.get("tookPlace") === "yes";
+  const raw = String(formData.get("actualAttendees") ?? "").trim();
+  const parsed = outcomeSchema.safeParse({
+    bookingId: formData.get("bookingId"),
+    tookPlace,
+    actualAttendees: tookPlace && raw !== "" ? Number(raw) : null,
+    communityProgramme: tookPlace && formData.get("communityProgramme") === "on",
+  });
+  if (!parsed.success) return failFromZod(parsed.error);
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_booking_outcome", {
+    p_booking_id: v.bookingId,
+    p_took_place: v.tookPlace,
+    p_actual_attendees: v.actualAttendees ?? undefined,
+    p_community_programme: v.communityProgramme,
+  });
+  if (error) return fail(friendlyDbError(error, "We could not save the attendance."));
+  revalidateBookings(undefined, v.bookingId);
+  revalidatePath("/");
+  return ok(null, "Attendance recorded.");
 }

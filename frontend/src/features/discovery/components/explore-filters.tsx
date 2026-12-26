@@ -162,7 +162,7 @@ function FilterForm({
       <FilterGroup
         title="Women-focused"
         tone="women"
-        hint="Declared by space providers. Spaces checked by our team show a Verified mark."
+        hint="Declared by space providers, except Platform Verified, which our team decides."
       >
         {listOptions(
           "women",

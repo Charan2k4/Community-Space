@@ -12,6 +12,11 @@ import sewingClass from "./sewing-class.jpg";
 import tailoringTraining from "./tailoring-training.jpg";
 import trainingCentre from "./training-centre.jpg";
 import weavingWorkshop from "./weaving-workshop.jpg";
+import womenMeeting from "./women-meeting.jpg";
+import computerTraining from "./computer-training.jpg";
+import literacyClass from "./literacy-class.jpg";
+import communityMeetingPlace from "./community-meeting-place.jpg";
+import eveningWorkshop from "./evening-workshop.jpg";
 import womenCommunityGroup from "./women-community-group.jpg";
 import womenLedBusiness from "./women-led-business.jpg";
 
@@ -40,6 +45,31 @@ export interface Photo {
 const CC_BY_2 = { license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" } as const;
 
 export const PHOTOS = {
+  womenMeeting: {
+    src: womenMeeting,
+    alt: "Women from a rural savings group sitting together and laughing in a classroom",
+    credit: { title: "India - Faces - Rural women driving their own change 1 (2229752965)", creator: "McKay Savage from London, UK", creatorUrl: "https://www.flickr.com/people/56796376@N00", sourceUrl: "https://commons.wikimedia.org/w/index.php?curid=23467789", ...CC_BY_2 },
+  },
+  computerTraining: {
+    src: computerTraining,
+    alt: "Teachers learning together at computers around a shared table",
+    credit: { title: "ShriRamSchoolWikiEducator - 09", creator: "niyam bhushan", creatorUrl: "https://www.flickr.com/photos/40299872@N00", sourceUrl: "https://www.flickr.com/photos/40299872@N00/4033653216", ...CC_BY_2 },
+  },
+  literacyClass: {
+    src: literacyClass,
+    alt: "Women sitting in a circle on the floor during a literacy class",
+    credit: { title: "Women's Literacy Class 2", creator: "A dynamic education NGO working across Nepal", creatorUrl: "https://www.flickr.com/photos/42411326@N04", sourceUrl: "https://www.flickr.com/photos/42411326@N04/14993356784", ...CC_BY_2 },
+  },
+  communityMeetingPlace: {
+    src: communityMeetingPlace,
+    alt: "An empty community meeting room with tables, chairs and a small kitchen",
+    credit: { title: "Kenmore Community Meeting Place meeting room and kitchen", creator: "Brisbane City Council", creatorUrl: "https://www.flickr.com/photos/50553864@N06", sourceUrl: "https://www.flickr.com/photos/50553864@N06/6275126988", ...CC_BY_2 },
+  },
+  eveningWorkshop: {
+    src: eveningWorkshop,
+    alt: "A speaker talking to a full room of students during a workshop",
+    credit: { title: "Linux Workshop Jan 09", creator: "niyam bhushan", creatorUrl: "https://www.flickr.com/photos/40299872@N00", sourceUrl: "https://www.flickr.com/photos/40299872@N00/3188842483", ...CC_BY_2 },
+  },
   heroGroupWork: {
     src: heroGroupWork,
     alt: "Young people working in small groups at tables during a workshop",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -18,6 +19,7 @@ import type { ActionResult } from "@/lib/action-result";
 
 /**
  * A button that asks for confirmation, runs a Server Action and shows a toast.
+ * Without onSuccess it refreshes the page, so server components can use it too.
  */
 export function ConfirmAction<T>({
   trigger,
@@ -36,6 +38,7 @@ export function ConfirmAction<T>({
   action: () => Promise<ActionResult<T>>;
   onSuccess?: (data: T) => void;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -62,7 +65,8 @@ export function ConfirmAction<T>({
                   if (result.ok) {
                     toast.success(result.message ?? "Done.");
                     setOpen(false);
-                    onSuccess?.(result.data);
+                    if (onSuccess) onSuccess(result.data);
+                    else router.refresh();
                   } else {
                     toast.error(result.error);
                   }

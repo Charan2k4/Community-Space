@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser, hasRole } from "@/lib/auth";
 import { fail, failFromZod, friendlyDbError, ok, type ActionResult } from "@/lib/action-result";
-import { emptyToNull } from "@/schemas/common";
+import { emptyToNull, optionalText } from "@/schemas/common";
 import {
   addMemberSchema,
   MEMBERSHIP_ROLES,
@@ -149,4 +149,21 @@ export async function removeOrganizationMember(organizationId: string, memberId:
 
   revalidatePath("/dashboard", "layout");
   return ok(null, "Member removed.");
+}
+
+const verificationRequestSchema = z.object({ organizationId: z.uuid(), note: optionalText(2000) });
+
+/** Asks the platform team to verify an organisation. Owners and admins of it only (checked in the database). */
+export async function requestOrganizationVerification(formData: FormData): Promise<ActionResult> {
+  if (!(await getSessionUser())) return fail("Please sign in to continue.");
+  const parsed = verificationRequestSchema.safeParse({ organizationId: formData.get("organizationId"), note: formData.get("note") });
+  if (!parsed.success) return failFromZod(parsed.error);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_organization_verification", {
+    p_organization_id: parsed.data.organizationId,
+    p_note: parsed.data.note || undefined,
+  });
+  if (error) return fail(friendlyDbError(error, "We could not send the request."));
+  revalidatePath(`/dashboard/organizations/${parsed.data.organizationId}`);
+  return ok(null, "Request sent to the platform team.");
 }

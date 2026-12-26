@@ -90,7 +90,7 @@ export function SpaceCard({
           womenFriendly={space.women_friendly}
           womenOnly={space.women_only}
           womenLed={space.women_led_provider}
-          status={space.women_verification_status}
+          verified={space.women_verification_status === "verified"}
           className="relative z-10"
         />
 

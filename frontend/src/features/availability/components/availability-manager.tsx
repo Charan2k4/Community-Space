@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, CalendarPlus, CheckCircle2, Loader2, Plus, Trash2, X } from "lucide-react";
+import { Ban, CalendarPlus, CheckCircle2, Clock3, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,13 +17,15 @@ import { cn } from "@/lib/utils";
 import { PURPOSE_LABELS } from "@/lib/constants";
 import { addDaysToDate, formatDate, formatTime, formatTimeRange } from "@/lib/format";
 import { minutesToTime } from "@/lib/schedule";
-import type { SpacePurpose } from "@/types/app";
+import type { ScheduleEntry, SpacePurpose } from "@/types/app";
+import { CalendarLegend, StateCalendar } from "./state-calendar";
 import {
   addAvailabilitySlots,
   addBlockedPeriod,
   deleteAvailabilitySlot,
   deleteBlockedPeriod,
   setSlotAvailable,
+  updateSlotTimes,
 } from "../actions";
 import { MAX_SLOT_RANGE_DAYS } from "../schemas";
 
@@ -43,6 +45,7 @@ interface Block {
 }
 interface AcceptedBooking {
   id: string;
+  status: "accepted" | "pending" | "rejected" | "cancelled";
   booking_date: string;
   start_time: string;
   end_time: string;
@@ -73,6 +76,8 @@ const hhmm = (t: string) => t.slice(0, 5);
 export function AvailabilityManager({
   spaceId,
   today,
+  lastDate,
+  schedule,
   timezoneLabel,
   slots,
   blocks,
@@ -80,6 +85,8 @@ export function AvailabilityManager({
 }: {
   spaceId: string;
   today: string;
+  lastDate: string;
+  schedule: ScheduleEntry[];
   timezoneLabel: string;
   slots: Slot[];
   blocks: Block[];
@@ -97,6 +104,8 @@ export function AvailabilityManager({
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [slots, blocks, bookings]);
   const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useState<string | null>(today);
+  const selectedDay = days.find(([d]) => d === selected)?.[1];
   const visibleDays = showAll ? days : days.slice(0, 14);
 
   return (
@@ -104,6 +113,29 @@ export function AvailabilityManager({
       <p className="text-sm text-muted-foreground">
         All times are local to the space ({timezoneLabel}). People can only request times inside open slots that aren&apos;t blocked or already booked.
       </p>
+      <section aria-label="Calendar" className="space-y-4">
+        <div className="grid gap-6 rounded-lg border bg-card p-4 sm:p-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+          <StateCalendar
+            schedule={schedule}
+            today={today}
+            lastDate={lastDate}
+            selected={selected}
+            onSelect={setSelected}
+            selectable={["available", "pending", "booked", "unavailable"]}
+            className="w-full bg-transparent p-0 [--cell-size:--spacing(10)] [&_.rdp-months]:w-full"
+          />
+          <div className="min-w-0">
+            {selected && selectedDay ? (
+              <ul className="-m-4"><DayRow key={selected} date={selected} day={selectedDay} /></ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {selected ? `${formatDate(selected)}: no open times. Add some below.` : "Choose a day to see its details."}
+              </p>
+            )}
+          </div>
+        </div>
+        <CalendarLegend />
+      </section>
       <div className="grid gap-6 xl:grid-cols-2">
         <AddSlotsCard spaceId={spaceId} today={today} />
         <BlockTimeCard spaceId={spaceId} today={today} />
@@ -142,6 +174,7 @@ export function AvailabilityManager({
 function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Block[]; bookings: AcceptedBooking[] } }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState<string | null>(null);
 
   function toggle(slot: Slot, value: boolean) {
     startTransition(async () => {
@@ -158,7 +191,7 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
       <div className="font-medium">{formatDate(date, "EEE, d MMM")}</div>
       <div className="space-y-2">
         {day.slots.map((s) => {
-          const hasBooking = day.bookings.some((b) => b.start_time < s.end_time && b.end_time > s.start_time);
+          const hasBooking = day.bookings.some((b) => b.status === "accepted" && b.start_time < s.end_time && b.end_time > s.start_time);
           return (
             <div key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <NativeSwitch
@@ -172,9 +205,19 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
               </span>
               {!s.is_available && <Badge variant="secondary">Paused</Badge>}
               {hasBooking && <Badge className="bg-success-soft text-success">Has booking</Badge>}
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="ml-auto text-muted-foreground"
+                aria-expanded={editing === s.id}
+                aria-label={`Change hours of ${formatTimeRange(s.start_time, s.end_time)}`}
+                onClick={() => setEditing((id) => (id === s.id ? null : s.id))}
+              >
+                <Pencil />
+              </Button>
               <ConfirmAction
                 trigger={
-                  <Button size="icon-sm" variant="ghost" className="ml-auto text-muted-foreground hover:text-destructive" aria-label="Delete slot">
+                  <Button size="icon-sm" variant="ghost" className="text-muted-foreground hover:text-destructive" aria-label="Delete slot">
                     <Trash2 />
                   </Button>
                 }
@@ -185,6 +228,7 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
                 action={() => deleteAvailabilitySlot(s.id)}
                 onSuccess={() => router.refresh()}
               />
+              {editing === s.id && <SlotTimesEditor slot={s} onDone={() => setEditing(null)} />}
             </div>
           );
         })}
@@ -211,7 +255,11 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
         ))}
         {day.bookings.map((b) => (
           <a key={b.id} href={`/dashboard/bookings/${b.id}`} className="flex items-center gap-2 text-sm hover:underline">
-            <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
+            {b.status === "accepted" ? (
+              <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Booked" />
+            ) : (
+              <Clock3 className="size-4 shrink-0 text-warning-foreground" aria-label="Pending request" />
+            )}
             <span className="tabular-nums">{formatTimeRange(b.start_time, b.end_time)}</span>
             <span className="truncate text-muted-foreground">
               {b.requester?.full_name ?? "Booking"} · {PURPOSE_LABELS[b.purpose]} · {b.expected_attendees} people
@@ -223,6 +271,35 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
         )}
       </div>
     </li>
+  );
+}
+
+function SlotTimesEditor({ slot, onDone }: { slot: Slot; onDone: () => void }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [start, setStart] = useState(hhmm(slot.start_time));
+  const [end, setEnd] = useState(hhmm(slot.end_time));
+  return (
+    <div className="grid w-full grid-cols-[1fr_auto_1fr_auto] items-center gap-2 pt-1">
+      <TimeSelect id={`edit-${slot.id}-start`} label="New start" value={start} onChange={setStart} to={47} />
+      <span className="text-sm text-muted-foreground">to</span>
+      <TimeSelect id={`edit-${slot.id}-end`} label="New end" value={end} onChange={setEnd} from={1} />
+      <Button
+        size="sm"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            const r = await updateSlotTimes({ slotId: slot.id, start, end });
+            if (!r.ok) return void toast.error(r.error);
+            toast.success(r.message);
+            onDone();
+            router.refresh();
+          })
+        }
+      >
+        {pending && <Loader2 className="animate-spin" />} Save
+      </Button>
+    </div>
   );
 }
 

@@ -10,6 +10,7 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Plus,
   ShieldCheck,
   UserRound,
@@ -90,6 +91,9 @@ export function UserMenu({ name, email, photo, roles, isAdmin, isProvider, pendi
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href={ROUTES.favourites}><Heart /> {PAGE_NAMES.favourites}</Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href={ROUTES.enquiries}><MessageSquare /> {PAGE_NAMES.enquiries}</Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

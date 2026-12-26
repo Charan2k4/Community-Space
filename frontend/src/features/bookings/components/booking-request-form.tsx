@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,14 +8,15 @@ import { format, parseISO } from "date-fns";
 import { CalendarDays, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { CheckOption, NativeSelect } from "@/components/ui/native-controls";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import { useBookingDate } from "@/features/availability/components/booking-date-context";
+import { CalendarLegend, StateCalendar } from "@/features/availability/components/state-calendar";
 import { FormAlert } from "@/components/common/form-alert";
-import { formatTime } from "@/lib/format";
+import { formatTime, formatTimeRange } from "@/lib/format";
 import { ACTIVITY_GROUPS, PURPOSE_LABELS } from "@/lib/taxonomy";
 import { datesWithFreeTime, endTimeOptions, freeWindowsForDate, startTimeOptions } from "@/lib/schedule";
 import type { ScheduleEntry, SpacePurpose } from "@/types/app";
@@ -31,10 +32,11 @@ interface Props {
   /** Today's date and the current minute of the day, in the space's time zone. */
   today: string;
   nowMinutes: number;
+  lastDate: string;
   organizations: { id: string; name: string }[];
 }
 
-export function BookingRequestForm({ spaceId, capacity, resources, suitablePurposes, schedule, today, nowMinutes, organizations }: Props) {
+export function BookingRequestForm({ spaceId, capacity, resources, suitablePurposes, schedule, today, nowMinutes, lastDate, organizations }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -69,6 +71,18 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
   );
   const starts = useMemo(() => startTimeOptions(windows), [windows]);
   const ends = useMemo(() => (startTime ? endTimeOptions(windows, startTime) : []), [windows, startTime]);
+
+  // Other people's undecided requests for this day: worth knowing, but they hold nothing.
+  const pendingThatDay = schedule.filter((e) => e.kind === "pending" && e.slot_date === bookingDate);
+
+  // A day chosen in the availability calendar on the same page.
+  const { date: requestedDate } = useBookingDate();
+  useEffect(() => {
+    if (!requestedDate || !availableSet.has(requestedDate)) return;
+    setValue("bookingDate", requestedDate, { shouldValidate: true });
+    setValue("startTime", "");
+    setValue("endTime", "");
+  }, [requestedDate, availableSet, setValue]);
 
   // The space's own activities first, then every other activity by taxonomy group.
   const purposeGroups = useMemo(() => {
@@ -118,25 +132,30 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
                     {field.value ? format(parseISO(field.value), "EEE, d MMM yyyy") : "Choose an available date"}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={field.value ? parseISO(field.value) : undefined}
-                    defaultMonth={parseISO(field.value || availableDates[0])}
-                    onSelect={(d) => {
-                      if (!d) return;
-                      field.onChange(format(d, "yyyy-MM-dd"));
+                <PopoverContent className="w-auto max-w-[calc(100vw-2rem)] space-y-3 p-3" align="start" aria-label="Choose a date">
+                  <StateCalendar
+                    schedule={schedule}
+                    today={today}
+                    lastDate={lastDate}
+                    cutoffMinutes={cutoff[today]}
+                    selected={field.value || null}
+                    onSelect={(date) => {
+                      field.onChange(date);
                       setValue("startTime", "");
                       setValue("endTime", "");
                       setCalendarOpen(false);
                     }}
-                    disabled={(d) => !availableSet.has(format(d, "yyyy-MM-dd"))}
-                    startMonth={parseISO(today)}
-                    endMonth={parseISO(availableDates[availableDates.length - 1])}
+                    selectable={["available", "pending"]}
+                    className="p-0 [--cell-size:--spacing(9)]"
                   />
+                  <CalendarLegend />
                 </PopoverContent>
               </Popover>
-              <FieldDescription>Only dates with open slots can be selected.</FieldDescription>
+              <FieldDescription>
+                {pendingThatDay.length > 0
+                  ? `Someone has also asked for ${pendingThatDay.map((e) => formatTimeRange(e.start_time, e.end_time)).join(", ")}. You can still request any free time.`
+                  : "Only dates with open slots can be selected."}
+              </FieldDescription>
               <FieldError errors={[fieldState.error]} />
             </Field>
           )}

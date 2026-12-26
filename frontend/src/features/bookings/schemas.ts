@@ -45,3 +45,13 @@ export const cancelSchema = z.object({
   reason: optionalText(500),
 });
 export type CancelInput = z.infer<typeof cancelSchema>;
+
+/** What actually happened. Attendance here, never expectedAttendees, feeds the community impact figures. */
+export const outcomeSchema = z
+  .object({
+    bookingId: z.uuid(),
+    tookPlace: z.boolean(),
+    actualAttendees: z.number("Enter how many people attended.").int("Use a whole number.").min(1, "Enter how many people attended.").max(100000).nullable(),
+    communityProgramme: z.boolean(),
+  })
+  .refine((v) => !v.tookPlace || v.actualAttendees !== null, { path: ["actualAttendees"], message: "Enter how many people attended." });

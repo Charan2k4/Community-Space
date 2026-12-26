@@ -19,10 +19,11 @@ export const WOMEN_FLAGS = [
   "menstrual_hygiene",
   "privacy",
   "security",
+  "verified",
 ] as const;
 export type WomenFlag = (typeof WOMEN_FLAGS)[number];
 
-/** Labels for the women-focused filters, shared by the filter panel and the chips. All are provider-declared. */
+/** Labels for the women-focused filters, shared by the filter panel and the chips. All but Platform Verified are provider-declared. */
 export const WOMEN_FILTER_LABELS = {
   women_friendly: "Women-friendly",
   women_only: "Women-only",
@@ -32,6 +33,7 @@ export const WOMEN_FILTER_LABELS = {
   menstrual_hygiene: "Menstrual hygiene products",
   privacy: "Privacy features",
   security: "Security features",
+  verified: "Platform Verified",
 } satisfies Record<WomenFlag, string>;
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -107,6 +109,7 @@ export function toRpcArgs(filters: ExploreFilters) {
     p_menstrual_hygiene: has("menstrual_hygiene"),
     p_privacy: has("privacy"),
     p_security: has("security"),
+    p_verified: has("verified"),
     p_sort: f.sort,
     p_limit: EXPLORE_PAGE_SIZE,
     p_offset: ((f.page ?? 1) - 1) * EXPLORE_PAGE_SIZE,

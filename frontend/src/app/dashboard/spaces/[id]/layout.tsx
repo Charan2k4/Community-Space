@@ -6,6 +6,7 @@ import { ListingStatusBadge } from "@/components/common/status-badges";
 import { SpaceSubNav } from "@/features/spaces/components/space-sub-nav";
 import { getManagedSpace } from "@/features/spaces/queries";
 import { requireUser } from "@/lib/auth";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 import { isUuid } from "@/schemas/common";
 
 export default async function ManageSpaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
@@ -18,8 +19,8 @@ export default async function ManageSpaceLayout({ children, params }: { children
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <Link href="/dashboard/spaces" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> My spaces
+        <Link href={ROUTES.mySpaces} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" /> {PAGE_NAMES.mySpaces}
         </Link>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1">

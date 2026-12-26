@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { ScheduleEntry } from "@/types/app";
 
-/** Availability, blocked periods and upcoming accepted bookings for the manager view. */
+/** Availability, blocked periods and upcoming accepted or pending bookings for the manager view. */
 export async function getAvailabilityForManager(spaceId: string, fromDate: string) {
   const supabase = await createClient();
   const [slots, blocks, bookings] = await Promise.all([
@@ -23,9 +23,9 @@ export async function getAvailabilityForManager(spaceId: string, fromDate: strin
       .order("start_time", { nullsFirst: true }),
     supabase
       .from("bookings")
-      .select("id, booking_date, start_time, end_time, expected_attendees, purpose, requester:profiles!bookings_requester_id_fkey(full_name)")
+      .select("id, status, booking_date, start_time, end_time, expected_attendees, purpose, requester:profiles!bookings_requester_id_fkey(full_name)")
       .eq("space_id", spaceId)
-      .eq("status", "accepted")
+      .in("status", ["accepted", "pending"])
       .gte("booking_date", fromDate)
       .order("booking_date")
       .order("start_time"),

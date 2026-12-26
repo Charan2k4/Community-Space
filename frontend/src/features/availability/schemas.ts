@@ -25,6 +25,10 @@ export const addSlotsSchema = z
   );
 export type AddSlotsInput = z.infer<typeof addSlotsSchema>;
 
+export const slotTimesSchema = z
+  .object({ slotId: z.uuid(), start: timeSchema, end: timeSchema })
+  .refine((r) => toMinutes(r.end) > toMinutes(r.start), { path: ["end"], message: "End time must be after start time." });
+
 export const blockSchema = z
   .object({
     spaceId: z.uuid(),

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Flag,
   Mail,
   MapPin,
   MessageSquareText,
@@ -21,10 +22,11 @@ import { BookingStatusBadge } from "@/components/common/status-badges";
 import { FormAlert } from "@/components/common/form-alert";
 import { SpacePhoto } from "@/features/spaces/components/space-photo";
 import { PURPOSE_LABELS } from "@/lib/constants";
-import { formatDate, formatDateTime, formatTimeRange, isPastInTimeZone } from "@/lib/format";
+import { formatDate, formatDateTime, formatTimeRange, isPastInTimeZone, pluralize } from "@/lib/format";
 import type { getBookingDetail } from "../queries";
 import { CancelBookingDialog } from "./cancel-booking-dialog";
 import { DecisionPanel } from "./decision-panel";
+import { OutcomeForm } from "./outcome-form";
 import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
 type Detail = NonNullable<Awaited<ReturnType<typeof getBookingDetail>>>;
@@ -247,6 +249,30 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
             )}
           </Card>
 
+          {b.status === "accepted" && ended && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-sans text-base">Attendance</CardTitle>
+                <CardDescription>
+                  {b.took_place === null
+                    ? "How did it go? Recorded attendance is added to the community impact figures on the homepage, as a total only."
+                    : b.took_place
+                      ? `${pluralize(b.actual_attendees ?? 0, "person", "people")} attended. ${b.community_programme ? "Counted as a community programme." : "Not counted as a community programme."}`
+                      : "Recorded as not having taken place."}
+                </CardDescription>
+              </CardHeader>
+              {(b.took_place === null || mode === "manager") && (
+                <CardContent>
+                  <OutcomeForm
+                    bookingId={b.id}
+                    capacity={space?.capacity ?? null}
+                    recorded={b.took_place === null ? null : { tookPlace: b.took_place, attendees: b.actual_attendees, community: Boolean(b.community_programme) }}
+                  />
+                </CardContent>
+              )}
+            </Card>
+          )}
+
           {b.status === "accepted" && !started && (
             <Card>
               <CardContent className="space-y-3">
@@ -275,6 +301,12 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
               description="Your request will be withdrawn. You can send a new one any time."
             />
           )}
+
+          <Button asChild variant="ghost" size="sm" className="w-full text-muted-foreground">
+            <Link href={`${ROUTES.newReport}?booking=${b.id}`}>
+              <Flag /> Report a problem
+            </Link>
+          </Button>
 
           {mode === "manager" && space && (
             <Button asChild variant="ghost" className="w-full">

@@ -2,18 +2,18 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, FileEdit, Loader2, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import type { ListingStatus } from "@/types/app";
 import { deleteSpace, setListingStatus } from "../actions";
 
-export function ListingActions({ spaceId, status, canPublish }: { spaceId: string; status: ListingStatus; canPublish: boolean }) {
+export function ListingActions({ spaceId, status, needsReview }: { spaceId: string; status: ListingStatus; needsReview: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
-  function change(next: "published" | "unpublished" | "draft") {
+  function change(next: "pending_approval" | "published" | "unpublished" | "draft") {
     startTransition(async () => {
       const r = await setListingStatus(spaceId, next);
       if (r.ok) {
@@ -29,18 +29,22 @@ export function ListingActions({ spaceId, status, canPublish }: { spaceId: strin
 
   return (
     <div className="flex flex-wrap gap-2">
-      {status !== "published" ? (
-        <Button onClick={() => change("published")} disabled={pending || !canPublish}>
-          {pending ? <Loader2 className="animate-spin" /> : <Eye />} Publish
-        </Button>
-      ) : (
+      {status === "published" ? (
         <Button variant="outline" onClick={() => change("unpublished")} disabled={pending}>
           {pending ? <Loader2 className="animate-spin" /> : <EyeOff />} Unpublish
         </Button>
-      )}
-      {status === "unpublished" && (
-        <Button variant="ghost" onClick={() => change("draft")} disabled={pending}>
-          <FileEdit /> Move to drafts
+      ) : status === "pending_approval" ? (
+        <Button variant="outline" onClick={() => change("draft")} disabled={pending}>
+          {pending && <Loader2 className="animate-spin" />} Withdraw from review
+        </Button>
+      ) : status === "unpublished" && !needsReview ? (
+        // Already approved and unchanged: the provider can switch it back on.
+        <Button onClick={() => change("published")} disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : <Eye />} Publish again
+        </Button>
+      ) : (
+        <Button onClick={() => change("pending_approval")} disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : <Send />} {status === "draft" ? "Submit for approval" : "Submit again"}
         </Button>
       )}
       <ConfirmAction

@@ -28,6 +28,7 @@ import { hasRole, requireUser } from "@/lib/auth";
 import { MEMBERSHIP_ROLE_LABELS } from "@/lib/constants";
 import { isPastInTimeZone, todayInTimeZone } from "@/lib/format";
 import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
+import { PURPOSE_LABELS } from "@/lib/taxonomy";
 
 export const metadata: Metadata = { title: PAGE_NAMES.overview };
 
@@ -54,7 +55,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const pendingMine = requests.filter((b) => b.status === "pending" && !isPastInTimeZone(b.booking_date, b.start_time, tz(b)));
 
   const pendingIncoming = incoming.filter((b) => b.status === "pending" && !isPastInTimeZone(b.booking_date, b.start_time, tz(b)));
-  const upcomingHosted = incoming.filter((b) => b.status === "accepted" && b.booking_date >= today && !isPastInTimeZone(b.booking_date, b.end_time, tz(b)));
+  const upcomingHosted = incoming
+    .filter((b) => b.status === "accepted" && b.booking_date >= today && !isPastInTimeZone(b.booking_date, b.end_time, tz(b)))
+    .sort((a, b) => (a.booking_date + a.start_time).localeCompare(b.booking_date + b.start_time));
   const published = spaces.filter((s) => s.listing_status === "published").length;
   const firstName = user.fullName.split(" ")[0] || "there";
   // Organisations this account represents (it can manage their spaces).
@@ -187,7 +190,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="Spaces listed" value={spaces.length} hint={`${published} published`} icon={Warehouse} href={ROUTES.mySpaces} />
+            <StatCard label="Spaces listed" value={spaces.length} hint={`${published} approved and public`} icon={Warehouse} href={ROUTES.mySpaces} />
             <StatCard label="Need your decision" value={pendingIncoming.length} icon={Inbox} tone="warning" href={`${ROUTES.bookingRequests}?status=pending`} />
             <StatCard label="Upcoming hosted" value={upcomingHosted.length} icon={CalendarCheck} tone="success" href={`${ROUTES.bookingRequests}?status=accepted`} />
           </div>
@@ -232,6 +235,36 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </BookingList>
           ) : (
             <p className="text-sm text-muted-foreground">You&apos;re all caught up. No requests are waiting for a decision.</p>
+          )}
+          {upcomingHosted.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <h3 className="text-lg font-semibold">Upcoming accepted bookings</h3>
+              <BookingList>
+                {upcomingHosted.slice(0, 5).map((b) => (
+                  <BookingListItem
+                    key={b.id}
+                    item={{
+                      id: b.id,
+                      href: `${ROUTES.bookingRequests}/${b.id}`,
+                      spaceName: b.spaces?.space_name ?? "Space",
+                      cover: b.cover,
+                      bookingDate: b.booking_date,
+                      startTime: b.start_time,
+                      endTime: b.end_time,
+                      timezone: tz(b),
+                      status: b.status,
+                      attendees: b.expected_attendees,
+                      subtitle: (
+                        <span className="text-muted-foreground">
+                          {PURPOSE_LABELS[b.purpose]} · {b.requester?.full_name || "A community member"}
+                          {b.organizations ? ` for ${b.organizations.organization_name}` : ""}
+                        </span>
+                      ),
+                    }}
+                  />
+                ))}
+              </BookingList>
+            </div>
           )}
           {isOrgRep && represented.length === 0 && (
             <ActionRow

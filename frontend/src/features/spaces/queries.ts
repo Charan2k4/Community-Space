@@ -57,6 +57,8 @@ export interface ManagedSpaceSummary {
   organization: { id: string; organization_name: string } | null;
   cover_photo: string | null;
   photo_count: number;
+  edited_since_review: boolean;
+  approved: boolean;
 }
 
 export async function getManagedSpaces(userId: string): Promise<ManagedSpaceSummary[]> {
@@ -66,7 +68,7 @@ export async function getManagedSpaces(userId: string): Promise<ManagedSpaceSumm
   const { data, error } = await supabase
     .from("spaces")
     .select(
-      "id, space_name, city, neighbourhood, category, capacity, listing_status, pricing_type, price_amount, pricing_unit, currency, updated_at, organizations(id, organization_name), space_photos(storage_path, display_order)",
+      "id, space_name, city, neighbourhood, category, capacity, listing_status, pricing_type, price_amount, pricing_unit, currency, updated_at, approved_at, edited_since_review, organizations(id, organization_name), space_photos(storage_path, display_order)",
     )
     .in("id", ids)
     .order("updated_at", { ascending: false });
@@ -89,6 +91,8 @@ export async function getManagedSpaces(userId: string): Promise<ManagedSpaceSumm
       organization: s.organizations,
       cover_photo: photos[0]?.storage_path ?? null,
       photo_count: photos.length,
+      edited_since_review: s.edited_since_review,
+      approved: s.approved_at !== null,
     };
   });
 }
@@ -162,33 +166,32 @@ export async function getWomenFriendlySpaces(limit = 3): Promise<SearchResult[]>
   return (data ?? []) as SearchResult[];
 }
 
-/** Real platform numbers for the landing page (public data only). */
-export async function getPlatformStats() {
-  const supabase = await createClient();
-  const [published, free, women, cities, orgs] = await Promise.all([
-    supabase.from("spaces").select("id", { count: "exact", head: true }).eq("listing_status", "published"),
-    supabase
-      .from("spaces")
-      .select("id", { count: "exact", head: true })
-      .eq("listing_status", "published")
-      .eq("pricing_type", "free"),
-    supabase.rpc("search_spaces", { p_women_friendly: true, p_limit: 1 }),
-    supabase.from("spaces").select("city").eq("listing_status", "published").limit(1000),
-    supabase.from("organizations").select("id", { count: "exact", head: true }),
-  ]);
-  const cityCount = new Set((cities.data ?? []).map((c) => c.city.trim().toLowerCase())).size;
-  return {
-    publishedSpaces: published.count ?? 0,
-    freeSpaces: free.count ?? 0,
-    womenFriendlySpaces: Number(women.data?.[0]?.total_count ?? 0),
-    cities: cityCount,
-    organizations: orgs.count ?? 0,
-  };
-}
-
 export async function getAffordabilitySettings(): Promise<Record<string, number>> {
   const supabase = await createClient();
   const { data } = await supabase.from("platform_settings").select("value").eq("key", "affordability").maybeSingle();
   const value = data?.value as { low_cost_max?: Record<string, number> } | null;
   return value?.low_cost_max ?? {};
+}
+
+/** Space types and activities administrators have switched off for new listings. */
+export async function getDisabledTaxonomy(): Promise<{ categories: string[]; purposes: string[] }> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("platform_settings").select("value").eq("key", "taxonomy").maybeSingle();
+  const value = data?.value as { disabled_categories?: string[]; disabled_purposes?: string[] } | null;
+  return { categories: value?.disabled_categories ?? [], purposes: value?.disabled_purposes ?? [] };
+}
+
+/** Review state and history of a listing, for its managers and administrators. */
+export async function getListingReview(spaceId: string) {
+  const supabase = await createClient();
+  const [state, reviews] = await Promise.all([
+    supabase.from("spaces").select("submitted_at, approved_at, edited_since_review").eq("id", spaceId).maybeSingle(),
+    supabase.from("listing_reviews").select("id, action, comments, created_at").eq("space_id", spaceId).order("created_at", { ascending: false }).limit(20),
+  ]);
+  return {
+    submittedAt: state.data?.submitted_at ?? null,
+    approvedAt: state.data?.approved_at ?? null,
+    editedSinceReview: state.data?.edited_since_review ?? false,
+    reviews: reviews.data ?? [],
+  };
 }

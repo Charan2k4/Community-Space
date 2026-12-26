@@ -64,7 +64,8 @@ export default function HowItWorksPage() {
           <p className="leading-relaxed text-foreground/80">
             Providers can describe facilities such as washrooms, childcare, menstrual hygiene supplies and privacy and security measures,
             and say whether the space is women-friendly, women-only or offered by a women-led provider. These details are declared by the
-            provider. A space shows a Verified mark only after our team has reviewed it, and a review is not a safety certification.
+            provider. A space shows Platform Verified only after our team has reviewed the
+            provider&apos;s checklist and evidence, and a review is not a guarantee of safety.
           </p>
         </section>
         <section aria-labelledby="privacy" className="space-y-3 rounded-lg border-l-2 border-primary bg-secondary p-6 sm:p-8">

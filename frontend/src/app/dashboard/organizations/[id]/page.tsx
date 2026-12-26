@@ -5,11 +5,15 @@ import { ArrowLeft, ExternalLink, Pencil, Plus, Trash2, Warehouse } from "lucide
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ActionForm } from "@/components/common/action-form";
 import { EmptyState } from "@/components/common/empty-state";
 import { ListingStatusBadge, OrgVerificationBadge } from "@/components/common/status-badges";
 import { DeleteOrganizationButton } from "@/features/organizations/components/delete-organization-button";
 import { MembersManager } from "@/features/organizations/components/members-manager";
-import { getOrganizationForMember, MANAGER_ROLES } from "@/features/organizations/queries";
+import { requestOrganizationVerification } from "@/features/organizations/actions";
+import { getOrganizationForMember, getOrganizationReviews, MANAGER_ROLES } from "@/features/organizations/queries";
 import { hasRole, requireUser } from "@/lib/auth";
 import { MEMBERSHIP_ROLE_LABELS, ORGANIZATION_TYPE_LABELS } from "@/lib/constants";
 import { isUuid } from "@/schemas/common";
@@ -25,6 +29,7 @@ export default async function OrganizationDetailPage({ params }: { params: Promi
   const { organization: org, myRole, members, spaces } = data;
   const isAdmin = myRole === "owner" || myRole === "admin";
   const isManager = MANAGER_ROLES.includes(myRole);
+  const [latestReview] = isManager ? await getOrganizationReviews(org.id) : [];
   const hasPublished = spaces.some((s) => s.listing_status === "published");
 
   return (
@@ -100,6 +105,35 @@ export default async function OrganizationDetailPage({ params }: { params: Promi
           )}
         </CardContent>
       </Card>
+
+      {isManager && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-sans text-base">Organisation verification</CardTitle>
+            <CardDescription>
+              The platform team checks that the organisation is who it says it is. This is separate from verifying a space.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {latestReview && latestReview.status !== "pending" && latestReview.comments && (
+              <p className="border-l-2 border-warning pl-3 text-sm break-words whitespace-pre-line">{latestReview.comments}</p>
+            )}
+            {org.verification_status === "verified" ? (
+              <p className="text-sm">Verified by the platform team.</p>
+            ) : org.verification_status === "pending" ? (
+              <p className="text-sm">Your request is with the platform team. You will get a notification with the decision.</p>
+            ) : isAdmin ? (
+              <ActionForm action={requestOrganizationVerification} submits={[{ label: "Request verification" }]}>
+                <input type="hidden" name="organizationId" value={org.id} />
+                <Label htmlFor="org-note">Anything that helps us confirm your organisation (optional)</Label>
+                <Textarea id="org-note" name="note" rows={3} maxLength={2000} placeholder="e.g. registration number, website or a contact at your office" />
+              </ActionForm>
+            ) : (
+              <p className="text-sm text-muted-foreground">An owner or admin of the organisation can request verification.</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

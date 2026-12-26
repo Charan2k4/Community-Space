@@ -84,3 +84,16 @@ export async function getPublicOrganization(organizationId: string) {
   const { data } = await supabase.from("organizations").select("*").eq("id", organizationId).maybeSingle();
   return data;
 }
+
+/** Verification requests and decisions, newest first (RLS: the organisation's managers and administrators). */
+export async function getOrganizationReviews(organizationId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organization_reviews")
+    .select("id, status, comments, created_at")
+    .eq("organization_id", organizationId)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) throw new Error(`Could not load the verification history: ${error.message}`);
+  return data ?? [];
+}

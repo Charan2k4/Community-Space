@@ -1,7 +1,13 @@
-import { CheckCircle2, Clock3, Ban, XCircle, Eye, EyeOff, FileEdit, Archive, Hourglass } from "lucide-react";
+import { CheckCircle2, Clock3, Ban, XCircle, EyeOff, FileEdit, Archive, Hourglass, PencilLine } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BOOKING_STATUS_LABELS, LISTING_STATUS_LABELS, VERIFICATION_LABELS } from "@/lib/constants";
-import type { BookingStatus, ListingStatus, VerificationStatus } from "@/types/app";
+import {
+  BOOKING_STATUS_LABELS,
+  LISTING_STATUS_LABELS,
+  REPORT_STATUS_LABELS,
+  VERIFICATION_LABELS,
+  VERIFICATION_REQUEST_LABELS,
+} from "@/lib/constants";
+import type { BookingStatus, ListingStatus, ReportStatus, VerificationRequestStatus, VerificationStatus } from "@/types/app";
 
 const pill = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap";
 
@@ -32,11 +38,22 @@ export function BookingStatusBadge({ status, expired, className }: { status: Boo
 
 const listingStyles: Record<ListingStatus, string> = {
   draft: "bg-secondary text-secondary-foreground",
+  pending_approval: "bg-warning-soft text-warning-foreground",
+  changes_requested: "bg-warning-soft text-warning-foreground",
+  rejected: "bg-destructive/10 text-destructive",
   published: "bg-success-soft text-success",
   unpublished: "bg-muted text-muted-foreground",
   archived: "bg-muted text-muted-foreground",
 };
-const listingIcons = { draft: FileEdit, published: Eye, unpublished: EyeOff, archived: Archive };
+const listingIcons = {
+  draft: FileEdit,
+  pending_approval: Clock3,
+  changes_requested: PencilLine,
+  rejected: XCircle,
+  published: CheckCircle2,
+  unpublished: EyeOff,
+  archived: Archive,
+};
 
 export function ListingStatusBadge({ status, className }: { status: ListingStatus; className?: string }) {
   const Icon = listingIcons[status];
@@ -59,4 +76,34 @@ export function OrgVerificationBadge({ status }: { status: VerificationStatus })
       {VERIFICATION_LABELS[status]}
     </span>
   );
+}
+
+const verificationStyles: Record<VerificationRequestStatus, string> = {
+  draft: "bg-secondary text-secondary-foreground",
+  pending: "bg-warning-soft text-warning-foreground",
+  under_review: "bg-warning-soft text-warning-foreground",
+  changes_requested: "bg-warning-soft text-warning-foreground",
+  verified: "bg-success-soft text-success",
+  rejected: "bg-destructive/10 text-destructive",
+  withdrawn: "bg-muted text-muted-foreground",
+};
+
+/** `expired` is a verified request whose validity has run out. */
+export function VerificationRequestBadge({ status, expired }: { status: VerificationRequestStatus; expired?: boolean }) {
+  return (
+    <span className={cn(pill, expired ? "bg-muted text-muted-foreground" : verificationStyles[status])}>
+      {expired ? "Verification expired" : VERIFICATION_REQUEST_LABELS[status]}
+    </span>
+  );
+}
+
+const reportStyles: Record<ReportStatus, string> = {
+  submitted: "bg-warning-soft text-warning-foreground",
+  under_review: "bg-secondary text-secondary-foreground",
+  resolved: "bg-success-soft text-success",
+  dismissed: "bg-muted text-muted-foreground",
+};
+
+export function ReportStatusBadge({ status }: { status: ReportStatus }) {
+  return <span className={cn(pill, reportStyles[status])}>{REPORT_STATUS_LABELS[status]}</span>;
 }
