@@ -15,11 +15,11 @@ const ICONS: Record<AppRole, LucideIcon> = {
  * The account's actual roles, read from the database (user_roles) on the server.
  * Display only: permissions are still enforced by Server Actions and RLS.
  */
-export function RoleBadges({ roles, className, size = "md" }: { roles: AppRole[]; className?: string; size?: "sm" | "md" }) {
+export function RoleBadges({ roles, className, size = "md", label = "Your roles" }: { roles: AppRole[]; className?: string; size?: "sm" | "md"; label?: string }) {
   const sorted = ORDER.filter((r) => roles.includes(r));
   if (sorted.length === 0) return null;
   return (
-    <ul className={cn("flex flex-wrap gap-1.5", className)} aria-label="Your roles">
+    <ul className={cn("flex flex-wrap gap-1.5", className)} aria-label={label}>
       {sorted.map((role) => {
         const Icon = ICONS[role];
         return (

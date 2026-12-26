@@ -127,6 +127,32 @@ export const LISTING_STATUS_LABELS = {
   archived: "Archived",
 } satisfies Record<ListingStatus, string>;
 
+/** Administrator audit log. An action missing here is shown by its stored name. */
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  "listing.approved": "Approved a listing",
+  "listing.changes_requested": "Asked for changes to a listing",
+  "listing.rejected": "Rejected a listing",
+  "verification.review_started": "Started a verification review",
+  "verification.verified": "Verified a space",
+  "verification.changes_requested": "Asked for more verification details",
+  "verification.rejected": "Rejected a verification",
+  "verification.revoked": "Removed a verification",
+  "report.under_review": "Took up a report",
+  "report.updated": "Updated a report",
+  "report.resolved": "Resolved a report",
+  "report.dismissed": "Dismissed a report",
+  "report.note_added": "Added an internal note",
+  "report.provider_messaged": "Messaged a provider about a report",
+  "organization.verified": "Verified an organisation",
+  "organization.rejected": "Declined an organisation's verification",
+  "organization.unverified": "Removed an organisation's verification",
+  "account.restricted": "Restricted an account",
+  "account.restored": "Restored an account",
+  "settings.modified": "Changed platform settings",
+  "checklist.added": "Added a checklist item",
+  "checklist.modified": "Changed a checklist item",
+};
+
 /** Entries of a listing's review history. */
 export const REVIEW_ACTION_LABELS: Record<string, string> = {
   submitted: "Submitted for approval",

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { AppRole } from "@/types/app";
 
@@ -71,4 +71,11 @@ export async function requireUser(nextPath?: string): Promise<SessionUser> {
 export async function getAdminUser(): Promise<SessionUser | null> {
   const user = await getSessionUser();
   return hasRole(user, "admin") ? user : null;
+}
+
+/** For administrator pages: signed-out visitors go to sign-in, everyone else sees "not found" (the layout explains why). */
+export async function requireAdmin(nextPath: string): Promise<SessionUser> {
+  const user = await requireUser(nextPath);
+  if (!hasRole(user, "admin")) notFound();
+  return user;
 }

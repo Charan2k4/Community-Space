@@ -1,124 +1,83 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, CalendarCheck, Clock3, ShieldCheck, Users, Warehouse } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
-import { StatCard } from "@/components/common/stat-card";
-import { ListingStatusBadge, OrgVerificationBadge } from "@/components/common/status-badges";
-import { createClient } from "@/lib/supabase/server";
-import { PRICING_UNIT_LABELS } from "@/lib/constants";
-import { formatDate, formatMoney } from "@/lib/format";
-import { getAffordabilitySettings } from "@/features/spaces/queries";
-import type { PricingUnit } from "@/types/app";
+import { Section } from "@/features/admin/components/admin-ui";
+import { AuditList } from "@/features/admin/components/audit-list";
+import { getAdminStatistics, getAuditLog } from "@/features/admin/queries";
+import { requireAdmin } from "@/lib/auth";
+import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: PAGE_NAMES.overview };
 
 export default async function AdminPage() {
-  const supabase = await createClient();
-  const count = async (table: "profiles" | "spaces" | "organizations" | "bookings", filter?: { column: string; value: string }) => {
-    let q = supabase.from(table).select("id", { count: "exact", head: true });
-    if (filter) q = q.eq(filter.column, filter.value);
-    const { count: c } = await q;
-    return c ?? 0;
-  };
+  await requireAdmin(ROUTES.admin);
+  const [s, audit] = await Promise.all([getAdminStatistics(), getAuditLog({})]);
 
-  const [users, spaces, published, orgs, bookings, pending, recentSpaces, recentOrgs, affordability] = await Promise.all([
-    count("profiles"),
-    count("spaces"),
-    count("spaces", { column: "listing_status", value: "published" }),
-    count("organizations"),
-    count("bookings"),
-    count("bookings", { column: "status", value: "pending" }),
-    supabase.from("spaces").select("id, space_name, city, listing_status, created_at").order("created_at", { ascending: false }).limit(8),
-    supabase.from("organizations").select("id, organization_name, organization_type, verification_status, created_at").order("created_at", { ascending: false }).limit(8),
-    getAffordabilitySettings(),
-  ]);
+  const queues = [
+    { label: "Listings to approve", value: s.pending_listings, href: `${ROUTES.adminListings}?status=pending_approval` },
+    { label: "Approved listings changed since review", value: s.edited_listings, href: ROUTES.adminListings },
+    { label: "Verification requests", value: s.pending_verifications, href: ROUTES.adminVerifications },
+    { label: "Open reports and complaints", value: s.open_reports, href: ROUTES.adminReports, hint: s.reported_listings > 0 ? `About ${s.reported_listings} ${s.reported_listings === 1 ? "listing" : "listings"}` : undefined },
+    { label: "Organisations to verify", value: s.pending_organizations, href: `${ROUTES.adminOrganisations}?status=pending` },
+  ];
+  const totals: [string, number, string][] = [
+    ["Registered users", s.users, ROUTES.adminUsers],
+    ["Space seekers", s.seekers, `${ROUTES.adminUsers}?role=seeker`],
+    ["Space owners", s.owners, `${ROUTES.adminUsers}?role=owner`],
+    ["Organisations", s.organizations, ROUTES.adminOrganisations],
+    ["Listings", s.listings, `${ROUTES.adminListings}?status=all`],
+    ["Reported listings", s.reported_listings, ROUTES.adminReports],
+    ["Booking requests", s.bookings, ROUTES.adminAnalytics],
+    ["Restricted accounts", s.restricted_users, `${ROUTES.adminUsers}?restricted=yes`],
+  ];
+  const waiting = queues.filter((q) => q.value > 0);
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        eyebrow={
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="size-4" /> Administrator
-          </span>
-        }
-        title="Platform overview"
-        description="Read-only snapshot. Verification, moderation and reporting tools arrive in the next checkpoints."
-      />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Registered users" value={users} icon={Users} />
-        <StatCard label="Spaces" value={spaces} hint={`${published} published`} icon={Warehouse} />
-        <StatCard label="Organisations" value={orgs} icon={Building2} />
-        <StatCard label="Booking requests" value={bookings} icon={CalendarCheck} tone="success" />
-        <StatCard label="Pending decisions" value={pending} icon={Clock3} tone="warning" />
-      </div>
+    <div className="space-y-10">
+      <PageHeader title="Platform overview" description="What needs a decision, and what has been happening." />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-sans text-base">Newest spaces</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {recentSpaces.data?.length ? (
-              <ul className="divide-y">
-                {recentSpaces.data.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <div className="min-w-0">
-                      <Link href={`/spaces/${s.id}`} className="block truncate font-medium hover:underline">{s.space_name}</Link>
-                      <span className="text-muted-foreground">{s.city} · {formatDate(s.created_at.slice(0, 10), "d MMM yyyy")}</span>
-                    </div>
-                    <ListingStatusBadge status={s.listing_status} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">No spaces yet.</p>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-sans text-base">Newest organisations</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {recentOrgs.data?.length ? (
-              <ul className="divide-y">
-                {recentOrgs.data.map((o) => (
-                  <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{o.organization_name}</p>
-                      <span className="text-muted-foreground">{formatDate(o.created_at.slice(0, 10), "d MMM yyyy")}</span>
-                    </div>
-                    <OrgVerificationBadge status={o.verification_status} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">No organisations yet.</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-sans text-base">Low-cost thresholds</CardTitle>
-          <CardDescription>
-            Paid spaces at or below these prices are tagged “low cost”. Stored in <code>platform_settings</code> (key{" "}
-            <code>affordability</code>); only admins can change them.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-3 sm:grid-cols-3">
-            {Object.entries(affordability).map(([unit, max]) => (
-              <div key={unit} className="rounded-lg border p-3">
-                <dt className="text-xs text-muted-foreground">{PRICING_UNIT_LABELS[unit as PricingUnit] ?? unit}</dt>
-                <dd className="font-medium">up to {formatMoney(max)}</dd>
-              </div>
+      <Section title="Waiting for you">
+        {waiting.length === 0 ? (
+          <p className="rounded-lg border bg-card p-5">Nothing is waiting for a decision.</p>
+        ) : (
+          <ul className="divide-y rounded-lg border bg-card">
+            {waiting.map((q) => (
+              <li key={q.label}>
+                <Link href={q.href} className="group flex items-center gap-4 px-4 py-3.5 hover:bg-muted/50">
+                  <span className="w-10 text-right font-heading text-3xl leading-none text-primary tabular-nums">{q.value}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{q.label}</span>
+                    {q.hint && <span className="block text-sm text-muted-foreground">{q.hint}</span>}
+                  </span>
+                  <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+              </li>
             ))}
-          </dl>
-        </CardContent>
-      </Card>
+          </ul>
+        )}
+      </Section>
+
+      <Section title="Totals">
+        <dl className="grid grid-cols-2 border-t sm:grid-cols-4">
+          {totals.map(([label, value, href], i) => (
+            <div key={label} className={cn("relative flex flex-col border-b py-4 pr-3 hover:bg-muted/50", i % 4 !== 0 && "sm:border-l sm:pl-4", i % 2 !== 0 && "max-sm:border-l max-sm:pl-4")}>
+              <dt className="order-2 text-sm text-muted-foreground">
+                <Link href={href} className="after:absolute after:inset-0 hover:underline">{label}</Link>
+              </dt>
+              <dd className="order-1 text-2xl font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section title="Recent administrator actions">
+        <AuditList entries={audit.rows.slice(0, 5)} />
+        {audit.total > 5 && (
+          <Link href={ROUTES.adminAudit} className="text-sm font-medium text-primary underline-offset-4 hover:underline">See the full audit log</Link>
+        )}
+      </Section>
     </div>
   );
 }
