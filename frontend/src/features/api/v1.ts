@@ -1,7 +1,9 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import type { SearchResult } from "@/types/app";
+import { getPublicSpace } from "@/features/spaces/queries";
 import { spacePhotoUrl } from "@/lib/supabase/storage";
+import { isUuid } from "@/schemas/common";
 
 /**
  * Response shapes of /api/v1. The routes reuse the queries behind the website,
@@ -13,6 +15,12 @@ export const apiData = <T>(data: T, extra: Record<string, unknown> = {}) =>
 
 export const apiError = (status: 400 | 404 | 500 | 503, code: string, message: string) =>
   NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
+
+/** A public listing, or null. Owners can preview their hidden listings on the website, but the API only ever returns public ones. */
+export async function getApiSpace(id: string) {
+  const space = isUuid(id) ? await getPublicSpace(id) : null;
+  return space?.listing_status === "published" ? space : null;
+}
 
 export function toSpaceSummary(s: SearchResult) {
   return {

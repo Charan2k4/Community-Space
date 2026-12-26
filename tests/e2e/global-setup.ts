@@ -19,17 +19,19 @@ async function makeUser(runId: string, label: string, name: string, role?: strin
 
 export default async function globalSetup() {
   const runId = randomUUID().slice(0, 8);
-  const users: E2EUsers = {
-    runId,
-    owner: await makeUser(runId, "owner", "Meera Owner", "owner"),
-    seeker: await makeUser(runId, "seeker", "Sana Seeker"),
-    rep: await makeUser(runId, "rep", "Ritu Representative", "organization_representative"),
-    adminUser: await makeUser(runId, "admin", "Anil Admin"),
-    newcomer: await makeUser(runId, "newcomer", "Nisha Newcomer"),
-  };
+  const [owner, seeker, rep, adminUser, newcomer, member, restricted] = await Promise.all([
+    makeUser(runId, "owner", "Meera Owner", "owner"),
+    makeUser(runId, "seeker", "Sana Seeker"),
+    makeUser(runId, "rep", "Ritu Representative", "organization_representative"),
+    makeUser(runId, "admin", "Anil Admin"),
+    makeUser(runId, "newcomer", "Nisha Newcomer"),
+    makeUser(runId, "member", "Mohan Member"),
+    makeUser(runId, "restricted", "Rani Restricted", "owner"),
+  ]);
+  const users: E2EUsers = { runId, owner, seeker, rep, adminUser, newcomer, member, restricted };
+  mkdirSync(path.dirname(AUTH_FILE), { recursive: true });
+  writeFileSync(AUTH_FILE, JSON.stringify(users, null, 2));
   // Admin is granted out-of-band (service role), exactly like scripts/grant-admin.ts.
   const { error } = await admin.from("user_roles").insert({ user_id: users.adminUser.id, role: "admin" });
   if (error) throw new Error(`grant admin failed: ${error.message}`);
-  mkdirSync(path.dirname(AUTH_FILE), { recursive: true });
-  writeFileSync(AUTH_FILE, JSON.stringify(users, null, 2));
 }

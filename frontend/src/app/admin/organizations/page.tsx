@@ -13,8 +13,6 @@ import type { VerificationStatus } from "@/types/app";
 export const metadata: Metadata = { title: PAGE_NAMES.organisations };
 
 const STATUSES = Object.keys(VERIFICATION_LABELS) as VerificationStatus[];
-/** PostgREST returns an embedded count as `[{ count }]`. */
-const countOf = (rows: { count: number }[]) => rows[0]?.count ?? 0;
 
 export default async function AdminOrganizationsPage({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin(ROUTES.adminOrganisations);
@@ -38,7 +36,7 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
           key: o.id,
           href: `${ROUTES.adminOrganisations}/${o.id}`,
           title: o.organization_name,
-          meta: [ORGANIZATION_TYPE_LABELS[o.organization_type], o.location, pluralize(countOf(o.organization_members), "member"), pluralize(countOf(o.spaces), "space")].filter(Boolean).join(" · "),
+          meta: [ORGANIZATION_TYPE_LABELS[o.organization_type], o.location, pluralize(o.organization_members.length, "member"), pluralize(o.spaces.length, "space")].filter(Boolean).join(" · "),
           badge: <OrgVerificationBadge status={o.verification_status} />,
         }))}
       />

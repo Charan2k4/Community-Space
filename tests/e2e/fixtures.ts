@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 export interface E2EUser {
   id: string;
@@ -15,6 +15,10 @@ export interface E2EUsers {
   adminUser: E2EUser;
   /** Starts as a plain seeker; the onboarding tests add roles to it, so no other test uses it. */
   newcomer: E2EUser;
+  /** Joins an organisation in the organisation scenario. */
+  member: E2EUser;
+  /** An owner whose account is restricted and restored; nothing else uses it. */
+  restricted: E2EUser;
 }
 
 export const AUTH_FILE = path.join(__dirname, ".auth", "users.json");
@@ -26,6 +30,28 @@ export async function login(page: Page, user: E2EUser, next?: string) {
   await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(next ? new RegExp(next.replace(/[/?]/g, "\\$&")) : /\/dashboard/);
+}
+
+/** Heading of the page shown for things that do not exist or that this person may not see. (Streamed pages answer 200, so tests look at the page.) */
+export const NOT_FOUND = "Page not found";
+
+/** A second person in their own browser session. Close it with `page.context().close()`. */
+export async function openAs(browser: Browser, user: E2EUser): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  await login(page, user);
+  return page;
+}
+
+/** Opens a page and waits until its forms respond (Server Action forms need the page to be interactive). */
+export async function open(page: Page, url: string) {
+  await page.goto(url);
+  await page.waitForLoadState("networkidle");
+}
+
+/** The notification with this title about `text`, on the person's own Notifications page. */
+export async function expectNotification(page: Page, title: string, text: string | RegExp) {
+  await page.goto("/dashboard/notifications");
+  await expect(page.getByRole("listitem").filter({ hasText: title }).filter({ hasText: text }).first()).toBeVisible();
 }
 
 /** 1×1 PNG for upload tests. */

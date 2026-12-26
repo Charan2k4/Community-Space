@@ -205,11 +205,12 @@ export async function getAdminUserDetail(userId: string) {
 }
 
 // Organisations ---------------------------------------------------------------
+/** Ids rather than PostgREST `count`: counting needs table-wide access, and the private address columns of `spaces` are not readable. */
 export async function getAdminOrganizations({ q, status, page }: { q: string; status: VerificationStatus | null; page: number }) {
   const db = await createClient();
   let query = db
     .from("organizations")
-    .select("id, organization_name, organization_type, verification_status, location, created_at, spaces(count), organization_members(count)", { count: "exact" });
+    .select("id, organization_name, organization_type, verification_status, location, created_at, spaces(id), organization_members(id)", { count: "exact" });
   if (q) query = query.ilike("organization_name", like(q));
   if (status) query = query.eq("verification_status", status);
   const result = await query.order("created_at", { ascending: false }).order("id").range(...range(page));

@@ -106,7 +106,7 @@ export function SpaceForm({
     );
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form method="post" onSubmit={submit} noValidate>
       <Section title="The basics" description="What is the space and what is it like?">
         <FieldGroup className="gap-4">
           <Field data-invalid={Boolean(e?.spaceName)}>

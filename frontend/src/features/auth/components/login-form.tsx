@@ -31,7 +31,7 @@ export function LoginForm({ next }: { next?: string }) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       <FieldGroup className="gap-4">
         <Field data-invalid={Boolean(formState.errors.email)}>
           <FieldLabel htmlFor="email">Email</FieldLabel>

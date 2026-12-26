@@ -104,7 +104,8 @@ export function AvailabilityManager({
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [slots, blocks, bookings]);
   const [showAll, setShowAll] = useState(false);
-  const [selected, setSelected] = useState<string | null>(days.find(([d]) => d >= today)?.[0] ?? today);
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected = picked ?? days[0]?.[0] ?? today; // the first day with something on it
   const selectedDay = days.find(([d]) => d === selected)?.[1];
   const visibleDays = showAll ? days : days.slice(0, 14);
 
@@ -120,15 +121,15 @@ export function AvailabilityManager({
             today={today}
             lastDate={lastDate}
             selected={selected}
-            onSelect={setSelected}
+            onSelect={setPicked}
             selectable={["available", "pending", "booked", "unavailable"]}
           />
           <div className="min-w-0">
-            {selected && selectedDay ? (
+            {selectedDay ? (
               <ul className="-m-4"><DayRow key={selected} date={selected} day={selectedDay} /></ul>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {selected ? `${formatDate(selected)}: no open times. Add some below.` : "Choose a day to see its details."}
+                {formatDate(selected)}: no open times. Add some below.
               </p>
             )}
           </div>

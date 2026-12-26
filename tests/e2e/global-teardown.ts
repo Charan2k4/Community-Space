@@ -1,10 +1,10 @@
 import { existsSync, rmSync } from "node:fs";
 import { cleanupUsers } from "../integration/live/helpers";
-import { AUTH_FILE, users } from "./fixtures";
+import { AUTH_FILE, users, type E2EUser } from "./fixtures";
 
 export default async function globalTeardown() {
   if (!existsSync(AUTH_FILE)) return;
-  const u = users();
-  await cleanupUsers([u.owner.id, u.seeker.id, u.rep.id, u.adminUser.id, ...(u.newcomer ? [u.newcomer.id] : [])]);
+  const accounts = Object.values(users()).filter((u): u is E2EUser => typeof u === "object");
+  await cleanupUsers(accounts.map((u) => u.id));
   rmSync(AUTH_FILE, { force: true });
 }

@@ -48,7 +48,8 @@ const CONSTRAINT_MESSAGES: Record<string, string> = {
 export function friendlyDbError(error: DbErrorLike | null | undefined, fallback = "Something went wrong. Please try again."): string {
   if (!error) return fallback;
   const code = error.code ?? "";
-  const message = error.message ?? "";
+  // Database identifiers and messages use "organization"; the interface uses British spelling.
+  const message = (error.message ?? "").replace(/(o)rganization/gi, "$1rganisation");
 
   if (code === "P0001" || code === "P0002") return message || fallback;
 

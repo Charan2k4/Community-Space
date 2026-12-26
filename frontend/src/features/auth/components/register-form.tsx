@@ -71,7 +71,7 @@ export function RegisterForm({ role, next }: { role: SignupRole; next?: string }
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       <FieldGroup className="gap-4">
         <Field data-invalid={Boolean(e.fullName)}>
           <FieldLabel htmlFor="fullName">Full name</FieldLabel>

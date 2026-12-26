@@ -397,3 +397,52 @@ describe("schedule and privacy", () => {
     expect(host.full_name).toBe("Space Owner");
   });
 });
+
+describe("separate spaces, day boundaries and time zones", () => {
+  it("lets two spaces be booked for the same hours", async () => {
+    const other = await createSpace(owner(), { ownerId, name: "Second Hall" });
+    await addAvailability(owner(), other, day);
+    const a = await requestBooking(seeker(), { spaceId, requesterId: seekerId, date: day });
+    const b = await requestBooking(seeker(), { spaceId: other, requesterId: seekerId, date: day });
+    await owner().query("select public.decide_booking($1, 'accepted')", [a]);
+    await expect(owner().query("select public.decide_booking($1, 'accepted')", [b])).resolves.toBeDefined();
+  });
+
+  it("leaves every overlapping pending request open: none of them holds the time", async () => {
+    const a = await requestBooking(seeker(), { spaceId, requesterId: seekerId, date: day });
+    const b = await requestBooking(seeker2(), { spaceId, requesterId: seeker2Id, date: day });
+    // The later request can win; the earlier one is then refused.
+    await owner().query("select public.decide_booking($1, 'accepted')", [b]);
+    await expect(owner().query("select public.decide_booking($1, 'accepted')", [a])).rejects.toThrow(/already been booked/);
+  });
+
+  it("treats midnight as the end of one day and the start of the next", async () => {
+    const next = await db.localDate(8);
+    await db.admin.query("delete from public.space_availability where space_id = $1", [spaceId]);
+    await addAvailability(owner(), spaceId, day, "22:00", "24:00");
+    await addAvailability(owner(), spaceId, next, "00:00", "02:00");
+    const late = await requestBooking(seeker(), { spaceId, requesterId: seekerId, date: day, start: "22:00", end: "24:00" });
+    const early = await requestBooking(seeker2(), { spaceId, requesterId: seeker2Id, date: next, start: "00:00", end: "02:00" });
+    await owner().query("select public.decide_booking($1, 'accepted')", [late]);
+    await expect(owner().query("select public.decide_booking($1, 'accepted')", [early])).resolves.toBeDefined();
+  });
+
+  it("decides what is in the past by the clock of the space, not the server", async () => {
+    // Pacific/Kiritimati (UTC+14) and Pacific/Pago_Pago (UTC-11) are never on the same date.
+    const dateIn = async (tz: string) =>
+      (await db.admin.query<{ d: string }>("select (now() at time zone $1)::date::text as d", [tz])).rows[0].d;
+    const [eastToday, westToday] = [await dateIn("Pacific/Kiritimati"), await dateIn("Pacific/Pago_Pago")];
+    expect(westToday < eastToday).toBe(true);
+    const east = await createSpace(owner(), { ownerId, name: "East Hall" });
+    const west = await createSpace(owner(), { ownerId, name: "West Hall" });
+    await db.admin.query("update public.spaces set timezone = 'Pacific/Kiritimati' where id = $1", [east]);
+    await db.admin.query("update public.spaces set timezone = 'Pacific/Pago_Pago' where id = $1", [west]);
+    // "Today" in the west is already over in the east.
+    await expect(addAvailability(owner(), east, westToday, "00:00", "24:00")).rejects.toThrow(/past/);
+    await addAvailability(owner(), west, westToday, "00:00", "24:00");
+    const future = await db.localDate(5);
+    await addAvailability(owner(), east, future, "00:00", "24:00");
+    await expect(requestBooking(seeker(), { spaceId: east, requesterId: seekerId, date: westToday })).rejects.toThrow(/future date and time/);
+    await expect(requestBooking(seeker(), { spaceId: east, requesterId: seekerId, date: future })).resolves.toBeTruthy();
+  });
+});

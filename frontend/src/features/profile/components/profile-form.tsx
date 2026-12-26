@@ -38,7 +38,7 @@ export function ProfileForm({ defaults, email }: { defaults: ProfileInput; email
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       <FieldGroup className="gap-4">
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>

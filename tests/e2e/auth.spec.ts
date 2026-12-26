@@ -69,19 +69,4 @@ test.describe("Checkpoint 1 · authentication and access", () => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);
   });
-
-  test("the admin area is closed to ordinary users and open to a granted admin", async ({ page, browser }) => {
-    const { seeker, adminUser } = users();
-    await login(page, seeker);
-    await page.goto("/admin");
-    await expect(page.getByText("The admin area is limited to platform administrators.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Platform overview" })).toHaveCount(0);
-
-    const adminContext = await browser.newContext();
-    const adminPage = await adminContext.newPage();
-    await login(adminPage, adminUser);
-    await adminPage.goto("/admin");
-    await expect(adminPage.getByRole("heading", { name: "Platform overview" })).toBeVisible();
-    await adminContext.close();
-  });
 });

@@ -45,6 +45,8 @@ export function ActionForm({
 
   return (
     <form
+      // Never GET: if someone submits before the page is interactive, the answers must not end up in the address.
+      method="post"
       ref={formRef}
       className={cn("space-y-4", className)}
       onSubmit={(event) => {

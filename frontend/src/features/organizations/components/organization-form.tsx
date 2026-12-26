@@ -46,7 +46,7 @@ export function OrganizationForm({ mode, organizationId, defaults }: { mode: "cr
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       <FieldGroup className="gap-4">
         <Field data-invalid={Boolean(e.organizationName)}>
           <FieldLabel htmlFor="organizationName">Organisation name</FieldLabel>

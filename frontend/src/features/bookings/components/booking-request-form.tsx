@@ -117,7 +117,7 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       <FieldGroup className="gap-4">
         <Controller
           control={control}

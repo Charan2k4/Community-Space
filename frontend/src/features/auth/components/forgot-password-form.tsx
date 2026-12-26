@@ -28,7 +28,7 @@ export function ForgotPasswordForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       <Field data-invalid={Boolean(formState.errors.email)}>
         <FieldLabel htmlFor="email">Email</FieldLabel>
         <Input id="email" type="email" autoComplete="email" inputMode="email" aria-invalid={Boolean(formState.errors.email)} {...register("email")} />
