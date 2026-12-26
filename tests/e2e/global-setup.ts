@@ -4,8 +4,9 @@ import { randomUUID } from "node:crypto";
 import { admin, TEST_EMAIL_PREFIX } from "../integration/live/helpers";
 import { AUTH_FILE, type E2EUser, type E2EUsers } from "./fixtures";
 
-async function makeUser(runId: string, label: string, name: string, role?: string): Promise<E2EUser> {
-  const email = `${TEST_EMAIL_PREFIX}e2e-${runId}-${label}@example.com`;
+/** Creates a confirmed account, trying again (with a new address) when the connection drops. */
+async function makeUser(runId: string, label: string, name: string, role?: string, attempt = 1): Promise<E2EUser> {
+  const email = `${TEST_EMAIL_PREFIX}e2e-${runId}-${label}-${attempt}@example.com`;
   const password = `E2e-${randomUUID()}`;
   const { data, error } = await admin.auth.admin.createUser({
     email,
@@ -13,6 +14,7 @@ async function makeUser(runId: string, label: string, name: string, role?: strin
     email_confirm: true, // no confirmation email is sent
     user_metadata: { full_name: name, ...(role ? { signup_role: role } : {}) },
   });
+  if (error && /fetch failed/i.test(error.message) && attempt < 4) return makeUser(runId, label, name, role, attempt + 1);
   if (error || !data.user) throw new Error(`createUser failed: ${error?.message}`);
   return { id: data.user.id, email, password };
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { admin } from "../integration/live/helpers";
 import { expectNotification, login, open, openAs, seedBookableSpace, users } from "./fixtures";
 
 const ADMIN_PAGES = ["", "/listings", "/verifications", "/reports", "/users", "/organizations", "/analytics", "/settings", "/audit"];
@@ -63,5 +64,29 @@ test.describe("administration", () => {
     await adminPage.goto("/admin/audit");
     await expect(adminPage.getByText("Rani Restricted").first()).toBeVisible();
     await adminPage.context().close();
+  });
+
+  test("the settings forms save (with unchanged values: this is the shared project)", async ({ page }) => {
+    const { adminUser } = users();
+    const settings = async () =>
+      JSON.stringify([
+        (await admin.from("platform_settings").select("key, value").order("key")).data,
+        (await admin.from("verification_checklist_items").select("key, title, guidance, claim, is_required, evidence_required, allow_not_applicable, is_active, sort_order").order("key")).data,
+      ]);
+    const before = await settings();
+    await login(page, adminUser);
+    await open(page, "/admin/settings");
+    const saved = page.locator("[data-sonner-toast]");
+    for (const button of ["Save types and activities", "Save limits"]) {
+      await page.getByRole("button", { name: button }).click();
+      await expect(saved.last()).toBeVisible();
+      await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+    }
+    const item = page.locator("details").filter({ hasText: "Washroom condition" });
+    await item.locator("summary").click();
+    await item.getByRole("button", { name: "Save item" }).click();
+    await expect(item.getByRole("button", { name: "Save item" })).toBeEnabled();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+    expect(await settings()).toBe(before);
   });
 });
