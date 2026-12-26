@@ -30,10 +30,15 @@ The Supabase CLI requires migrations to live in `<workdir>/supabase/migrations`,
 | --- | --- |
 | Schema (tables, enums, constraints, indexes) | `…000100_foundation` to `…000500_availability_and_bookings` |
 | Policies (RLS) and grants | `…000600_favorites_rls_and_grants`, `…000900_space_location_privacy` |
-| Database functions (RPC) | `…000500` (booking engine), `…000700_discovery_and_listing_functions` |
+| Database functions (RPC) | `…000500` (booking engine), `…000700_discovery_and_listing_functions`, and the December 26 files below |
+| Notifications, audit log, account restriction | `20261226000200` |
+| Listing approval | `20261226000100`, `…300` |
+| Women-focused verification and its private bucket | `20261226000400` |
+| Reports and enquiries | `20261226000500` |
+| Attendance, impact, statistics, organisation review | `20261226000600` |
 | Storage buckets and storage policies | `…000800_storage` |
 | Seed data | `platform_settings` defaults in `…000400_spaces`. The project deliberately ships **no demo data**, so the live project only ever holds real users. Tests create and remove their own data. |
-| Edge Functions | None are needed for Checkpoints 1–5. All server logic runs in Next.js Server Actions or in Postgres. |
+| Edge Functions | None are needed. All server logic runs in Next.js Server Actions or in Postgres. |
 | Types | Generated into `../frontend/src/types/database.types.ts` (`npm run db:types` or `npm run db:types:remote`) |
 
 Read [`../docs/DATABASE_SCHEMA.md`](../docs/DATABASE_SCHEMA.md) for the design.
@@ -44,9 +49,10 @@ All commands run from the repository root. They read `backend/.env.local`.
 
 ```bash
 npm run db:verify               # apply every migration to a throwaway local PostgreSQL 17
-npm run test:db                 # 81 SQL-level tests on that throwaway database
+npm run test:db                 # SQL-level tests on that throwaway database
 npm run db:push                 # dry run against the hosted project: lists pending migrations
 npm run db:push -- --apply      # apply pending migrations (never resets, never drops)
+npm run db:backup               # copy of the hosted data in .cache/backups (contains personal data)
 npm run db:inspect              # read-only health report of the hosted project
 npm run db:types:remote         # regenerate TypeScript types from the hosted schema
 ```

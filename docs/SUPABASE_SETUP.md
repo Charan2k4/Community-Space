@@ -2,14 +2,14 @@
 
 The app uses the existing Supabase project **`ctlsjygyxlhwvszsppht`** (region eu-central-1, PostgreSQL 17). Do not create a new project. Never reset this database.
 
-## Current state (22 Dec 2026)
+## Current state (26 Dec 2026)
 
 | Item | State |
 | --- | --- |
-| Migrations | All 9 applied (`supabase_migrations.schema_migrations`) |
-| Tables | 12, all with RLS. Verified by `npm run db:inspect`. |
-| Storage buckets | `space-photos` (public, 5 MB, JPG/PNG/WebP), `profile-photos` (public, 2 MB, JPG/PNG/WebP), with 8 storage policies |
-| `organization-documents` bucket | **Not created.** Document uploads aren't part of Checkpoints 1–5. When added in Checkpoint 6 it must be **private**. |
+| Migrations | All 16 applied (`supabase_migrations.schema_migrations`) |
+| Tables | 25, all with RLS. Verified by `npm run db:inspect`. |
+| Storage buckets | `space-photos` (public, JPG/PNG/WebP), `profile-photos` (public, 2 MB, JPG/PNG/WebP), `verification-evidence` (**private**, 5 MB, JPG/PNG/WebP/PDF), with 13 storage policies |
+| `space-photos` size limit | **10 MB in the hosted project, 5 MB in the migrations and the app.** Set it to 5 MB under Storage → `space-photos` → Edit bucket. |
 | Auth: email confirmation | **On.** Verified by the live tests. |
 | Auth: Site URL, redirect URLs, email templates, SMTP | **Must be set by the project owner** in the dashboard (see below). The Supabase CLI on the development machine isn't logged in, so these can't be changed from code. |
 
@@ -39,6 +39,8 @@ How `db:push` keeps this safe:
 - It runs the Supabase CLI (`supabase db push --workdir backend`) without a shell, and masks credentials in the output.
 - It applies only migrations that aren't yet recorded. The migrations create and alter objects; they never drop tables or delete data.
 - It never runs `db reset`.
+
+Make a backup before applying migrations to a project with real data: `npm run db:backup` writes one to `.cache/backups` (git-ignored). It contains personal data, so keep it private.
 
 ## 3. Auth configuration (dashboard, one-time)
 
@@ -71,6 +73,8 @@ Admin can't be chosen at sign-up. After the person has registered and confirmed 
 ```bash
 npm run admin:grant -- person@example.org
 ```
+
+The platform needs at least one administrator: listings are public only after one approves them.
 
 ## 5. Things already in the project
 

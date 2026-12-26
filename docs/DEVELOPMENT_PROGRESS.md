@@ -74,10 +74,30 @@ Commit: `928b64f` "Apply migrations to Supabase; add live verification tooling a
 
 Commits: `47cb7b2` "Add Playwright end-to-end tests against the live Supabase project", plus the documentation commit that follows it.
 
+## Phase 5: First round of student feedback (23 Dec 2026)
+
+Navigation, sign-out, filters, form controls, the activity taxonomy and the visual redesign. Details: [STUDENT_FEEDBACK_IMPLEMENTATION.md](STUDENT_FEEDBACK_IMPLEMENTATION.md).
+
+## Phase 6: Checkpoints 6–8 and second round of feedback (26 Dec 2026)
+
+Branch `feature/checkpoints-6-8`.
+
+- **Audit first:** [FINAL_PROJECT_AUDIT.md](FINAL_PROJECT_AUDIT.md).
+- **Database:** six additive migrations. The one existing public listing stayed public and was queued for review.
+- **Checkpoint 6:** women-focused verification, reports, notifications, enquiries.
+- **Checkpoint 7:** listing approval, administration pages, account restriction, analytics, audit log.
+- **Calendar, recorded attendance and Community Impact.** Main decision: impact counts only recorded facts, so the figures start low.
+- **Checkpoint 8:** a scenario test for each role, security headers, smoke test, backup script, deployment guide, read-only API.
+- **Main decisions:**
+  - notifications and audit entries are written inside the database transaction, so they cannot be missing or invented;
+  - approval is enforced by a trigger, so a direct API call cannot skip it;
+  - a dropped connection is an error, never "nothing found".
+- **Problems found and fixed:** see [TESTING_REPORT.md](TESTING_REPORT.md#issues-found-by-these-tests-and-fixed) and [SECURITY_REVIEW.md](SECURITY_REVIEW.md#found-and-fixed-in-this-phase).
+
 ## Open items handed to the project owner
 
 1. **Delete the old root `.env.local`.** It is unused and git-ignored, but it still contains secrets.
 2. **Set the Supabase Auth URLs and email templates** in the dashboard ([SUPABASE_SETUP.md](SUPABASE_SETUP.md)). Configure custom SMTP before launch.
 3. **Grant the first administrator** with `npm run admin:grant -- <email>`.
-4. **Push to GitHub when ready.** No remote has been configured, and nothing has been pushed.
+4. **Merge and deploy** `feature/checkpoints-6-8` ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)). The hosted database already has the new rules, so the old version on `main` cannot publish listings.
 5. **Free up space on C:** (under 1 GB free) to keep Windows and Docker healthy. Nothing was deleted from it.

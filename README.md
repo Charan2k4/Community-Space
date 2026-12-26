@@ -10,15 +10,18 @@ The platform puts women-focused needs first. Search can filter on:
 
 A curated collection covers NGOs running programmes for women.
 
-This repository covers **Checkpoints 1–5**:
+This repository covers **Checkpoints 1–8**:
 
 1. Foundation, database and authentication
 2. Interface and dashboards
 3. Space listing and organisations
 4. Discovery, search and women-focused features
 5. Availability and the booking engine
+6. Women-focused verification, reports and notifications
+7. Administration: approvals, moderation, analytics, audit log
+8. Testing, security review and deployment preparation
 
-The database is live on the project's Supabase instance. Every checkpoint is verified by automated tests, including tests against the real hosted project. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the status of each item.
+The database is live on the project's Supabase instance. The website is **not deployed yet**: see the [deployment guide](docs/DEPLOYMENT_GUIDE.md). Automated tests cover every checkpoint, including tests against the real hosted project. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the status of each item.
 
 ---
 
@@ -26,7 +29,7 @@ The database is live on the project's Supabase instance. Every checkpoint is ver
 
 ```
 frontend/              Next.js 16 application: pages, UI, Server Actions, data access
-  src/app/             Routes: (site) public pages, (auth), auth/confirm, dashboard/*, admin
+  src/app/             Routes: (site) public pages, (auth), auth/confirm, dashboard/*, admin, api/v1
   src/features/        One folder per feature: schemas, actions, queries, components
   src/components/      ui/ (shadcn primitives), layout/, common/ (shared building blocks)
   src/lib/             Supabase clients, auth helpers, formatting, schedule maths, constants
@@ -44,7 +47,7 @@ tests/
   integration/db/      SQL-level tests on a temporary PostgreSQL 17 (no Docker)
   integration/live/    Tests against the real Supabase project (Auth, PostgREST, RLS, Storage)
   e2e/                 Playwright browser tests against the production build
-scripts/               db:push, db:inspect, admin:grant, type generation, test clean-up
+scripts/               db:push, db:inspect, admin:grant, type generation, test clean-up, backup, smoke test
 docs/                  Full documentation (see below)
 ```
 
@@ -89,7 +92,7 @@ All `.env*` files except the `.env.example` templates are git-ignored. The runni
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js development server, production build, production server |
 | `npm run lint` / `typecheck` | ESLint and TypeScript for the frontend and the tooling |
-| `npm test` | Unit and database tests (offline, about 30 s) |
+| `npm test` | Unit and database tests (offline, about 1.5 min) |
 | `npm run test:live` | Tests against the real Supabase project with temporary test accounts |
 | `npm run test:e2e` | Builds the app, then runs the Playwright browser tests against the real project |
 | `npm run test:live:cleanup` | Removes any test accounts left behind by an interrupted run |
@@ -97,6 +100,8 @@ All `.env*` files except the `.env.example` templates are git-ignored. The runni
 | `npm run db:push` | Dry run against the hosted database. Add `-- --apply` to apply new migrations. |
 | `npm run db:inspect` | Read-only health report of the hosted database (tables, RLS, policies, grants, buckets) |
 | `npm run db:types` / `db:types:remote` | Regenerate `frontend/src/types/database.types.ts` from the migrations, or from the live database |
+| `npm run db:backup` | Saves the hosted data to `.cache/backups` (contains personal data; git-ignored) |
+| `npm run smoke -- <url>` | Read-only check of a running site |
 | `npm run admin:grant -- <email> [--revoke]` | Grant or revoke the admin role (admin is never available through sign-up) |
 
 ## Documentation
@@ -110,15 +115,26 @@ All `.env*` files except the `.env.example` templates are git-ignored. The runni
 | [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Server Actions, database functions (RPC) and table access |
 | [docs/AUTHENTICATION_AND_AUTHORIZATION.md](docs/AUTHENTICATION_AND_AUTHORIZATION.md) | Sign-up, sessions, roles, admin access, route protection |
 | [docs/BOOKING_WORKFLOW.md](docs/BOOKING_WORKFLOW.md) | Availability, requests, decisions, cancellation, concurrency |
+| [docs/VERIFICATION_WORKFLOW.md](docs/VERIFICATION_WORKFLOW.md) | Women-focused verification: checklist, evidence, decisions |
+| [docs/NOTIFICATION_SYSTEM.md](docs/NOTIFICATION_SYSTEM.md) | Who is told about what |
+| [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md) | Guide for administrators |
+| [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | What was checked, and remaining risks |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Going live, checks, backups |
+| [docs/FUTURE_MOBILE_APP_READINESS.md](docs/FUTURE_MOBILE_APP_READINESS.md) | What a mobile app could reuse |
+| [docs/FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md) | State of the project before the final phase |
+| [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](docs/STUDENT_FEEDBACK_IMPLEMENTATION.md) | Student feedback and what changed |
 | [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) | Applying migrations, Auth settings, email, storage |
 | [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) | Installing and running locally, troubleshooting |
-| [docs/TESTING.md](docs/TESTING.md) | Test suites, what they cover, latest results |
+| [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) | Test suites, what they cover, latest results |
 | [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) | Development log: phases, decisions, issues found and fixed |
 | [backend/README.md](backend/README.md) | The backend folder and the Supabase CLI |
 
 ## Deployment (Vercel)
 
+In short; the full steps are in the [deployment guide](docs/DEPLOYMENT_GUIDE.md).
+
 1. Import the repository in Vercel and set **Root Directory** to `frontend`.
 2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SITE_URL` (your Vercel URL).
 3. In Supabase, under Authentication → URL Configuration, set the Site URL to the Vercel URL and add `<vercel-url>/**` to the redirect URLs.
 4. Do **not** add `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_DB_URL` to Vercel. The app doesn't need them.
+5. Grant the first administrator with `npm run admin:grant`. Without one, no listing can be approved.

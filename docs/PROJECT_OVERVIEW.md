@@ -18,9 +18,9 @@ Many community halls, school classrooms, society clubhouses, office meeting room
 | **Space seeker** | Every account | Search and filter spaces, save favourites, request bookings, track and cancel requests |
 | **Space owner** | Chosen at sign-up or switched on later | List spaces, upload photos, publish availability, accept or reject requests, block dates |
 | **Organisation representative** | Chosen at sign-up or switched on later | Create an organisation profile (NGO, school, housing society, company…), invite members, list spaces for the organisation, book on its behalf |
-| **Administrator** | Granted only by the platform team, never through sign-up | Platform overview and affordability settings. Full moderation tools come in a later checkpoint. |
+| **Administrator** | Granted only by the platform team, never through sign-up | Approve listings, review verification requests and reports, manage users and organisations, settings, analytics and the audit log |
 
-## What Checkpoints 1–5 deliver
+## What the platform does
 
 1. **Foundation.**
    - Database schema and Supabase Auth with email confirmation.
@@ -43,19 +43,26 @@ Many community halls, school classrooms, society clubhouses, office meeting room
    - A request form that only offers open times, and owner decisions with a response.
    - Cancellation rules and status tracking.
    - A booking engine that cannot double-book, even under concurrent acceptance.
+   - A calendar with available, pending, booked and unavailable days, and questions to the provider.
+6. **Trust.**
+   - Women-focused verification with a checklist, private evidence and an expiry date.
+   - Reports about listings and bookings, and in-app notifications.
+7. **Administration.**
+   - Listing approval, verification review, reports, users, organisations, settings, analytics and an audit log.
+8. **Release preparation.**
+   - Tests of every role's workflow, a security review, a deployment guide and a read-only API.
 
 ## Privacy and safety principles
 
 - **Location.** A space's street address and coordinates are shared only after a booking is **accepted**. The public sees the neighbourhood and city.
 - **Personal details.** Contact details are visible only to the people in a booking relationship. Public schedules show "booked" without saying who booked.
-- **Women-focused claims.** These are shown as **self-reported** until an administrator verifies them (verification is Checkpoint 6). Owners can't mark their own space as verified.
+- **Women-focused claims.** These are shown as declared by the provider. **Platform Verified** appears only after an administrator has reviewed the checklist and evidence. It is not a guarantee of safety, and owners can't give it to themselves.
 - **Admin access.** It can't be requested or self-assigned.
 
-## Out of scope for this phase (Checkpoints 6–8)
+## Not included
 
-- Verification of organisations and women-focused claims, with private document uploads
-- Notifications (in-app and email)
-- Reviews and ratings, reporting and moderation tools
-- Analytics
+- A mobile app. The project is prepared for one: [FUTURE_MOBILE_APP_READINESS.md](FUTURE_MOBILE_APP_READINESS.md).
+- Email or push notifications (notifications are in-app)
+- Online payments, and public reviews or ratings
 
 Current status: [PROJECT_PROGRESS.md](../PROJECT_PROGRESS.md).

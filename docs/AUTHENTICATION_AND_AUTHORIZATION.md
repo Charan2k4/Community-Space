@@ -17,12 +17,13 @@
 
 ### Sessions
 
-- `@supabase/ssr` keeps the session in HTTP-only cookies.
+- `@supabase/ssr` keeps the session in cookies. They are **not** HTTP-only, because the browser client needs the session to upload files. See [SECURITY_REVIEW.md](SECURITY_REVIEW.md#remaining-risks-and-recommendations).
 - **`proxy.ts`** runs on every page request. It:
   - refreshes the session
   - redirects signed-out visitors on `/dashboard/**` and `/admin/**` to `/login?next=…`
   - sends signed-in users away from `/login`, `/register` and `/forgot-password`
 - **Pages and layouts** call `requireUser()` or `getSessionUser()` (`src/lib/auth.ts`). Identity comes from `supabase.auth.getClaims()`, which verifies the JWT. Roles are always read from the `user_roles` table.
+- **Connection problems.** If Supabase cannot be reached, sign-in says so instead of blaming the password, and a page shows an error instead of treating the person as having no roles.
 
 ## Roles
 
@@ -39,6 +40,7 @@ How admin escalation is prevented, with tests confirming each layer against the 
 2. `authenticated` has **no** insert, update or delete privilege on `user_roles`.
 3. `add_my_role('admin')` raises `42501`.
 4. The admin area checks `user_roles` on the server and shows "Access denied" to non-admins. Every admin query is also filtered by RLS (`private.is_admin()`).
+5. Every administrator function calls `private.require_admin()` before doing anything, so calling it directly does not help.
 
 ```bash
 npm run admin:grant -- person@example.org            # grant (the person must have registered)
@@ -58,6 +60,8 @@ Every table has RLS. Helper functions in the non-exposed `private` schema decide
 - `can_view_space`
 - `can_view_profile`
 - `is_space_requester`
+- `is_restricted`
+- `require_admin`
 
 | Action | Who may do it |
 | --- | --- |
@@ -66,12 +70,17 @@ Every table has RLS. Helper functions in the non-exposed `private` schema decide
 | Edit, publish or delete a space; manage photos, slots and blocks | The space's managers: the owner, or the organisation's managers. Admins too. |
 | See drafts | The space's managers and organisation members, and admins |
 | See a space's exact address | Managers, admins, and requesters whose booking was accepted (`get_space_location`) |
+| Make a listing public | An administrator approves it (`review_listing`). Managers can then unpublish and republish. |
 | Request a booking | Any signed-in user, for a published space they don't manage |
 | Accept or reject | The space's managers (`decide_booking`) |
 | Cancel | The requester (pending or accepted, before the start), or a manager (accepted only, with a reason) |
 | See a booking | The requester, the space's managers, members of the organisation it was booked for, admins |
 | See someone's email or phone | The person themselves, admins, and people in a booking or organisation relationship with them (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
-| Verify women-focused claims | Admins only (column privilege and trigger) |
+| Verify women-focused claims | Admins only, through `decide_verification_request`, and not for a space they manage |
+| Open verification evidence | The space's managers, and admins once the request is submitted |
+| Record attendance | The requester or a manager, after the booking has finished; only a manager can correct it |
+| Read reports | The reporter and admins |
+| Restrict an account | Admins (`set_account_restriction`). A restricted person can sign in and read, but a database trigger refuses every change. |
 
 Organisation member roles (owner, admin, manager, member) and their powers are listed in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md#roles-and-permissions).
 

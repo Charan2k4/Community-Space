@@ -40,13 +40,13 @@ npm run start        # serve the production build
 ## 4. Test
 
 ```bash
-npm test                 # unit and database tests (offline, about 30 s)
-npm run test:live        # against the hosted Supabase project (about 2 min)
+npm test                 # unit and database tests (offline, about 1.5 min)
+npm run test:live        # against the hosted Supabase project (about 1.5 min)
 npx playwright install chromium   # once, before the first e2e run
-npm run test:e2e         # build, then browser tests (about 2 min)
+npm run test:e2e         # build, then browser tests (about 4 min)
 ```
 
-Playwright browsers are stored in `.cache/ms-playwright` inside the repository (git-ignored). See [TESTING.md](TESTING.md).
+Playwright browsers are stored in `.cache/ms-playwright` inside the repository (git-ignored). See [TESTING_REPORT.md](TESTING_REPORT.md), which also shows how to run parts at the same time.
 
 ## 5. Lint and type-check
 
@@ -67,4 +67,6 @@ npm run typecheck
 | Sign-up email never arrives | The built-in Supabase sender is rate-limited. Configure custom SMTP (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)). |
 | Confirmation link opens the wrong site | Set the Site URL and redirect URLs in Supabase Auth → URL Configuration |
 | Live tests were interrupted | `npm run test:live:cleanup` removes leftover test accounts and their data |
-| Low disk space | `.cache/` (npm cache, Playwright browsers, test database) can be deleted at any time; it is re-created when needed |
+| Vitest: "failed to find the runner" | Use the npm scripts, or `node scripts/vitest.mjs run …`. Calling `vitest` directly from a folder opened as `d:\` (lower case) loads it twice. |
+| A new listing does not appear in Explore | It needs approval. Grant yourself the admin role (`npm run admin:grant -- <email>`) and approve it under Administration → Listings. |
+| Low disk space | `.cache/` (npm cache, Playwright browsers, test database) is re-created when needed and can be deleted. Move anything in `.cache/backups` somewhere safe first. |

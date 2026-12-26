@@ -1,6 +1,6 @@
 # Database design
 
-The whole database is defined by the SQL files in [`backend/supabase/migrations/`](../backend/supabase/migrations). They run in filename order. **All 10 are applied to the hosted project** `ctlsjygyxlhwvszsppht` (PostgreSQL 17); `npm run db:inspect` checks the live state.
+The whole database is defined by the SQL files in [`backend/supabase/migrations/`](../backend/supabase/migrations). They run in filename order. **All 16 are applied to the hosted project** `ctlsjygyxlhwvszsppht` (PostgreSQL 17); `npm run db:inspect` checks the live state.
 
 | Migration | Contents |
 | --- | --- |
@@ -14,6 +14,12 @@ The whole database is defined by the SQL files in [`backend/supabase/migrations/
 | `…000800_storage` | Storage buckets and storage policies |
 | `…000900_space_location_privacy` | Hides a space's exact address and coordinates from the public API; adds `get_space_location()` |
 | `20261223000100_activity_taxonomy` | Adds activity values (`womens_networking`, `ngo_workshop`, `community_outreach`, `social_awareness`, `incubation_mentoring`) and the `training_centre` space type for the grouped taxonomy in `frontend/src/lib/taxonomy.ts`. Additive only. |
+| `20261226000100_listing_review_statuses` | Adds the listing statuses `pending_approval`, `changes_requested` and `rejected` |
+| `…000200_notifications_audit_and_accounts` | `notifications`, `admin_audit_logs`, `account_restrictions`, and the trigger that blocks changes by restricted accounts |
+| `…000300_listing_moderation` | Listing approval: `listing_reviews`, `review_listing()`, "changed since review"; safer `delete_space()`; lets uploaders remove files of deleted listings |
+| `…000400_women_verification` | Women-focused verification: checklist, requests, answers, evidence, history, decision functions, and the private `verification-evidence` bucket |
+| `…000500_reports_and_enquiries` | `reports`, `report_notes`, `space_enquiries` and their functions |
+| `…000600_impact_search_and_administration` | Recorded attendance, Community Impact, pending times in the schedule, search without private addresses, organisation review, administrator statistics, user search and restriction |
 
 Apply new migrations with `npm run db:push -- --apply` (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)). Test them locally first with `npm run db:verify` and `npm run test:db`.
 
@@ -31,8 +37,18 @@ auth.users ──1:1── profiles ──1:N── user_roles
                       │          ├──1:N── space_unavailable_periods
                       │          └──1:N── bookings
                       ├──1:N── bookings (requester_id)
-                      └──1:N── favorites ──N:1── spaces
-platform_settings (key/value, e.g. low-cost thresholds)
+                      ├──1:N── favorites ──N:1── spaces
+                      ├──1:N── notifications
+                      ├──1:N── reports (reporter) ──1:N── report_notes
+                      ├──1:N── space_enquiries (sender) ──N:1── spaces
+                      └──1:1── account_restrictions
+spaces ──1:N── listing_reviews
+spaces ──1:N── verification_requests ──1:N── verification_responses ──N:1── verification_checklist_items
+                        ├──1:N── verification_evidence (files in a private bucket)
+                        └──1:N── verification_events
+organizations ──1:N── organization_reviews
+admin_audit_logs   (written by the database only)
+platform_settings  (key/value: low-cost limits, switched-off space types and activities)
 ```
 
 | Table | Purpose | Notable rules |
@@ -46,9 +62,19 @@ platform_settings (key/value, e.g. low-cost thresholds)
 | `space_women_features` | Women-focused and safety attributes | Created automatically for each space. `women_only` implies `women_friendly`. `verification_status` is admin-only and resets to `self_reported` when claims change. |
 | `space_availability` | Open time slots per date | Overlapping slots for the same space are rejected (exclusion constraint). |
 | `space_unavailable_periods` | Blocked dates or times | Null times mean the whole day. Can't overlap an accepted booking. |
-| `bookings` | Booking requests | See the booking engine section below. |
+| `bookings` | Booking requests, and recorded attendance (`took_place`, `actual_attendees`, `community_programme`) | See [BOOKING_WORKFLOW.md](BOOKING_WORKFLOW.md). |
 | `favorites` | Saved spaces | Unique `(user_id, space_id)`. |
-| `platform_settings` | Configurable values | `affordability.low_cost_max` per pricing unit (₹300/hour, ₹1,000/half-day, ₹2,000/day, ₹800/session, ₹8,000/week, ₹20,000/month). Admin-editable. |
+| `notifications` | In-app notifications | Written only by the database, in the same transaction as the event. People change only `read_at`. |
+| `listing_reviews` | History of approval decisions, with comments | Readable by the space's managers and admins |
+| `verification_checklist_items` | The questions asked | Switched off instead of deleted |
+| `verification_requests` | One request to verify `women_friendly` or `women_only` | Status changes only through functions |
+| `verification_responses`, `verification_evidence`, `verification_events` | Answers, files and history of a request | Hidden from everyone except the space's managers and, once submitted, admins |
+| `reports`, `report_notes` | Reports about listings or bookings, and internal notes | The reporter reads their own report. Notes are for admins only. 10 a day per person. |
+| `space_enquiries` | Questions to a provider, with one reply | 20 a day per person |
+| `organization_reviews` | History of organisation verification | The organisation's managers and admins |
+| `account_restrictions` | Accounts an admin has restricted, and why | A trigger refuses every change by a restricted account |
+| `admin_audit_logs` | Administrator actions, with the state before and after | Admins read. Nobody can change or delete rows through the API. |
+| `platform_settings` | Configurable values | `taxonomy` lists switched-off space types and activities. `affordability.low_cost_max` per pricing unit (₹300/hour, ₹1,000/half-day, ₹2,000/day, ₹800/session, ₹8,000/week, ₹20,000/month). Admin-editable. |
 
 Foreign-key delete behaviour is chosen to protect history:
 
@@ -87,6 +113,8 @@ Helper functions live in the `private` schema, which isn't exposed through the A
 - `can_view_space`
 - `can_view_profile`
 - `is_space_requester`
+- `is_restricted`
+- `require_admin`
 
 Summary of who can read what:
 
@@ -100,18 +128,27 @@ Summary of who can read what:
 | Bookings | The requester, the space's managers, members of the organisation it was booked for, admins |
 | Profiles (email, phone) | The person, admins, the managers of a space they requested, organisation co-members, and the requester once the owner accepted (to contact the owner) |
 | Organisations | Their members and admins. Everyone else once the organisation has a published space. |
-| Favourites | Only the owner |
+| Favourites, notifications | Only the owner |
+| Reports | The reporter and admins |
+| Enquiries | The sender and the space's managers |
+| Verification requests, answers and evidence | The space's managers, and admins once submitted |
+| Audit log, report notes, account restrictions | Admins. A restricted person can also read their own restriction. |
 
 Writes are limited to the right people and the right columns. For example, a user can only update `full_name`, `phone`, `general_location` and `profile_photo` on their own profile. Bookings have **no** update privilege at all: status changes only happen through `decide_booking()` and `cancel_booking()`.
 
 ## Booking engine
 
-### Storage
+Double booking is prevented by the exclusion constraint `bookings_no_overlapping_accepted` and by row locks in `decide_booking()`. Both are explained in [BOOKING_WORKFLOW.md](BOOKING_WORKFLOW.md#3-the-provider-decides).
+
+## Storage
 
 | Bucket | Bucket type | Who can upload, replace or delete | Limits |
 | --- | --- | --- | --- |
 | `space-photos` | Public | Managers of the space whose ID is the first folder of the path (`{space_id}/{uuid}.{ext}`) | 5 MB; JPG, PNG, WebP |
 | `profile-photos` | Public | Only the user, inside the folder named with their user ID | 2 MB; JPG, PNG, WebP |
+| `verification-evidence` | **Private** | Managers of the space, while the request can be edited | 5 MB; JPG, PNG, WebP, PDF |
+
+The hosted `space-photos` bucket currently accepts 10 MB. The app enforces 5 MB. See [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
 
 **What "public" means here.**
 
@@ -119,21 +156,10 @@ Writes are limited to the right people and the right columns. For example, a use
 - **Listing through the API.** The storage `SELECT` policy limits it to files of spaces the reader may view.
 - **Direct URLs.** A public URL is not protected by policies. A photo uploaded while a listing is still a draft can be opened by anyone who has its exact URL. File names are random UUIDs and are never published for drafts.
 
-**No bucket exists for organisation documents yet.**
-
-- Verification uploads belong to Checkpoint 6.
-- When added, the `organization-documents` bucket must be **private** and served with short-lived signed URLs, readable only by the organisation's admins and platform admins.
+**Evidence files are private.** They are opened through `/evidence/{id}`, which checks access and redirects to a link that works for 60 seconds. See [VERIFICATION_WORKFLOW.md](VERIFICATION_WORKFLOW.md#evidence-files).
 
 ## Live state
 
-The hosted project was empty before the migrations were applied. Only the pre-existing event trigger `ensure_rls` (function `public.rls_auto_enable`) existed. It enables RLS on new tables in `public`, is compatible with these migrations, and was left untouched.
+The event trigger `ensure_rls` (function `public.rls_auto_enable`) existed in the hosted project before this work. It enables RLS on new tables in `public`, is compatible with the migrations, and was left untouched.
 
-`npm run db:inspect` (22 Dec 2026) reports:
-
-- **Tables and policies:** 12 tables, all with RLS enabled and 33 policies.
-- **Constraints:** the 5 key constraints, including `bookings_no_overlapping_accepted`, are present.
-- **Function privileges:** `anon` may execute only `search_spaces`, `get_space_schedule`, `get_space_host` and `is_low_cost`.
-- **Column privileges:** the location columns are not readable by `anon` or `authenticated`.
-- **Sign-up trigger:** `on_auth_user_created` is installed.
-- **Storage:** both buckets exist with their limits, along with 8 storage policies.
-- **Settings:** the affordability settings row is seeded.
+`npm run db:inspect` on 26 December 2026: 16 migrations applied, 25 tables with RLS on every one, 13 storage policies, 3 buckets, and every check passed. Types generated from the hosted database match those generated from the migrations.

@@ -10,7 +10,8 @@
                     ├─ Server Actions: validate (Zod),          column grants, triggers,
                     │  then write                          ──►   SECURITY DEFINER RPCs)
                     └─ Client Components: forms, uploads ──► Storage (space-photos,
-                       (publishable key + user session)       profile-photos)
+                       (publishable key + user session)       profile-photos, and the
+                                                              private verification-evidence)
 ```
 
 - **No custom API server.** Next.js renders pages and runs Server Actions. Supabase provides the database, auth and storage.
@@ -21,6 +22,7 @@
   - `SECURITY DEFINER` functions
 
   The UI checks permissions too, for a better experience, but it is never the only check.
+- **No fake or scheduled extras.** Notifications, audit entries and review history are written by the database in the same transaction as the event they describe.
 - **The service-role key** is never used by the web app. Only command-line scripts and test setup and clean-up use it.
 
 ## Request flow example: requesting a booking
@@ -41,9 +43,13 @@ frontend/                         Next.js app (npm workspace "frontend")
     (site)/                       Public: /, /explore, /spaces/[id], /organizations/[id], /how-it-works
     (auth)/                       /login, /register?as=seeker|owner|organization, /forgot-password, /update-password
     auth/confirm/route.ts         Email-link handler (token_hash or PKCE code)
-    dashboard/                    Signed-in area: requests, favourites, profile, spaces, bookings, organisations
+    dashboard/                    Signed-in area: requests, favourites, profile, spaces, bookings, organisations,
+                                  verifications, notifications, enquiries, reports
     admin/                        Admin area (checked server-side against user_roles)
-  src/features/<feature>/         auth, profile, organizations, spaces, availability, bookings, favorites, discovery
+    api/v1/                       Read-only public API
+    evidence/[id]/                Checked, short-lived access to verification files
+  src/features/<feature>/         auth, profile, organizations, spaces, availability, bookings, favorites, discovery,
+                                  verification, reports, enquiries, notifications, impact, admin, api, home
     schemas.ts                    Zod schemas shared by the form and the Server Action
     actions.ts                    Server Actions ("use server"): the only write path
     queries.ts                    Server-side reads
@@ -66,7 +72,7 @@ tests/
   integration/live/               Vitest: tests against the hosted Supabase project
   e2e/                            Playwright: browser tests against the production build
 scripts/                          db-push, db-inspect, grant-admin, gen-types-remote, cleanup-live-test-data,
-                                  verify-migrations, with-test-db, load-env
+                                  verify-migrations, with-test-db, load-env, db-backup, smoke-test, vitest
 docs/                             This documentation
 package.json                      Workspace root: tooling and test dependencies, scripts
 ```
@@ -94,4 +100,5 @@ package.json                      Workspace root: tooling and test dependencies,
 - **Time zones.** Availability and bookings are stored as a local date plus wall-clock times in the space's IANA time zone (default `Asia/Kolkata`). "Now" is computed in that zone, both in the database and on the server.
 - **Concurrency.** An exclusion constraint on accepted bookings and row locks in `decide_booking` make double-booking impossible.
 - **Error handling.** Every Server Action returns `ActionResult` (`{ ok: true, data, message }` or `{ ok: false, error, fieldErrors }`). Known database errors (named constraints, permission errors, friendly `RAISE` messages) are mapped to plain-language messages. Unexpected errors show a generic message to the user and are logged server-side with their code and details.
+- **Dropped connections.** `lib/supabase/resilient-fetch.ts` repeats reads and sign-in up to twice when the connection to Supabase drops or stalls (8 seconds for a read, 20 for a change), and never repeats a write that may have arrived. A read that still fails is an error with "Try again"; it is never shown as "nothing found".
 - **Two env files.** `frontend/.env.local` holds only `NEXT_PUBLIC_*` values. `backend/.env.local` holds secrets for scripts and tests only.

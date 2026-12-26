@@ -30,11 +30,28 @@ On **Dashboard → My spaces → (space) → Availability**:
 
 - **Add open times.** Choose a date range (up to 92 days at once, up to 365 days ahead), weekdays, and up to 6 time ranges per day. Presets cover common patterns, such as weekdays 9 AM–5 PM. Slots that overlap existing ones are skipped and reported.
 - **Block time.** Block a whole day or part of a day, with an optional private note. Blocks can't overlap an accepted booking.
+- **Change a time.** Open times can be edited in place, with the same protection as below.
 - **Protection.** A slot that contains an upcoming accepted booking can't be deleted, shortened or closed.
 
 All times are wall-clock times in the **space's time zone** (default `Asia/Kolkata`). They are shown with that zone's label.
 
+### The availability calendar
+
+The space page and the provider's availability page show the same calendar. Each day has one state, given in words as well as colour. Selecting a day lists its times.
+
+| State | Meaning |
+| --- | --- |
+| Available | At least 30 minutes are free, and nobody else has asked for that day |
+| Pending request | Still free, but someone has asked for part of the day. Others can ask too. |
+| Booked | Opened by the provider, and now taken by accepted bookings |
+| Unavailable | Not opened, blocked, or already over |
+
+The data comes from `get_space_schedule()`, which returns `available`, `blocked`, `booked` and `pending` times without names or purposes. If it cannot be loaded, the page shows an error with a "Try again" button, never an empty calendar.
+
 ## 2. A seeker requests a time
+
+**Questions first.** "Ask a question" on the space page sends an enquiry to the people who manage the space. It is not a booking and holds nothing. Replies appear under **Dashboard → Enquiries**. A person can send up to 20 enquiries a day.
+
 
 On the space page (`/spaces/{id}`), a signed-in user sees the request form:
 
@@ -85,7 +102,9 @@ They can **Accept** or **Reject**, with an optional message. Accept is disabled 
 
 - **Requester.** They see **Accepted**, the provider's response, the **full address**, and the provider's contact details. Before acceptance, only the neighbourhood and city are shown.
 - **Public schedule.** It shows the time as **booked**, without saying who booked or why.
-- **Providers.** They see the booking under upcoming bookings.
+- **Providers.** They see the booking on their dashboard under "Upcoming accepted bookings", with the requester, time, activity and number of people.
+- **Notifications.** Sending, accepting, declining and cancelling each notify the people concerned (see [NOTIFICATION_SYSTEM.md](NOTIFICATION_SYSTEM.md)).
+- **Problems.** Either side can report the booking to the administrators.
 
 ## 5. Cancellation
 
@@ -96,12 +115,37 @@ They can **Accept** or **Reject**, with an optional message. Accept is disabled 
 
 Cancelling an accepted booking releases the time immediately, so it can be requested again.
 
+## 6. After the activity: recorded attendance
+
+Expected attendance is a plan. Once an accepted booking has finished, the requester or the provider can record what happened on the booking page:
+
+- whether the activity took place;
+- how many people came (at least 1, at most the space's capacity);
+- whether it was a community programme.
+
+If the requester recorded it, only the provider can correct it.
+
+## 7. Community Impact figures
+
+The homepage shows four totals from `get_community_impact()`. They are counted when the page opens, and nothing is estimated.
+
+| Figure | Exactly what is counted |
+| --- | --- |
+| Spaces shared | Listings that are published now |
+| Organisations supported | Organisations that are not rejected, and have a published space or an accepted booking |
+| Programmes hosted | Accepted bookings recorded as having taken place **and** marked as a community programme |
+| People reached | The recorded number of people at those programmes, added up. Someone who attends twice is counted twice. |
+
+Expected attendance is never used. A figure without data yet says so instead of showing a made-up number, and if the totals cannot be loaded the section says that.
+
 ## Where it lives
 
 | Piece | Location |
 | --- | --- |
 | Request form | `frontend/src/features/bookings/components/booking-request-form.tsx` |
+| Calendar | `frontend/src/features/availability/components/state-calendar.tsx`, `availability-calendar.tsx`, `availability-manager.tsx` |
+| Enquiries | `frontend/src/features/enquiries/` |
 | Time-window maths (merge, subtract, start and end options) | `frontend/src/lib/schedule.ts` (unit-tested) |
 | Server Actions | `frontend/src/features/bookings/actions.ts`, `frontend/src/features/availability/actions.ts` |
-| Rules, locks, constraints, RPCs | `backend/supabase/migrations/20261222000500_availability_and_bookings.sql` |
-| Tests | `tests/integration/db/bookings.test.ts` (29), `tests/integration/live/bookings.live.test.ts` (9), `tests/e2e/booking-flow.spec.ts` |
+| Rules, locks, constraints, RPCs | `backend/supabase/migrations/20261222000500_availability_and_bookings.sql`; pending times, attendance and impact in `20261226000600_impact_search_and_administration.sql`; enquiries in `20261226000500_reports_and_enquiries.sql` |
+| Tests | `tests/integration/db/bookings.test.ts`, `verification-reports.test.ts` (attendance, enquiries), `tests/integration/live/bookings.live.test.ts`, `tests/e2e/booking-flow.spec.ts`, `attendance.spec.ts` |

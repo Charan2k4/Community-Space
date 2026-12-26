@@ -418,8 +418,24 @@ The first full browser run found one failure, in a test rather than the app. The
 
 - **Role added before the organisation.** `createOrganization` adds the representative role before inserting the organisation, in two steps. If the insert then fails, for example because of a lost connection, the account keeps the role without an organisation. This is harmless: List a Space then asks where the space should be listed. A single RPC would make it atomic.
 - **Sign-out is per browser.** It now ends the session in the current browser only (`scope: "local"`); before, it signed the user out everywhere. A "sign out of all devices" option could be added to Profile & Roles.
-- **No verification workflow yet.** Women-focused labels can only be "Verified" through the review workflow planned for Checkpoint 6, so today every label shows as "Self-reported". The wording never presents a label as a safety certification.
+- **Verification.** Added on 26 December 2026: see [VERIFICATION_WORKFLOW.md](VERIFICATION_WORKFLOW.md). The wording never presents a label as a safety certification.
 - **Photos.** The photos are CC BY 2.0 and must stay credited on `/credits` if they are reused or replaced. They show real people in illustrative roles; swap in the community's own consented photos when available.
 - **Remaining Radix selects.** These are outside forms (Explore sort, availability time pickers, member roles), so they create no duplicate inputs.
 - **Visual and device testing.** Screenshots were reviewed at desktop, tablet and phone widths in Chromium. There are no automated visual regression tests, and physical iOS and Android devices were not tested.
 - **Development server.** The development server (Turbopack) once crashed with an internal "task is missing" error. Restarting `npm run dev` fixes it; it does not affect `npm run build` or production.
+
+# Second round of feedback (26 December 2026)
+
+| Feedback | What changed | Status | Verified by |
+| --- | --- | --- | --- |
+| Pages look alike | The homepage, Explore, space, organisation and How It Works pages each have their own composition; dashboards share one plain layout | IMPLEMENTED | Screenshots at desktop, tablet and phone widths |
+| Hero and imagery | Full-width photographs and less empty space; every photograph is illustrative and credited, never presented as a listed space | IMPLEMENTED | Screenshots; homepage end-to-end test |
+| Featured spaces | Real approved listings, newest first. With none, the section says so. | COMPLETED | End-to-end tests |
+| Who uses shared spaces | Short descriptions of kinds of use, with no invented people or quotes | IMPLEMENTED | Screenshots |
+| Active navigation | One rule marks the current section on nested pages too, on desktop and mobile | COMPLETED | Unit tests; `navigation.spec.ts` |
+| Space page | Photos, facts, women-focused details with their source, calendar, clear request and question actions | COMPLETED | `booking-flow.spec.ts`, `verification.spec.ts` |
+| Availability calendar | Four labelled day states with the day's times, for visitors and providers | COMPLETED | Unit, database and end-to-end tests |
+| Community Impact | Four totals counted from recorded facts ([definitions](BOOKING_WORKFLOW.md#7-community-impact-figures)); a figure without data says so | COMPLETED | Database tests; `attendance.spec.ts` |
+| Footer and icons | More compact footer; icons only where they add meaning | IMPLEMENTED | Screenshots; footer end-to-end tests |
+
+Not checked on physical phones.

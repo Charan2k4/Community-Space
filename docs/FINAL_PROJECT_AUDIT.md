@@ -40,22 +40,28 @@ There was no private bucket.
 
 ## 6. Outstanding bugs found
 
-| # | Bug | Effect |
-| --- | --- | --- |
-| 1 | Photo files were removed **after** the listing row, when the storage policy no longer recognised the owner | Files of deleted listings stayed in storage, with no error shown |
-| 2 | The location search also matched the private street address, and any part of a PIN code | An anonymous visitor could work out a private address by trying searches |
-| 3 | The main navigation did not mark Explore Spaces on listing and organisation pages | Wrong or missing active indicator |
-| 4 | Every page under `/dashboard/spaces/[id]` used its own heading rules | Inconsistent hierarchy |
+| # | Bug | Effect | Now |
+| --- | --- | --- | --- |
+| 1 | Photo files were removed **after** the listing row, when the storage policy no longer recognised the owner | Files of deleted listings stayed in storage, with no error shown | Fixed |
+| 2 | The location search also matched the private street address, and any part of a PIN code | An anonymous visitor could work out a private address by trying searches | Fixed |
+| 3 | The main navigation did not mark Explore Spaces on listing and organisation pages | Wrong or missing active indicator | Fixed |
+| 4 | Every page under `/dashboard/spaces/[id]` used its own heading rules | Inconsistent hierarchy | Fixed |
 
 ## 7. Missing functionality
+
+Everything in this list has since been added; [PROJECT_PROGRESS.md](../PROJECT_PROGRESS.md) has the status of each item.
 
 Women-focused verification; reports and complaints; notifications; listing approval (providers published their own listings); user, organisation and category management; audit log; analytics; account restriction; recorded attendance; community impact; a visual calendar with pending requests; enquiries; versioned API routes.
 
 ## 8. Student feedback requiring implementation
 
+Implemented; see the [second round of feedback](STUDENT_FEEDBACK_IMPLEMENTATION.md#second-round-of-feedback-26-december-2026).
+
 Varied page compositions, full-width photographs, a better hero, less empty space; featured listings and stories about who uses shared spaces; a compact footer; correct active navigation everywhere; fewer icons; a fuller space page with clear booking and enquiry actions; an availability calendar; a community impact section.
 
 ## 9. Risks and technical debt
+
+All of these still apply.
 
 - The hosted `space-photos` bucket accepts 10 MB files, while the migration, documentation and app all say 5 MB. The app still enforces 5 MB in the browser. Not changed; needs the owner's decision.
 - A root `.env.local` duplicates secrets that nothing reads. It is git-ignored. Not deleted; needs the owner's decision.

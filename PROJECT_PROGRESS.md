@@ -6,36 +6,33 @@ Status values:
 - **IN PROGRESS**
 - **IMPLEMENTED**: code written; it builds and renders
 - **TESTED**: verified by automated tests on a local PostgreSQL 17 (unit or database tests)
-- **COMPLETED**: tested *and* verified on the hosted Supabase project, by the live API tests or the browser end-to-end tests
+- **COMPLETED**: implemented, integrated, tested, *and* verified on the hosted Supabase project by the live API tests or the browser end-to-end tests
 
-_Last updated: 23 Dec 2026_
+_Last updated: 26 Dec 2026_
 
 ## Summary
 
 | Checkpoint | Status | Notes |
 | --- | --- | --- |
 | 1. Foundation, database and authentication | **COMPLETED** | The email-link steps (confirmation and password reset) are IMPLEMENTED, not yet exercised automatically. See below. |
-| 2. Main interface and dashboards | **COMPLETED** (core flows) | The landing page, the admin page details and responsive layouts are IMPLEMENTED, not yet checked on real devices. |
-| 3. Space listing and organisation management | **COMPLETED** | Organisation management is verified through the live API, not through the browser. |
+| 2. Main interface and dashboards | **COMPLETED** (core flows) | Responsive layouts are not yet checked on real phones. |
+| 3. Space listing and organisation management | **COMPLETED** | |
 | 4. Discovery, search and women-focused features | **COMPLETED** | |
 | 5. Availability and booking management | **COMPLETED** | Includes concurrent acceptance on the hosted database |
 | Student feedback: bug fixes and UI/UX redesign | **COMPLETED** (all 10 bugs, homepage) · **IMPLEMENTED** (visual polish) | See [the section below](#student-feedback-bug-fixes-and-uiux-redesign) and [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](docs/STUDENT_FEEDBACK_IMPLEMENTATION.md) |
-| 6–8 | NOT STARTED | Out of scope for this phase |
+| Second round of student feedback: layouts, calendar, Community Impact | **COMPLETED** (functions) · **IMPLEMENTED** (visual design) | Visual design was reviewed by eye, so it has no automated test |
+| 6. Verification, reports and notifications | **COMPLETED** | Notifications are in-app only |
+| 7. Administration | **COMPLETED** | Listings need an administrator to approve them; none has been appointed yet |
+| 8. Testing, security and deployment preparation | **COMPLETED** (testing, preparation) · **NOT STARTED** (deployment itself) | Deployment needs the owner's Vercel account and approval |
 
-**Verification on the hosted project (`ctlsjygyxlhwvszsppht`), 23 Dec 2026:**
+**Verification on the hosted project (`ctlsjygyxlhwvszsppht`), 26 Dec 2026:**
 
-- **Migrations:** all 10 applied with `npm run db:push -- --apply`. The 10th, `20261223000100_activity_taxonomy`, only adds enum values.
-- **Health report:** `npm run db:inspect` passes every check:
-  - 12 tables, all with RLS
-  - 33 table policies and 8 storage policies
-  - the expected constraints, grants and buckets
-- **Types:** types generated from the live database are identical to those generated from the migrations, so there is no drift.
-- **Offline tests:** 159/159 pass (76 unit, 83 database).
-- **Live API tests:** 32/32 pass.
-- **Browser tests:** 19/19 pass (Playwright, production build). This includes 10 new regression tests for the student feedback.
-- **Clean-up:** after each run the hosted project holds 0 test users, spaces, bookings, organisations and files.
+- **Database:** all 16 migrations applied; 25 tables, all with Row Level Security; 13 storage policies; every health check passes; no difference between the hosted and committed types.
+- **Tests:** 126 unit, 122 database, 38 live API and 29 browser tests, all passing.
+- **Build:** type check, lint, production build and smoke test pass locally.
+- **Clean-up:** no test data left. The existing listing is unchanged.
 
-Details and commands: [docs/TESTING.md](docs/TESTING.md).
+Details, including earlier failures and their causes: [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 ---
 
@@ -61,20 +58,20 @@ Details and commands: [docs/TESTING.md](docs/TESTING.md).
 | 3 | Separate seeker and owner interfaces | COMPLETED | e2e: the owner manages listings and bookings; the seeker manages requests and favourites |
 | 4 | Seeker dashboard (overview, requests, favourites) | COMPLETED | e2e: greeting, request detail, favourites list |
 | 5 | Owner dashboard (spaces, incoming requests, upcoming bookings) | COMPLETED | e2e: space overview, photos, availability, booking decision |
-| 6 | Initial admin dashboard (admin-only, platform stats, low-cost thresholds) | COMPLETED (access control) · IMPLEMENTED (content) | e2e: admin access allowed and denied |
+| 6 | Initial admin dashboard (admin-only, platform stats, low-cost thresholds) | COMPLETED | Replaced by Checkpoint 7 |
 | 7 | Responsive layouts (mobile-first; sidebar on desktop, scrolling nav chips on mobile) | IMPLEMENTED | Screenshots at 1366, 820 and 390 px; one e2e test runs at phone size (mobile menu sign-out). Not yet checked on physical phones. |
 
 ## Checkpoint 3: Space listing and organisation management
 
 | # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Create and list spaces (draft or publish) | COMPLETED | e2e: create and publish through the form. Live: only the owner role can list; drafts are hidden. |
+| 1 | Create and list spaces (draft or submit for approval) | COMPLETED | e2e: create, submit and approve through the forms. Live: only the owner role can list; drafts are hidden. |
 | 2 | Name, category, description, location, time zone | COMPLETED | e2e form; validation tests |
 | 3 | Capacity, purposes, facilities, resources, pricing (free, discounted, paid), usage rules | COMPLETED | Live capacity and resource checks; database pricing checks |
 | 4 | Photo uploads to Supabase Storage (max 10, 5 MB, reorder, cover, delete) | COMPLETED (upload, access rules) · TESTED (limit, reorder) | e2e upload. Live: public URL, foreign folder and wrong type refused, strangers can't delete. |
-| 5 | Edit and manage listings (publish, unpublish, safe delete or archive) | COMPLETED | Live: unpublish and republish, non-manager edit and delete blocked. Database: archive on delete. |
+| 5 | Edit and manage listings (publish after approval, unpublish, safe delete or archive) | COMPLETED | Live: unpublish and republish, non-manager edit and delete blocked. Database: archive on delete. |
 | 6 | Organisation profiles (NGO, housing society, college…), public page | COMPLETED | Live `organizations-favorites.live.test.ts`; e2e: a signed-in account registers an organisation through the form |
-| 7 | Representatives and managers manage organisation spaces; member roles | COMPLETED (API) · IMPLEMENTED (UI) | Live: a manager lists for the organisation; outsiders are blocked |
+| 7 | Representatives and managers manage organisation spaces; member roles | COMPLETED | Live: a manager lists for the organisation; outsiders are blocked. e2e: scenario E. |
 
 ## Checkpoint 4: Space discovery, search and women-focused features
 
@@ -90,7 +87,7 @@ Details and commands: [docs/TESTING.md](docs/TESTING.md).
 | 8 | Women-led badge, women-focused activities, affordable filter (configurable low-cost thresholds) | COMPLETED | Settings row seeded remotely; database tests |
 | 9 | Favourites | COMPLETED | e2e save and list; live privacy |
 
-Women-focused labels show as **self-reported** until verified. Verification is Checkpoint 6, and live tests confirm that owners can't mark them verified themselves.
+Women-focused labels are the provider's own statement until an administrator verifies them (Checkpoint 6). Live tests confirm that owners can't mark them verified themselves.
 
 ## Checkpoint 5: Availability and booking management
 
@@ -107,6 +104,73 @@ Women-focused labels show as **self-reported** until verified. Verification is C
 | 9 | No overlapping accepted bookings, including under concurrency | COMPLETED | Live: two simultaneous accepts, exactly one succeeds. Database: lock-wait and constraint tests. |
 | 10 | Availability updates on accept, reject and cancel; accepted bookings protected | COMPLETED | Live: public schedule shows booked time without personal data; cancelling releases the slot |
 | 11 | Address shared only after acceptance | COMPLETED | e2e and live |
+| 12 | Availability calendar with available, pending, booked and unavailable days | COMPLETED | Unit day states; database schedule test; e2e scenario B |
+| 13 | Upcoming accepted bookings on the provider's dashboard | COMPLETED | e2e scenario B |
+| 14 | Questions to the provider before booking | COMPLETED | Database, live and e2e |
+| 15 | Recorded attendance after a booking | COMPLETED | Database; `attendance.spec.ts` |
+
+## Checkpoint 6: Verification, reports and notifications
+
+| # | Item | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Provider statements kept apart from Platform Verified, in the data and on every page | COMPLETED | Database: providers can't write verification columns; e2e scenario C |
+| 2 | Verification request with checklist, saved drafts and submission rules | COMPLETED | Database, live and e2e |
+| 3 | Private evidence (photos, PDF), opened by short-lived links | COMPLETED | Live: other accounts and visitors are refused; e2e |
+| 4 | Administrator review: approve with expiry, request changes, reject, remove | COMPLETED (approve, changes) · TESTED (reject, remove, expiry) | e2e scenario C; database tests |
+| 5 | Badge disappears when a claim changes or the period ends | COMPLETED (change) · TESTED (expiry) | e2e; database |
+| 6 | Reports about listings and bookings, with status, reply and confidential notes | COMPLETED | Database, live, e2e scenario D |
+| 7 | Notifications for bookings, enquiries, listings, verification, reports, organisations and accounts | COMPLETED | Database: none when the event fails; checked on screen in the scenarios |
+
+## Checkpoint 7: Administration
+
+| # | Item | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Access: role granted outside the app; checked on the server and in the database | COMPLETED | Live; `admin.spec.ts` opens every address as a visitor and as an ordinary user |
+| 2 | Overview and analytics from the database | COMPLETED | Database test compares the figures with the tables; e2e opens the pages |
+| 3 | Listing approval that providers can't skip | COMPLETED | Database, live, e2e scenario A |
+| 4 | Verification and report queues | COMPLETED | e2e scenarios C and D |
+| 5 | Users: search, details, restrict and restore | COMPLETED | Database, live, e2e |
+| 6 | Organisations: review and verification | COMPLETED | Database; e2e scenario E |
+| 7 | Settings: space types, activities, low-cost limits, checklist | COMPLETED | Database; e2e saves the forms |
+| 8 | Audit log, unchangeable through the app | COMPLETED | Database; e2e opens the page |
+
+## Checkpoint 8: Testing, security and deployment preparation
+
+| # | Item | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Unit, database, live and browser tests | COMPLETED | [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) |
+| 2 | A complete workflow for each role | COMPLETED | Scenarios A–E |
+| 3 | Security review | COMPLETED | [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) |
+| 4 | Behaviour when the database is slow or can't be reached | COMPLETED (dropped connections) · TESTED (time limits) | Unit tests; dropped connections repaired in the final browser run |
+| 5 | Production build, headers, error pages, smoke test | COMPLETED (locally) | Build and smoke test on the production build |
+| 6 | Deployment guide, backup script | IMPLEMENTED | [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) |
+| 7 | Deployment | NOT STARTED | Needs the owner's approval, Vercel account and email service |
+| 8 | Mobile readiness: read-only API and guide, no mobile code | COMPLETED | `navigation.spec.ts` checks the API; [guide](docs/FUTURE_MOBILE_APP_READINESS.md) |
+
+## Community Impact
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Four totals from recorded facts, never expected attendance | COMPLETED | Database; `attendance.spec.ts`; [definitions](docs/BOOKING_WORKFLOW.md#7-community-impact-figures) |
+
+## Final acceptance checklist
+
+| Requirement | Result |
+| --- | --- |
+| Checkpoints 1–5 still work | Yes: their tests pass on this version |
+| Student feedback implemented; pages have different compositions; meaningful images | Yes. The look was reviewed in screenshots, not by the students. |
+| Space pages, calendar and booking actions work | Yes |
+| Community Impact uses real data | Yes |
+| Verification workflow, checklist and separate badges | Yes |
+| Reports, notifications and upcoming bookings | Yes |
+| Administrator sign-in, dashboard, approvals, verification, users, organisations, audit log, real statistics | Yes |
+| Migrations applied; storage policies set; Row Level Security tested | Yes, on the hosted project |
+| Conflicting bookings prevented | Yes, including simultaneous acceptance |
+| Every role tested | Yes: visitor, seeker, provider, organisation member and representative, administrator, restricted account |
+| Automated tests pass; production build works | Yes: [latest results](docs/TESTING_REPORT.md#latest-results-26-dec-2026) |
+| Deployment instructions and mobile readiness documented | Yes |
+| No critical unresolved errors | None known |
+| Deployed and checked on real phones | **No** |
 
 ## Student feedback: bug fixes and UI/UX redesign
 
@@ -142,7 +206,8 @@ Details, root causes and evidence: [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](doc
 - **Location privacy.** The public API can't read a space's street address, postal code or coordinates. They are revealed only to managers, admins and requesters with an accepted booking (`get_space_location()`).
 - **Docker-free database tests.** Embedded PostgreSQL 17 replaces `supabase start`, because the machine's C: drive is almost full.
 - **Live tests use temporary accounts only.** Accounts are pre-confirmed with the admin API, so no emails are sent. Their addresses start with `cs-live-test-` at `example.com`, and every row they create is deleted afterwards. No real user data is touched.
-- **The organisation documents bucket is not created.** It belongs to the Checkpoint 6 verification workflow and must be private.
+- **Approval applies to new listings.** The listing that was already public stayed public and is queued for review.
+- **Verification evidence is in its own private bucket.** Organisations are verified from their profile, without document uploads.
 - **Single sources of truth for the interface** (student feedback). These modules are the only places those definitions live:
   - `lib/navigation.ts`: routes, page names and routing helpers;
   - `lib/taxonomy.ts`: activity groups and space types;
@@ -157,7 +222,12 @@ Details, root causes and evidence: [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](doc
 - **Supabase Auth URL configuration and email templates.** These must be set in the dashboard by the project owner (see [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)). Until then, confirmation links point to the project's default Site URL.
 - **Custom SMTP.** Configure it before real users sign up. The built-in sender allows only a few emails per hour.
 - **Photo URLs.** `space-photos` is a public bucket. A photo uploaded to a draft listing can be opened by anyone who has its exact (random) URL, though it is never listed or searchable.
-- **Notifications.** Booking notifications (in-app or email) are Checkpoint 6. Until then, users see status changes in their dashboards.
+- **An administrator is needed before launch.** Without one, no listing can be approved: `npm run admin:grant -- <email>`.
+- **Database and app belong together.** The hosted database has the new rules, so the old version on `main` cannot publish listings.
+- **Notifications are in-app only.** The count updates while the site is open. No emails or phone push messages are sent.
+- **Names of space types and activities** can be switched on and off by an administrator, but renaming them needs a code change.
+- **Hosted photo limit.** The `space-photos` bucket accepts 10 MB; the app and migrations say 5 MB. To be set by the owner.
+- **Backups.** The free Supabase plan has none. `npm run db:backup` saves the records, not passwords or files.
 - **Expired requests.** Expired pending requests are shown as "Expired" but stay `pending` in the database. A scheduled clean-up job could be added later.
 - **Organisation registration is two steps.** It adds the representative role, then inserts the organisation. If the insert fails, the role stays without an organisation, which is harmless. A single RPC would make it atomic.
 - **Visual testing.** The redesign was reviewed through screenshots in Chromium. There are no visual regression tests, and physical phones have not been tested.
