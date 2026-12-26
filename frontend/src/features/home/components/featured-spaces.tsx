@@ -5,11 +5,15 @@ import { SpaceCard, type SpaceCardData } from "@/features/spaces/components/spac
 import { PAGE_NAMES, ROUTES, listSpaceHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+export const LISTINGS_UNAVAILABLE = "We could not load the listings just now. Please refresh the page in a moment.";
+
 /**
  * Real, approved listings, newest first. With only one or two, the heading
- * sits beside them so the row is never half empty; with none, it says so.
+ * sits beside them so the row is never half empty; with none, or when they
+ * cannot be loaded (null), it says so.
  */
-export function FeaturedSpaces({ spaces, favoriteIds, signedIn }: { spaces: SpaceCardData[]; favoriteIds: Set<string>; signedIn: boolean }) {
+export function FeaturedSpaces({ spaces: loaded, favoriteIds, signedIn }: { spaces: SpaceCardData[] | null; favoriteIds: Set<string>; signedIn: boolean }) {
+  const spaces = loaded ?? [];
   const few = spaces.length < 3;
   return (
     <section
@@ -37,6 +41,10 @@ export function FeaturedSpaces({ spaces, favoriteIds, signedIn }: { spaces: Spac
             </li>
           ))}
         </ul>
+      ) : !loaded ? (
+        <p role="status" className="rounded-lg border border-dashed border-foreground/25 p-6 sm:p-10 lg:col-span-2">
+          {LISTINGS_UNAVAILABLE}
+        </p>
       ) : (
         <div className="space-y-4 rounded-lg border border-dashed border-foreground/25 p-6 sm:p-10 lg:col-span-2">
           <p className="font-heading text-2xl">No spaces listed yet</p>

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getManageableOrganizations, MANAGER_ROLES } from "@/features/organizations/queries";
 import type { SessionUser } from "@/lib/auth";
+import { isUuid } from "@/schemas/common";
 import type { ListingStatus, PricingType, PricingUnit, SearchResult } from "@/types/app";
 
 /**
@@ -23,7 +24,7 @@ export interface SpaceLocation {
 /** The exact location, or null when the viewer may not see it. */
 export async function getSpaceLocation(spaceId: string): Promise<SpaceLocation | null> {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("get_space_location", { p_space_id: spaceId });
+  const { data } = await supabase.rpc("get_space_location", { p_space_id: spaceId }).throwOnError();
   return (data?.[0] as SpaceLocation | undefined) ?? null;
 }
 
@@ -97,15 +98,16 @@ export async function getManagedSpaces(userId: string): Promise<ManagedSpaceSumm
   });
 }
 
-/** A space with everything needed by its management pages, or null if the user cannot manage it. */
 /** A space the user may manage (owner or org manager), else null. Cached per request. */
 export const getManagedSpace = cache(async (spaceId: string, user: SessionUser) => {
+  if (!isUuid(spaceId)) return null;
   const supabase = await createClient();
   const { data: space } = await supabase
     .from("spaces")
     .select(`${SPACE_COLUMNS}, space_photos(*), space_women_features(*), organizations(id, organization_name)`)
     .eq("id", spaceId)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!space) return null;
 
   let canManage = space.owner_id === user.id;
@@ -115,7 +117,8 @@ export const getManagedSpace = cache(async (spaceId: string, user: SessionUser) 
       .select("membership_role")
       .eq("organization_id", space.organization_id)
       .eq("user_id", user.id)
-      .maybeSingle();
+      .maybeSingle()
+      .throwOnError();
     canManage = Boolean(membership && MANAGER_ROLES.includes(membership.membership_role));
   }
   if (!canManage) return null;
@@ -135,34 +138,40 @@ export async function getPublicSpace(spaceId: string) {
       `${SPACE_COLUMNS}, space_photos(id, storage_path, display_order, created_at), space_women_features(*), organizations(id, organization_name, organization_type, description, email, phone, location, website, verification_status)`,
     )
     .eq("id", spaceId)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!space) return null;
 
-  const { data: hostRows } = await supabase.rpc("get_space_host", { p_space_id: spaceId });
+  const { data: hostRows } = await supabase.rpc("get_space_host", { p_space_id: spaceId }).throwOnError();
   const photos = [...(space.space_photos ?? [])].sort(
     (a, b) => a.display_order - b.display_order || a.created_at.localeCompare(b.created_at),
   );
   return { ...space, space_photos: photos, women: space.space_women_features, host: hostRows?.[0] ?? null };
 }
 
-export async function getFeaturedSpaces(limit = 6): Promise<SearchResult[]> {
+/** Null when the listings cannot be loaded, so the homepage never claims there are none. */
+export async function getFeaturedSpaces(limit = 6): Promise<SearchResult[] | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("search_spaces", { p_sort: "newest", p_limit: limit });
   if (error) {
     console.error("[featured-spaces]", error.message);
-    return [];
+    return null;
   }
   return (data ?? []) as SearchResult[];
 }
 
-export async function getWomenFriendlySpaces(limit = 3): Promise<SearchResult[]> {
+/** Null when the listings cannot be loaded. */
+export async function getWomenFriendlySpaces(limit = 3): Promise<SearchResult[] | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("search_spaces", {
     p_women_friendly: true,
     p_sort: "newest",
     p_limit: limit,
   });
-  if (error) return [];
+  if (error) {
+    console.error("[women-friendly-spaces]", error.message);
+    return null;
+  }
   return (data ?? []) as SearchResult[];
 }
 
@@ -176,7 +185,7 @@ export async function getAffordabilitySettings(): Promise<Record<string, number>
 /** Space types and activities administrators have switched off for new listings. */
 export async function getDisabledTaxonomy(): Promise<{ categories: string[]; purposes: string[] }> {
   const supabase = await createClient();
-  const { data } = await supabase.from("platform_settings").select("value").eq("key", "taxonomy").maybeSingle();
+  const { data } = await supabase.from("platform_settings").select("value").eq("key", "taxonomy").maybeSingle().throwOnError();
   const value = data?.value as { disabled_categories?: string[]; disabled_purposes?: string[] } | null;
   return { categories: value?.disabled_categories ?? [], purposes: value?.disabled_purposes ?? [] };
 }
@@ -185,8 +194,8 @@ export async function getDisabledTaxonomy(): Promise<{ categories: string[]; pur
 export async function getListingReview(spaceId: string) {
   const supabase = await createClient();
   const [state, reviews] = await Promise.all([
-    supabase.from("spaces").select("submitted_at, approved_at, edited_since_review").eq("id", spaceId).maybeSingle(),
-    supabase.from("listing_reviews").select("id, action, comments, created_at").eq("space_id", spaceId).order("created_at", { ascending: false }).limit(20),
+    supabase.from("spaces").select("submitted_at, approved_at, edited_since_review").eq("id", spaceId).maybeSingle().throwOnError(),
+    supabase.from("listing_reviews").select("id, action, comments, created_at").eq("space_id", spaceId).order("created_at", { ascending: false }).limit(20).throwOnError(),
   ]);
   return {
     submittedAt: state.data?.submitted_at ?? null,

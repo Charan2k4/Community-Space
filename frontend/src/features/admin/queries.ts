@@ -92,14 +92,15 @@ export async function getAdminListing(spaceId: string) {
       `${SPACE_COLUMNS}, space_photos(id, storage_path, display_order, created_at), space_women_features(*), organizations(id, organization_name, verification_status), owner:profiles!spaces_owner_id_fkey(id, full_name, email, phone)`,
     )
     .eq("id", spaceId)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!space) return null;
   const [review, location, reports, verifications, slots] = await Promise.all([
     getListingReview(spaceId),
     getSpaceLocation(spaceId),
     db.from("reports").select("id, category, status, created_at").eq("space_id", spaceId).order("created_at", { ascending: false }).limit(20),
     db.from("verification_requests").select("id, claim, status, submitted_at").eq("space_id", spaceId).order("created_at", { ascending: false }).limit(10),
-    db.from("space_availability").select("id", { count: "exact", head: true }).eq("space_id", spaceId),
+    db.from("space_availability").select("id", { count: "exact", head: true }).eq("space_id", spaceId).throwOnError(),
   ]);
   const photos = [...space.space_photos].sort((a, b) => a.display_order - b.display_order || a.created_at.localeCompare(b.created_at));
   const women = (Array.isArray(space.space_women_features) ? space.space_women_features[0] : space.space_women_features) as SpaceWomenFeatures | null | undefined;
@@ -149,7 +150,8 @@ export async function getAdminReport(reportId: string) {
       "*, reporter:profiles!reports_reporter_id_fkey(id, full_name, email), spaces(id, space_name, city, listing_status), bookings(id, booking_date, start_time, end_time, status, requester:profiles!bookings_requester_id_fkey(id, full_name))",
     )
     .eq("id", reportId)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!report) return null;
   const notes = await db
     .from("report_notes")
@@ -177,11 +179,11 @@ export async function searchUsers({ q, role, restricted, page }: { q: string; ro
 
 export async function getAdminUserDetail(userId: string) {
   const db = await createClient();
-  const { data: profile } = await db.from("profiles").select("id, full_name, email, phone, general_location, created_at").eq("id", userId).maybeSingle();
+  const { data: profile } = await db.from("profiles").select("id, full_name, email, phone, general_location, created_at").eq("id", userId).maybeSingle().throwOnError();
   if (!profile) return null;
   const [roles, restriction, memberships, spaces, bookings, reports] = await Promise.all([
     db.from("user_roles").select("role").eq("user_id", userId),
-    db.from("account_restrictions").select("reason, created_at").eq("user_id", userId).maybeSingle(),
+    db.from("account_restrictions").select("reason, created_at").eq("user_id", userId).maybeSingle().throwOnError(),
     db.from("organization_members").select("membership_role, organizations(id, organization_name)").eq("user_id", userId),
     db.from("spaces").select("id, space_name, listing_status").eq("owner_id", userId).order("created_at", { ascending: false }).limit(20),
     db
@@ -219,7 +221,7 @@ export async function getAdminOrganizations({ q, status, page }: { q: string; st
 
 export async function getAdminOrganization(organizationId: string) {
   const db = await createClient();
-  const { data: organization } = await db.from("organizations").select("*").eq("id", organizationId).maybeSingle();
+  const { data: organization } = await db.from("organizations").select("*").eq("id", organizationId).maybeSingle().throwOnError();
   if (!organization) return null;
   const [members, spaces] = await Promise.all([
     db.from("organization_members").select("id, membership_role, profile:profiles!organization_members_user_id_fkey(id, full_name, email)").eq("organization_id", organizationId),

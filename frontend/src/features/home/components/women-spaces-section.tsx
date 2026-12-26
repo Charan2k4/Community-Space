@@ -9,6 +9,7 @@ import { exploreHref } from "@/features/discovery/search-params";
 import { SpaceCard, type SpaceCardData } from "@/features/spaces/components/space-card";
 import { PAGE_NAMES, listSpaceHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { LISTINGS_UNAVAILABLE } from "./featured-spaces";
 
 /** The description wording asked for in the student feedback. Keep as is. */
 export const WOMEN_SECTION_DESCRIPTION =
@@ -60,7 +61,8 @@ export function WomenSpacesSection({
   favoriteIds,
   signedIn,
 }: {
-  spaces: SpaceCardData[];
+  /** Null when the listings could not be loaded. */
+  spaces: SpaceCardData[] | null;
   favoriteIds: Set<string>;
   signedIn: boolean;
 }) {
@@ -133,7 +135,9 @@ export function WomenSpacesSection({
               </span>
             </p>
           </div>
-          {spaces.length > 0 ? (
+          {!spaces ? (
+            <p role="status" className="text-muted-foreground">{LISTINGS_UNAVAILABLE}</p>
+          ) : spaces.length > 0 ? (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {spaces.map((space) => (
                 <li key={space.id}>

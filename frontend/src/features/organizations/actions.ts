@@ -79,10 +79,11 @@ export async function deleteOrganization(organizationId: string): Promise<Action
   if (!z.uuid().safeParse(organizationId).success) return fail("Organisation not found.");
 
   const supabase = await createClient();
-  const { count } = await supabase
+  const { count, error: countError } = await supabase
     .from("spaces")
     .select("id", { count: "exact", head: true })
     .eq("organization_id", organizationId);
+  if (countError) return fail(friendlyDbError(countError, "We could not delete the organisation."));
   if (count && count > 0) {
     return fail("Remove or reassign this organisation's spaces before deleting it.");
   }

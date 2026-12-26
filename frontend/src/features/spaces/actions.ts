@@ -144,7 +144,9 @@ export async function deleteSpace(spaceId: string): Promise<ActionResult<{ resul
   if (!z.uuid().safeParse(spaceId).success) return fail("Listing not found.");
 
   const supabase = await createClient();
-  const { data: photos } = await supabase.from("space_photos").select("storage_path").eq("space_id", spaceId);
+  const { data: photos, error: photosError } = await supabase.from("space_photos").select("storage_path").eq("space_id", spaceId);
+  // Without the list, the photo files would be left behind for good.
+  if (photosError) return fail(friendlyDbError(photosError, "We could not delete the listing."));
 
   const { data, error } = await supabase.rpc("delete_space", { p_space_id: spaceId });
   if (error) return fail(friendlyDbError(error, "We could not delete the listing."));

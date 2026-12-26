@@ -70,7 +70,8 @@ export async function getBookingDetail(bookingId: string, user: SessionUser) {
       `*, spaces(${BOOKING_SPACE_FIELDS}, owner:profiles!spaces_owner_id_fkey(full_name, email, phone)), requester:profiles!bookings_requester_id_fkey(full_name, email, phone), organizations(id, organization_name)`,
     )
     .eq("id", bookingId)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!booking) return null;
 
   let canManage = booking.spaces?.owner_id === user.id;
@@ -80,7 +81,8 @@ export async function getBookingDetail(bookingId: string, user: SessionUser) {
       .select("membership_role")
       .eq("organization_id", booking.spaces.organization_id)
       .eq("user_id", user.id)
-      .maybeSingle();
+      .maybeSingle()
+      .throwOnError();
     canManage = Boolean(membership && MANAGER_ROLES.includes(membership.membership_role));
   }
 
@@ -95,7 +97,8 @@ export async function getBookingDetail(bookingId: string, user: SessionUser) {
       .in("status", ["pending", "accepted"])
       .neq("id", booking.id)
       .lt("start_time", booking.end_time)
-      .gt("end_time", booking.start_time);
+      .gt("end_time", booking.start_time)
+      .throwOnError();
     conflicts = data ?? [];
   }
 
@@ -119,7 +122,7 @@ export async function getBookingDetail(bookingId: string, user: SessionUser) {
 
 export async function getRequestCounts(userId: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("bookings").select("status").eq("requester_id", userId);
+  const { data } = await supabase.from("bookings").select("status").eq("requester_id", userId).throwOnError();
   const counts: Record<BookingStatus, number> = { pending: 0, accepted: 0, rejected: 0, cancelled: 0 };
   for (const row of data ?? []) counts[row.status]++;
   return counts;

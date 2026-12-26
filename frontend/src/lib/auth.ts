@@ -20,7 +20,8 @@ export interface SessionUser {
  * The signed-in user with profile and roles, or null.
  * Cached per request (React cache), so layouts and pages can all call it.
  * Identity comes from the verified JWT (getClaims); roles come from the
- * database, never from anything the browser sends.
+ * database, never from anything the browser sends. A failed read is an error, not
+ * "no roles": otherwise an administrator would briefly be told a page is missing.
  */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
@@ -33,9 +34,10 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       .from("profiles")
       .select("id, full_name, email, phone, general_location, profile_photo")
       .eq("id", userId)
-      .maybeSingle(),
-    supabase.from("user_roles").select("role").eq("user_id", userId),
-    supabase.from("account_restrictions").select("reason").eq("user_id", userId).maybeSingle(),
+      .maybeSingle()
+      .throwOnError(),
+    supabase.from("user_roles").select("role").eq("user_id", userId).throwOnError(),
+    supabase.from("account_restrictions").select("reason").eq("user_id", userId).maybeSingle().throwOnError(),
   ]);
 
   const profile = profileResult.data;

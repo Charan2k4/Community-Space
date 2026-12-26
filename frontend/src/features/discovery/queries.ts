@@ -33,9 +33,6 @@ export async function getOrganizationSpaces(organizationId: string): Promise<Sea
     p_limit: 50,
     p_offset: 0,
   });
-  if (error) {
-    console.error("[organization spaces]", error.message);
-    return [];
-  }
+  if (error) throw new Error(`Could not load the organisation's spaces: ${error.message}`);
   return (data ?? []) as SearchResult[];
 }

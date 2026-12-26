@@ -25,8 +25,9 @@ async function siteOrigin(): Promise<string> {
   return origin && /^https?:\/\//.test(origin) ? origin : env.siteUrl;
 }
 
-function authErrorMessage(code: string | undefined, fallback: string): string {
-  switch (code) {
+/** `error.code` is empty when the Auth server could not be reached (status 0) or was overloaded (5xx). */
+function authErrorMessage(error: { code?: string; status?: number; name: string; message: string }, fallback: string): string {
+  switch (error.code) {
     case "invalid_credentials":
       return "Incorrect email or password.";
     case "email_not_confirmed":
@@ -44,6 +45,12 @@ function authErrorMessage(code: string | undefined, fallback: string): string {
     case "same_password":
       return "Your new password must be different from the old one.";
     default:
+      // Unexpected: keep the reason in the server log (it holds no password or email).
+      console.error("[auth]", error.name, error.status, error.code, error.message);
+      if (error.status === 429) return "Too many attempts. Please wait a few minutes and try again.";
+      if (error.status === 0 || (error.status ?? 0) >= 500) {
+        return "We could not reach the sign-in service. Please check your connection and try again in a moment.";
+      }
       return fallback;
   }
 }
@@ -54,7 +61,7 @@ export async function signIn(input: LoginInput, next?: string): Promise<ActionRe
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return fail(authErrorMessage(error.code, "We could not sign you in. Please try again."));
+  if (error) return fail(authErrorMessage(error, "We could not sign you in. Please try again."));
 
   revalidatePath("/", "layout");
   redirect(safeNextPath(next));
@@ -79,7 +86,7 @@ export async function signUp(input: RegisterInput, next?: string): Promise<Actio
       data: { full_name: fullName, phone: phone || null, signup_role: signupRole },
     },
   });
-  if (error) return fail(authErrorMessage(error.code, "We could not create your account. Please try again."));
+  if (error) return fail(authErrorMessage(error, "We could not create your account. Please try again."));
 
   // With email confirmation on, Supabase returns a user with no identities when
   // the address is already registered (to avoid revealing which emails exist).
@@ -125,8 +132,9 @@ export async function requestPasswordReset(input: ForgotPasswordInput): Promise<
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${origin}/auth/confirm?next=/update-password`,
   });
-  if (error && (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit")) {
-    return fail(authErrorMessage(error.code, ""));
+  // These say nothing about whether the account exists; saying "a link is on its way" would be wrong.
+  if (error && (error.status === 429 || error.status === 0 || (error.status ?? 0) >= 500)) {
+    return fail(authErrorMessage(error, "We could not send the email. Please try again."));
   }
   // Same answer whether or not the account exists.
   return ok(null, "If an account exists for that email, a reset link is on its way.");
@@ -141,6 +149,6 @@ export async function updatePassword(input: UpdatePasswordInput): Promise<Action
   if (!data?.claims?.sub) return fail("Your reset link has expired. Please request a new one.");
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return fail(authErrorMessage(error.code, "We could not update your password."));
+  if (error) return fail(authErrorMessage(error, "We could not update your password."));
   return ok(null, "Your password has been updated.");
 }

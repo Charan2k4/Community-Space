@@ -43,13 +43,14 @@ export interface OrganizationMemberRow {
 export async function getOrganizationForMember(organizationId: string, userId: string) {
   const supabase = await createClient();
   const [{ data: org }, { data: me }] = await Promise.all([
-    supabase.from("organizations").select("*").eq("id", organizationId).maybeSingle(),
+    supabase.from("organizations").select("*").eq("id", organizationId).maybeSingle().throwOnError(),
     supabase
       .from("organization_members")
       .select("membership_role")
       .eq("organization_id", organizationId)
       .eq("user_id", userId)
-      .maybeSingle(),
+      .maybeSingle()
+      .throwOnError(),
   ]);
   if (!org || !me) return null;
 
@@ -58,12 +59,14 @@ export async function getOrganizationForMember(organizationId: string, userId: s
       .from("organization_members")
       .select("id, user_id, membership_role, created_at, profiles(full_name, email)")
       .eq("organization_id", organizationId)
-      .order("created_at", { ascending: true }),
+      .order("created_at", { ascending: true })
+      .throwOnError(),
     supabase
       .from("spaces")
       .select("id, space_name, city, neighbourhood, listing_status, capacity, owner_id, updated_at")
       .eq("organization_id", organizationId)
-      .order("updated_at", { ascending: false }),
+      .order("updated_at", { ascending: false })
+      .throwOnError(),
   ]);
 
   const memberRows: OrganizationMemberRow[] = (members ?? []).map((m) => ({
@@ -81,7 +84,7 @@ export async function getOrganizationForMember(organizationId: string, userId: s
 /** Public organization profile (visible when it has published listings). */
 export async function getPublicOrganization(organizationId: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("organizations").select("*").eq("id", organizationId).maybeSingle();
+  const { data } = await supabase.from("organizations").select("*").eq("id", organizationId).maybeSingle().throwOnError();
   return data;
 }
 

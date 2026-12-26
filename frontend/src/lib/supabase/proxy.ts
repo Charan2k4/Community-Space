@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database.types";
 import { env } from "@/lib/env";
+import { resilientFetch } from "./resilient-fetch";
 import { signedInAuthRedirect } from "@/lib/navigation";
 
 /** Routes that need a signed-in user. Fine-grained checks happen on the server. */
@@ -16,6 +17,7 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(env.supabaseUrl, env.supabasePublishableKey, {
+    global: { fetch: resilientFetch },
     cookies: {
       getAll() {
         return request.cookies.getAll();

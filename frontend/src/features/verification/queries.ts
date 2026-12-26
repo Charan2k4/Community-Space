@@ -32,7 +32,8 @@ export async function getVerificationRequest(requestId: string) {
     .from("verification_requests")
     .select(`${REQUEST_COLUMNS}, spaces(id, space_name, neighbourhood, city, organizations(id, organization_name))`)
     .eq("id", requestId)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   return data;
 }
 

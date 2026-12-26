@@ -92,7 +92,8 @@ test.describe("Scenario B · discovery, enquiry and booking", () => {
       await page.getByRole("button", { name: /^Cancel/ }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("button", { name: "Cancel booking" }).click();
-      await expect(page.getByText("Cancelled").first()).toBeVisible();
+      // Exact: the dialog itself says "…see that you cancelled…" while the request is still being sent.
+      await expect(page.getByText("Cancelled", { exact: true }).first()).toBeVisible();
       expect((await schedule()).map((e) => e.kind)).toEqual(["available"]);
       await expectNotification(ownerPage, "Booking cancelled", name);
     });

@@ -16,6 +16,16 @@ export const apiData = <T>(data: T, extra: Record<string, unknown> = {}) =>
 export const apiError = (status: 400 | 404 | 500 | 503, code: string, message: string) =>
   NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
 
+/** Answers 503 in the usual JSON shape when the database cannot be reached, instead of an HTML error page. */
+export async function orUnavailable(respond: () => Promise<NextResponse>): Promise<NextResponse> {
+  try {
+    return await respond();
+  } catch (error) {
+    console.error("[api]", error instanceof Error ? error.message : error);
+    return apiError(503, "unavailable", "This could not be loaded. Try again shortly.");
+  }
+}
+
 /** A public listing, or null. Owners can preview their hidden listings on the website, but the API only ever returns public ones. */
 export async function getApiSpace(id: string) {
   const space = isUuid(id) ? await getPublicSpace(id) : null;

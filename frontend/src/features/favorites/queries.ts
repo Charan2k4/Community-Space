@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function getFavoriteIds(userId: string | null | undefined): Promise<Set<string>> {
   if (!userId) return new Set();
   const supabase = await createClient();
-  const { data } = await supabase.from("favorites").select("space_id").eq("user_id", userId);
+  const { data } = await supabase.from("favorites").select("space_id").eq("user_id", userId).throwOnError();
   return new Set((data ?? []).map((f) => f.space_id));
 }
 

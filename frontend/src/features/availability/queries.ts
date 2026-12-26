@@ -40,9 +40,7 @@ export async function getAvailabilityForManager(spaceId: string, fromDate: strin
 export async function getPublicSchedule(spaceId: string, from: string, to: string): Promise<ScheduleEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_space_schedule", { p_space_id: spaceId, p_from: from, p_to: to });
-  if (error) {
-    console.error("[schedule]", error.message);
-    return [];
-  }
+  // Never an empty list: that would tell people the space has no open times.
+  if (error) throw new Error(`Could not load the calendar: ${error.message}`);
   return data ?? [];
 }
