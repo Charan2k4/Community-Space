@@ -15,15 +15,19 @@ export const DAY_STATE_LABELS: Record<DayState, string> = {
   unavailable: "Unavailable",
 };
 
-/** Each state differs in more than colour: a dot for pending, a strike for booked, faded text for unavailable. */
+/** Each state differs in more than colour: a dot for pending, a strike for booked, no fill for unavailable. */
 const DAY_CLASSES: Record<DayState, string> = {
   available: "[&>button]:bg-success-soft [&>button]:font-semibold [&>button]:text-success",
   pending:
-    "[&>button]:bg-warning-soft [&>button]:font-semibold [&>button]:text-warning-foreground [&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:size-1 [&>button]:after:rounded-full [&>button]:after:bg-warning-foreground",
+    "[&>button]:bg-warning-soft [&>button]:font-semibold [&>button]:text-warning-foreground [&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:size-1 [&>button]:after:rounded-full [&>button]:after:bg-current",
   booked: "[&>button]:bg-foreground/10 [&>button]:text-foreground/70 [&>button]:line-through",
-  unavailable: "[&>button]:text-muted-foreground/60",
+  unavailable: "[&>button]:text-muted-foreground",
 };
-const SELECTED = "[&>button]:!bg-primary [&>button]:!text-primary-foreground [&>button]:after:!bg-primary-foreground";
+const SELECTED = "[&>button]:!bg-primary [&>button]:!text-primary-foreground";
+
+/** Bounded width, a small gap between filled days, and full-strength text on days that cannot be chosen. */
+const BASE =
+  "w-full max-w-96 bg-transparent p-0 [--cell-size:--spacing(10)] [&_.rdp-months]:w-full [&_.rdp-week]:mt-0 [&_td]:bg-transparent [&_td]:p-0.5 [&_td]:opacity-100 [&_td>button]:min-w-0 [&_td>button]:rounded-md [&_td>button]:disabled:opacity-100";
 
 const SWATCH: Record<DayState, string> = {
   available: "bg-success-soft ring-success/40",
@@ -70,7 +74,7 @@ export function StateCalendar({
   return (
     <Calendar
       mode="single"
-      className={className}
+      className={cn(BASE, className)}
       selected={selected ? parseISO(selected) : undefined}
       onSelect={(d) => d && onSelect(key(d))}
       defaultMonth={parseISO(selected ?? firstOpen ?? today)}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { PHOTOS } from "@/assets/photos";
 import { Ban, CheckCircle2, Clock3, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PAGE_NAMES, ROUTES, listSpaceHref } from "@/lib/navigation";
@@ -15,7 +17,8 @@ const seekerSteps = [
 
 const providerSteps = [
   { title: "List your space", text: "Add a description, location, capacity, facilities, resources, photos, usage rules and pricing (free, discounted or paid)." },
-  { title: "Set availability", text: "Add the dates and time slots when the space can be used, and block days or hours when it can't." },
+  { title: "Get approved", text: "Add photos and opening times, then submit the listing. The platform team reviews it before it becomes public." },
+  { title: "Set availability", text: "Open dates and time slots in your calendar, and block days or hours when the space can't be used." },
   { title: "Review requests", text: "See who is asking, for what purpose, how many people and which resources, then accept or reject with a message." },
   { title: "Work as an organisation", text: "NGOs, colleges and housing societies can register an organisation and let several members manage its spaces." },
 ];
@@ -29,20 +32,54 @@ const statuses = [
 
 export default function HowItWorksPage() {
   return (
-    <div className="container-page space-y-16 py-14 md:space-y-24 md:py-20">
-      <header className="max-w-3xl space-y-4">
-        <p className="eyebrow text-primary">Sharing spaces, fairly</p>
+    <div className="pb-16 md:pb-24">
+      <header className="container-page grid gap-8 pt-12 pb-10 md:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
         <h1 className="text-display">{PAGE_NAMES.howItWorks}</h1>
         <p className="text-lg leading-relaxed text-foreground/75">
           A simple, fair way to share unused spaces. One account lets you look for spaces and list your own.
         </p>
       </header>
-
-      <div className="grid gap-14 lg:grid-cols-2 lg:gap-16">
-        <StepSection id="seekers" title="Looking for a space" steps={seekerSteps} />
-        <StepSection id="providers" title="Sharing a space" steps={providerSteps} />
+      <div className="relative aspect-[4/3] bg-muted sm:aspect-[21/9] lg:aspect-[3/1]">
+        <Image src={PHOTOS.eveningWorkshop.src} alt={PHOTOS.eveningWorkshop.alt} fill preload placeholder="blur" sizes="100vw" className="object-cover object-[50%_45%]" />
       </div>
 
+      {/* Two journeys told differently: seekers as a row of steps, providers as a list beside their heading. */}
+      <section aria-labelledby="seekers" className="container-page py-14 md:py-20">
+        <h2 id="seekers" className="text-section">Looking for a space</h2>
+        <ol className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {seekerSteps.map((s, i) => (
+            <li key={s.title} className="border-t-2 border-primary pt-4">
+              <h3 className="font-heading text-2xl font-normal">{i + 1}. {s.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <Button asChild size="lg" className="mt-10">
+          <Link href={ROUTES.explore}>{PAGE_NAMES.explore}</Link>
+        </Button>
+      </section>
+
+      <section aria-labelledby="providers" className="border-y bg-secondary">
+        <div className="container-page grid gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+          <div className="space-y-5">
+            <h2 id="providers" className="text-section">Sharing a space</h2>
+            <p className="max-w-sm leading-relaxed text-foreground/75">You stay in control of when your space is open, what it costs and who uses it.</p>
+            <Button asChild size="lg">
+              <Link href={listSpaceHref(false)}>{PAGE_NAMES.listSpace}</Link>
+            </Button>
+          </div>
+          <ol className="divide-y divide-foreground/15 border-y border-foreground/15">
+            {providerSteps.map((s, i) => (
+              <li key={s.title} className="grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[13rem_1fr]">
+                <h3 className="font-semibold">{i + 1}. {s.title}</h3>
+                <p className="leading-relaxed text-foreground/75">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <div className="container-page space-y-14 pt-14 md:pt-20">
       <section aria-labelledby="statuses" className="space-y-8">
         <h2 id="statuses" className="text-section">Booking statuses</h2>
         <dl className="grid gap-x-8 gap-y-6 border-t pt-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -79,38 +116,7 @@ export default function HowItWorksPage() {
         </section>
       </div>
 
-      <div className="flex flex-wrap gap-3 border-t pt-10">
-        <Button asChild size="lg">
-          <Link href={ROUTES.explore}>{PAGE_NAMES.explore}</Link>
-        </Button>
-        <Button asChild size="lg" variant="outline">
-          <Link href={listSpaceHref(false)}>{PAGE_NAMES.listSpace}</Link>
-        </Button>
       </div>
     </div>
-  );
-}
-
-function StepSection({ id, title, steps }: { id: string; title: string; steps: typeof seekerSteps }) {
-  return (
-    <section aria-labelledby={id}>
-      <h2 id={id} className="text-section">{title}</h2>
-      <ol className="mt-6 divide-y border-y">
-        {steps.map((s, i) => (
-          <li key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-3 py-5">
-            <span aria-hidden="true" className="font-heading text-3xl leading-none text-primary/70">
-              {i + 1}
-            </span>
-            <div>
-              <h3 className="font-semibold">
-                <span className="sr-only">Step {i + 1}: </span>
-                {s.title}
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }

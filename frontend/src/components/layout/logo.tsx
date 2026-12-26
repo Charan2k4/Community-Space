@@ -20,7 +20,7 @@ export function Logo({
     <Link href="/" className={cn("inline-flex items-center gap-2.5 rounded-md", className)} aria-label={`${APP_NAME} home`}>
       <span
         className={cn(
-          "grid size-9 place-items-center rounded-lg",
+          "grid size-9 shrink-0 place-items-center rounded-lg",
           inverse ? "bg-forest-foreground text-forest" : "bg-primary text-primary-foreground",
         )}
       >

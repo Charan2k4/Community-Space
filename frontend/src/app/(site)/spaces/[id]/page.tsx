@@ -327,7 +327,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
         <div className="container-page space-y-6">
           <div className="max-w-2xl space-y-2">
             <h2 id="schedule" className="text-section">Available dates</h2>
-            <p className="text-muted-foreground">Choose a day to see its time slots. Times are local to the space ({timezoneLabel}).</p>
+            <p className="text-muted-foreground">Choose a day to see its time slots. Times are local to the space: {timezoneLabel}.</p>
           </div>
           <AvailabilityCalendar schedule={schedule} today={today} lastDate={lastDate} cutoffMinutes={nowMinutes} canRequest={canRequest} />
         </div>

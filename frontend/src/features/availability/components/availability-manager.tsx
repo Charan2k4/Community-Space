@@ -104,14 +104,14 @@ export function AvailabilityManager({
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [slots, blocks, bookings]);
   const [showAll, setShowAll] = useState(false);
-  const [selected, setSelected] = useState<string | null>(today);
+  const [selected, setSelected] = useState<string | null>(days.find(([d]) => d >= today)?.[0] ?? today);
   const selectedDay = days.find(([d]) => d === selected)?.[1];
   const visibleDays = showAll ? days : days.slice(0, 14);
 
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        All times are local to the space ({timezoneLabel}). People can only request times inside open slots that aren&apos;t blocked or already booked.
+        All times are local to the space: {timezoneLabel}. People can only request times inside open slots that aren&apos;t blocked or already booked.
       </p>
       <section aria-label="Calendar" className="space-y-4">
         <div className="grid gap-6 rounded-lg border bg-card p-4 sm:p-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
@@ -122,7 +122,6 @@ export function AvailabilityManager({
             selected={selected}
             onSelect={setSelected}
             selectable={["available", "pending", "booked", "unavailable"]}
-            className="w-full bg-transparent p-0 [--cell-size:--spacing(10)] [&_.rdp-months]:w-full"
           />
           <div className="min-w-0">
             {selected && selectedDay ? (
@@ -187,9 +186,9 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
   }
 
   return (
-    <li className="grid gap-3 p-4 sm:grid-cols-[160px_minmax(0,1fr)]">
+    <li className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-[160px_minmax(0,1fr)]">
       <div className="font-medium">{formatDate(date, "EEE, d MMM")}</div>
-      <div className="space-y-2">
+      <div className="min-w-0 space-y-2">
         {day.slots.map((s) => {
           const hasBooking = day.bookings.some((b) => b.status === "accepted" && b.start_time < s.end_time && b.end_time > s.start_time);
           return (
@@ -254,14 +253,14 @@ function DayRow({ date, day }: { date: string; day: { slots: Slot[]; blocks: Blo
           </div>
         ))}
         {day.bookings.map((b) => (
-          <a key={b.id} href={`/dashboard/bookings/${b.id}`} className="flex items-center gap-2 text-sm hover:underline">
+          <a key={b.id} href={`/dashboard/bookings/${b.id}`} className="flex flex-wrap items-center gap-x-2 text-sm hover:underline">
             {b.status === "accepted" ? (
               <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Booked" />
             ) : (
               <Clock3 className="size-4 shrink-0 text-warning-foreground" aria-label="Pending request" />
             )}
             <span className="tabular-nums">{formatTimeRange(b.start_time, b.end_time)}</span>
-            <span className="truncate text-muted-foreground">
+            <span className="text-muted-foreground">
               {b.requester?.full_name ?? "Booking"} · {PURPOSE_LABELS[b.purpose]} · {b.expected_attendees} people
             </span>
           </a>

@@ -41,7 +41,7 @@ export function AvailabilityCalendar({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-6 rounded-lg border bg-card p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 rounded-lg border bg-card p-4 sm:p-5 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-10">
         <StateCalendar
           schedule={schedule}
           today={today}
@@ -50,7 +50,6 @@ export function AvailabilityCalendar({
           selected={selected}
           onSelect={setSelected}
           selectable={["available", "pending", "booked"]}
-          className="w-full bg-transparent p-0 [--cell-size:--spacing(10)] [&_.rdp-months]:w-full"
         />
         <div className="space-y-3" aria-live="polite">
           {selected ? (

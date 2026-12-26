@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, Globe, Home, Mail, MapPin, Phone } from "lucide-react";
+import { Globe, Home, Mail, MapPin, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/empty-state";
@@ -37,18 +37,15 @@ export default async function OrganizationPage({ params }: Params) {
   const website = org.website && /^https?:\/\//i.test(org.website) ? org.website : org.website ? `https://${org.website}` : null;
 
   return (
-    <div className="container-page py-8 md:py-12">
-      <div className="flex flex-col gap-6 rounded-lg border bg-card p-6 sm:flex-row sm:items-start sm:p-8">
-        <div className="grid size-16 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-          <Building2 className="size-8" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1 space-y-3">
+    <div className="pb-16">
+      <div className="border-b bg-secondary">
+        <div className="container-page space-y-4 py-10 md:py-16">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary">{ORGANIZATION_TYPE_LABELS[org.organization_type]}</Badge>
             <OrgVerificationBadge status={org.verification_status} />
           </div>
-          <h1 className="text-3xl sm:text-4xl">{org.organization_name}</h1>
-          {org.description && <p className="max-w-3xl whitespace-pre-line text-muted-foreground">{org.description}</p>}
+          <h1 className="text-display max-w-4xl text-balance">{org.organization_name}</h1>
+          {org.description && <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-foreground/80">{org.description}</p>}
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {org.location && (
               <li className="inline-flex items-center gap-1.5">
@@ -80,8 +77,8 @@ export default async function OrganizationPage({ params }: Params) {
         </div>
       </div>
 
-      <section className="mt-10" aria-labelledby="org-spaces">
-        <h2 id="org-spaces" className="mb-1 text-2xl">Spaces</h2>
+      <section className="container-page mt-10" aria-labelledby="org-spaces">
+        <h2 id="org-spaces" className="mb-1 text-section">Spaces</h2>
         <p className="mb-5 text-sm text-muted-foreground">
           {spaces.length ? `${pluralize(spaces.length, "published space")} listed by this organisation.` : null}
         </p>
