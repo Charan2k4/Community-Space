@@ -11,6 +11,9 @@ import { EXPECTED_PROJECT_REF, redact, requireEnv } from "./load-env";
 const EXPECTED_TABLES = [
   "profiles", "user_roles", "organizations", "organization_members", "spaces", "space_photos",
   "space_women_features", "space_availability", "space_unavailable_periods", "bookings", "favorites", "platform_settings",
+  "notifications", "admin_audit_logs", "account_restrictions", "listing_reviews", "verification_checklist_items",
+  "verification_requests", "verification_responses", "verification_evidence", "verification_events", "reports", "report_notes",
+  "space_enquiries", "organization_reviews",
 ];
 
 async function main() {
@@ -74,7 +77,15 @@ async function main() {
       has_column_privilege('anon', 'public.spaces', 'space_name', 'select') as anon_space_name,
       has_table_privilege('authenticated', 'public.bookings', 'update') as auth_update_bookings,
       has_column_privilege('authenticated', 'public.space_women_features', 'verification_status', 'update') as auth_verify_women,
-      has_function_privilege('anon', 'public.get_space_location(uuid)', 'execute') as anon_location`))[0];
+      has_function_privilege('anon', 'public.get_space_location(uuid)', 'execute') as anon_location,
+      has_column_privilege('authenticated', 'public.verification_requests', 'reviewed_by', 'select') as auth_reviewer,
+      has_table_privilege('authenticated', 'public.verification_requests', 'update') as auth_update_verification,
+      has_table_privilege('authenticated', 'public.notifications', 'insert') as auth_insert_notification,
+      has_table_privilege('authenticated', 'public.admin_audit_logs', 'insert') or has_table_privilege('service_role', 'public.admin_audit_logs', 'update') as audit_writable,
+      has_table_privilege('anon', 'public.reports', 'select') or has_table_privilege('anon', 'public.verification_requests', 'select')
+        or has_table_privilege('anon', 'public.notifications', 'select') as anon_private_tables,
+      has_function_privilege('anon', 'public.review_listing(uuid,text,text)', 'execute')
+        or has_function_privilege('anon', 'public.get_admin_statistics()', 'execute') as anon_admin_functions`))[0];
   check(!priv.anon_bookings, "anonymous visitors cannot read bookings");
   check(!priv.auth_insert_roles, "users cannot insert roles directly (no self-granted admin)");
   check(!priv.anon_address && !priv.auth_latitude, "exact location columns are not readable via the API");
@@ -82,6 +93,13 @@ async function main() {
   check(!priv.auth_update_bookings, "bookings change only through decide_booking / cancel_booking");
   check(!priv.auth_verify_women, "providers cannot mark their own women-focused labels as verified");
   check(!priv.anon_location, "get_space_location is not callable anonymously");
+
+  check(!priv.auth_update_verification, "verification requests change only through their functions");
+  check(!priv.auth_reviewer, "providers cannot see which administrator reviewed them");
+  check(!priv.auth_insert_notification, "notifications are written only by the database");
+  check(!priv.audit_writable, "audit records cannot be written or changed through the API");
+  check(!priv.anon_private_tables, "anonymous visitors cannot read reports, verification requests or notifications");
+  check(!priv.anon_admin_functions, "administrator functions are not callable anonymously");
 
   const trig = await q<{ tgname: string }>("select tgname from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal");
   check(trig.some((t) => t.tgname === "on_auth_user_created"), "sign-up trigger on auth.users");
@@ -93,6 +111,7 @@ async function main() {
   console.table(buckets);
   check(buckets.some((b) => b.id === "space-photos"), "space-photos bucket");
   check(buckets.some((b) => b.id === "profile-photos"), "profile-photos bucket");
+  check(buckets.some((b) => b.id === "verification-evidence" && !b.public), "verification-evidence bucket is private");
   const storagePolicies = await q<{ policyname: string; cmd: string }>(
     "select policyname, cmd from pg_policies where schemaname = 'storage' and tablename = 'objects' order by 1",
   );
@@ -101,6 +120,9 @@ async function main() {
 
   const settings = await q<{ key: string }>("select key from public.platform_settings");
   check(settings.some((s) => s.key === "affordability"), "platform_settings.affordability seeded");
+  check(settings.some((s) => s.key === "taxonomy"), "platform_settings.taxonomy seeded");
+  const listings = await q<{ listing_status: string; n: number }>("select listing_status, count(*)::int as n from public.spaces group by 1 order by 1");
+  console.log(`\nListings by status: ${listings.map((l) => `${l.listing_status} ${l.n}`).join(", ") || "none"}`);
 
   await client.query("rollback");
   await client.end();

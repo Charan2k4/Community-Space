@@ -73,7 +73,23 @@ export function localDate(days: number, timeZone = "Asia/Kolkata"): string {
   return formatInTimeZone(new Date(Date.now() + days * 86_400_000), timeZone, "yyyy-MM-dd");
 }
 
-export async function createPublishedSpace(owner: TestUser, overrides: Partial<Database["public"]["Tables"]["spaces"]["Insert"]> = {}) {
+type SpaceInsert = Database["public"]["Tables"]["spaces"]["Insert"];
+
+/** Grants the administrator role the way scripts/grant-admin.ts does: with the service role, never through the app. */
+export async function createAdminUser(name = "Live Admin"): Promise<TestUser> {
+  const user = await createTestUser({ name });
+  const { error } = await admin.from("user_roles").insert({ user_id: user.id, role: "admin" });
+  if (error) throw new Error(`grant admin failed: ${error.message}`);
+  return user;
+}
+
+/**
+ * Creates a listing as its owner (so the insert rules are really tested) and
+ * then, for setup only, gives it `status` with the service role. Owners cannot
+ * publish on their own; the approval flow has its own tests.
+ */
+export async function createPublishedSpace(owner: TestUser, overrides: Partial<SpaceInsert> = {}) {
+  const { listing_status: status = "published", ...columns } = overrides;
   const { data, error } = await owner.client
     .from("spaces")
     .insert({
@@ -91,12 +107,15 @@ export async function createPublishedSpace(owner: TestUser, overrides: Partial<D
       facilities: ["wifi", "chairs"],
       resources: ["Projector"],
       pricing_type: "free",
-      listing_status: "published",
-      ...overrides,
+      ...columns,
     })
     .select("id")
     .single();
   if (error || !data) throw new Error(`space insert failed: ${error?.message}`);
+  if (status !== "draft") {
+    const { error: statusError } = await admin.from("spaces").update({ listing_status: status }).eq("id", data.id);
+    if (statusError) throw new Error(`space status failed: ${statusError.message}`);
+  }
   return data.id;
 }
 
@@ -106,39 +125,73 @@ export const TINY_PNG = Buffer.from(
   "base64",
 );
 
-/** Remove everything owned by the given test accounts (and the accounts). */
+/** Every file under a folder of a bucket, including one level of subfolders. */
+async function removeFolder(bucket: string, folder: string) {
+  const store = admin.storage.from(bucket);
+  const { data } = await store.list(folder, { limit: 1000 });
+  const files = (data ?? []).filter((f) => f.id).map((f) => `${folder}/${f.name}`);
+  for (const sub of (data ?? []).filter((f) => !f.id)) {
+    const { data: inner } = await store.list(`${folder}/${sub.name}`, { limit: 1000 });
+    files.push(...(inner ?? []).map((f) => `${folder}/${sub.name}/${f.name}`));
+  }
+  if (files.length) await store.remove(files);
+}
+
+const idsOf = (result: { data: { id: string }[] | null; error: { message: string } | null }): string[] => {
+  if (result.error) throw new Error(`cleanup lookup failed: ${result.error.message}`);
+  return (result.data ?? []).map((r) => r.id);
+};
+const unique = (ids: string[]) => [...new Set(ids)];
+
+/**
+ * Remove everything owned by the given test accounts (and the accounts). Only
+ * rows that belong to those accounts, or that are about their spaces,
+ * organisations, bookings and reports, are deleted.
+ */
 export async function cleanupUsers(userIds: string[]) {
   if (userIds.length === 0) return;
-  const { data: spaces } = await admin.from("spaces").select("id").in("owner_id", userIds);
-  const spaceIds = (spaces ?? []).map((s) => s.id);
-  if (spaceIds.length) {
-    await admin.from("bookings").delete().in("space_id", spaceIds);
-    for (const id of spaceIds) {
-      const { data: files } = await admin.storage.from("space-photos").list(id);
-      if (files?.length) await admin.storage.from("space-photos").remove(files.map((f) => `${id}/${f.name}`));
-    }
-    await admin.from("spaces").delete().in("id", spaceIds);
+  const orgIds = idsOf(await admin.from("organizations").select("id").in("created_by", userIds));
+  const [ownSpaces, orgSpaces] = await Promise.all([
+    admin.from("spaces").select("id").in("owner_id", userIds),
+    admin.from("spaces").select("id").in("organization_id", orgIds),
+  ]);
+  const spaceIds = unique([...idsOf(ownSpaces), ...idsOf(orgSpaces)]);
+  const related = await Promise.all([
+    admin.from("bookings").select("id").in("space_id", spaceIds),
+    admin.from("bookings").select("id").in("requester_id", userIds),
+    admin.from("reports").select("id").in("space_id", spaceIds),
+    admin.from("reports").select("id").in("reporter_id", userIds),
+    admin.from("verification_requests").select("id").in("space_id", spaceIds),
+    admin.from("space_enquiries").select("id").in("space_id", spaceIds),
+  ]);
+  const [spaceBookings, ownBookings, spaceReports, ownReports, verifications, enquiries] = related.map(idsOf);
+  const bookingIds = unique([...spaceBookings, ...ownBookings]);
+  const reportIds = unique([...spaceReports, ...ownReports]);
+
+  await Promise.all([
+    ...spaceIds.flatMap((id) => [removeFolder("space-photos", id), removeFolder("verification-evidence", id)]),
+    ...userIds.map((id) => removeFolder("profile-photos", id)),
+  ]);
+  if (reportIds.length) await admin.from("reports").delete().in("id", reportIds);
+  if (bookingIds.length) await admin.from("bookings").delete().in("id", bookingIds);
+  if (spaceIds.length) await admin.from("spaces").delete().in("id", spaceIds);
+  if (orgIds.length) await admin.from("organizations").delete().in("id", orgIds);
+
+  // Notifications to real administrators and audit entries about test data.
+  const entityIds = unique([...spaceIds, ...bookingIds, ...reportIds, ...verifications, ...enquiries, ...orgIds, ...userIds]);
+  for (let i = 0; i < entityIds.length; i += 100) {
+    const chunk = entityIds.slice(i, i + 100);
+    await admin.from("notifications").delete().in("entity_id", chunk);
+    await admin.from("admin_audit_logs").delete().in("entity_id", chunk);
   }
-  await admin.from("bookings").delete().in("requester_id", userIds);
-  for (const id of userIds) {
-    const { data: files } = await admin.storage.from("profile-photos").list(id);
-    if (files?.length) await admin.storage.from("profile-photos").remove(files.map((f) => `${id}/${f.name}`));
-  }
-  const { data: orgs } = await admin.from("organizations").select("id").in("created_by", userIds);
-  const orgIds = (orgs ?? []).map((o) => o.id);
-  if (orgIds.length) {
-    const { data: orgSpaces } = await admin.from("spaces").select("id").in("organization_id", orgIds);
-    const ids = (orgSpaces ?? []).map((s) => s.id);
-    if (ids.length) {
-      await admin.from("bookings").delete().in("space_id", ids);
-      await admin.from("spaces").delete().in("id", ids);
-    }
-    await admin.from("organizations").delete().in("id", orgIds);
-  }
-  for (const id of userIds) {
-    const { error } = await admin.auth.admin.deleteUser(id);
-    if (error) console.warn(`[cleanup] could not delete test user ${id}: ${error.message}`);
-  }
+  await admin.from("admin_audit_logs").delete().in("admin_id", userIds);
+
+  await Promise.all(
+    userIds.map(async (id) => {
+      const { error } = await admin.auth.admin.deleteUser(id);
+      if (error) console.warn(`[cleanup] could not delete test user ${id}: ${error.message}`);
+    }),
+  );
 }
 
 export async function cleanupTestData() {

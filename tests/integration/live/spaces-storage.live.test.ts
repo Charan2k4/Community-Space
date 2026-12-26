@@ -65,11 +65,15 @@ describe("live: space listings", () => {
     expect(ownerLoc.data?.[0]?.address).toBe("1 Test Street");
   });
 
-  it("unpublishes and republishes", async () => {
+  it("lets an approved listing be paused and published again, but never published before approval", async () => {
     await owner.client.from("spaces").update({ listing_status: "unpublished" }).eq("id", spaceId);
     expect((await anon.from("spaces").select("id").eq("id", spaceId)).data).toEqual([]);
-    await owner.client.from("spaces").update({ listing_status: "published" }).eq("id", spaceId);
+    expect((await owner.client.from("spaces").update({ listing_status: "published" }).eq("id", spaceId)).error).toBeNull();
     expect((await anon.from("spaces").select("id").eq("id", spaceId)).data).toHaveLength(1);
+
+    const draft = await createPublishedSpace(owner, { listing_status: "draft", space_name: "Not Approved Yet" });
+    const publish = await owner.client.from("spaces").update({ listing_status: "published" }).eq("id", draft);
+    expect(publish.error?.message).toMatch(/approv/i);
   });
 });
 
