@@ -9,14 +9,96 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_restrictions: {
+        Row: {
+          created_at: string;
+          reason: string;
+          restricted_by: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          reason: string;
+          restricted_by?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          reason?: string;
+          restricted_by?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_restrictions_restricted_by_fkey";
+            columns: ["restricted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_restrictions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      admin_audit_logs: {
+        Row: {
+          action: string;
+          admin_id: string | null;
+          admin_name: string;
+          context: Json | null;
+          created_at: string;
+          entity_id: string | null;
+          entity_label: string;
+          entity_type: string;
+          id: number;
+          new_state: Json | null;
+          previous_state: Json | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          admin_id?: string | null;
+          admin_name?: string;
+          context?: Json | null;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_label?: string;
+          entity_type: string;
+          id?: never;
+          new_state?: Json | null;
+          previous_state?: Json | null;
+        };
+        Update: {
+          action?: string;
+          admin_id?: string | null;
+          admin_name?: string;
+          context?: Json | null;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_label?: string;
+          entity_type?: string;
+          id?: never;
+          new_state?: Json | null;
+          previous_state?: Json | null;
+        };
+        Relationships: [];
+      };
       bookings: {
         Row: {
           activity_description: string;
+          actual_attendees: number | null;
           additional_note: string | null;
           booking_date: string;
           cancellation_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
+          community_programme: boolean | null;
           created_at: string;
           decided_by: string | null;
           decision_at: string | null;
@@ -24,6 +106,8 @@ export type Database = {
           expected_attendees: number;
           id: string;
           organization_id: string | null;
+          outcome_recorded_at: string | null;
+          outcome_recorded_by: string | null;
           owner_response: string | null;
           purpose: Database["public"]["Enums"]["space_purpose"];
           requester_id: string | null;
@@ -32,16 +116,19 @@ export type Database = {
           space_id: string;
           start_time: string;
           status: Database["public"]["Enums"]["booking_status"];
+          took_place: boolean | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           activity_description: string;
+          actual_attendees?: number | null;
           additional_note?: string | null;
           booking_date: string;
           cancellation_reason?: string | null;
           cancelled_at?: string | null;
           cancelled_by?: string | null;
+          community_programme?: boolean | null;
           created_at?: string;
           decided_by?: string | null;
           decision_at?: string | null;
@@ -49,6 +136,8 @@ export type Database = {
           expected_attendees: number;
           id?: string;
           organization_id?: string | null;
+          outcome_recorded_at?: string | null;
+          outcome_recorded_by?: string | null;
           owner_response?: string | null;
           purpose: Database["public"]["Enums"]["space_purpose"];
           requester_id?: string | null;
@@ -57,15 +146,18 @@ export type Database = {
           space_id: string;
           start_time: string;
           status?: Database["public"]["Enums"]["booking_status"];
+          took_place?: boolean | null;
           updated_at?: string;
         };
         Update: {
           activity_description?: string;
+          actual_attendees?: number | null;
           additional_note?: string | null;
           booking_date?: string;
           cancellation_reason?: string | null;
           cancelled_at?: string | null;
           cancelled_by?: string | null;
+          community_programme?: boolean | null;
           created_at?: string;
           decided_by?: string | null;
           decision_at?: string | null;
@@ -73,6 +165,8 @@ export type Database = {
           expected_attendees?: number;
           id?: string;
           organization_id?: string | null;
+          outcome_recorded_at?: string | null;
+          outcome_recorded_by?: string | null;
           owner_response?: string | null;
           purpose?: Database["public"]["Enums"]["space_purpose"];
           requester_id?: string | null;
@@ -81,6 +175,7 @@ export type Database = {
           space_id?: string;
           start_time?: string;
           status?: Database["public"]["Enums"]["booking_status"];
+          took_place?: boolean | null;
           updated_at?: string;
         };
         Relationships: [
@@ -103,6 +198,13 @@ export type Database = {
             columns: ["organization_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bookings_outcome_recorded_by_fkey";
+            columns: ["outcome_recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
           {
@@ -158,6 +260,97 @@ export type Database = {
           },
         ];
       };
+      listing_reviews: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          comments: string | null;
+          created_at: string;
+          id: string;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          comments?: string | null;
+          created_at?: string;
+          id?: string;
+          space_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          comments?: string | null;
+          created_at?: string;
+          id?: string;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "listing_reviews_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "listing_reviews_space_id_fkey";
+            columns: ["space_id"];
+            isOneToOne: false;
+            referencedRelation: "spaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          audience: string;
+          created_at: string;
+          entity_id: string | null;
+          entity_type: string;
+          id: string;
+          message: string;
+          read_at: string | null;
+          title: string;
+          type: Database["public"]["Enums"]["notification_type"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          audience: string;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_type: string;
+          id?: string;
+          message: string;
+          read_at?: string | null;
+          title: string;
+          type: Database["public"]["Enums"]["notification_type"];
+          user_id: string;
+        };
+        Update: {
+          audience?: string;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_type?: string;
+          id?: string;
+          message?: string;
+          read_at?: string | null;
+          title?: string;
+          type?: Database["public"]["Enums"]["notification_type"];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_members: {
         Row: {
           created_at: string;
@@ -194,6 +387,39 @@ export type Database = {
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      organization_reviews: {
+        Row: {
+          comments: string | null;
+          created_at: string;
+          id: string;
+          organization_id: string;
+          status: Database["public"]["Enums"]["verification_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          comments?: string | null;
+          created_at?: string;
+          id?: string;
+          organization_id: string;
+          status: Database["public"]["Enums"]["verification_status"];
+        };
+        Update: {
+          comments?: string | null;
+          created_at?: string;
+          id?: string;
+          organization_id?: string;
+          status?: Database["public"]["Enums"]["verification_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "organization_reviews_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
             referencedColumns: ["id"];
           },
         ];
@@ -308,6 +534,111 @@ export type Database = {
         };
         Relationships: [];
       };
+      report_notes: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          created_at: string;
+          id: string;
+          report_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          created_at?: string;
+          id?: string;
+          report_id: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          report_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "report_notes_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "report_notes_report_id_fkey";
+            columns: ["report_id"];
+            isOneToOne: false;
+            referencedRelation: "reports";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reports: {
+        Row: {
+          booking_id: string | null;
+          category: Database["public"]["Enums"]["report_category"];
+          created_at: string;
+          description: string;
+          id: string;
+          reporter_id: string | null;
+          resolution: string | null;
+          resolved_at: string | null;
+          space_id: string | null;
+          status: Database["public"]["Enums"]["report_status"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          booking_id?: string | null;
+          category: Database["public"]["Enums"]["report_category"];
+          created_at?: string;
+          description: string;
+          id?: string;
+          reporter_id?: string | null;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          space_id?: string | null;
+          status?: Database["public"]["Enums"]["report_status"];
+          updated_at?: string;
+        };
+        Update: {
+          booking_id?: string | null;
+          category?: Database["public"]["Enums"]["report_category"];
+          created_at?: string;
+          description?: string;
+          id?: string;
+          reporter_id?: string | null;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          space_id?: string | null;
+          status?: Database["public"]["Enums"]["report_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reports_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_space_id_fkey";
+            columns: ["space_id"];
+            isOneToOne: false;
+            referencedRelation: "spaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       space_availability: {
         Row: {
           available_date: string;
@@ -346,6 +677,52 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "space_availability_space_id_fkey";
+            columns: ["space_id"];
+            isOneToOne: false;
+            referencedRelation: "spaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      space_enquiries: {
+        Row: {
+          created_at: string;
+          id: string;
+          message: string;
+          replied_at: string | null;
+          reply: string | null;
+          sender_id: string;
+          space_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          message: string;
+          replied_at?: string | null;
+          reply?: string | null;
+          sender_id: string;
+          space_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          message?: string;
+          replied_at?: string | null;
+          reply?: string | null;
+          sender_id?: string;
+          space_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "space_enquiries_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "space_enquiries_space_id_fkey";
             columns: ["space_id"];
             isOneToOne: false;
             referencedRelation: "spaces";
@@ -439,6 +816,8 @@ export type Database = {
           space_id: string;
           updated_at: string;
           verification_status: Database["public"]["Enums"]["women_verification_status"];
+          verified_at: string | null;
+          verified_until: string | null;
           washroom_available: boolean;
           women_friendly: boolean;
           women_led_provider: boolean;
@@ -455,6 +834,8 @@ export type Database = {
           space_id: string;
           updated_at?: string;
           verification_status?: Database["public"]["Enums"]["women_verification_status"];
+          verified_at?: string | null;
+          verified_until?: string | null;
           washroom_available?: boolean;
           women_friendly?: boolean;
           women_led_provider?: boolean;
@@ -470,6 +851,8 @@ export type Database = {
           space_id?: string;
           updated_at?: string;
           verification_status?: Database["public"]["Enums"]["women_verification_status"];
+          verified_at?: string | null;
+          verified_until?: string | null;
           washroom_available?: boolean;
           women_friendly?: boolean;
           women_led_provider?: boolean;
@@ -488,12 +871,14 @@ export type Database = {
       spaces: {
         Row: {
           address: string;
+          approved_at: string | null;
           capacity: number;
           category: Database["public"]["Enums"]["space_category"];
           city: string;
           created_at: string;
           currency: string;
           description: string;
+          edited_since_review: boolean;
           facilities: Database["public"]["Enums"]["space_facility"][];
           id: string;
           latitude: number | null;
@@ -510,6 +895,7 @@ export type Database = {
           search_vector: unknown;
           space_name: string;
           state: string;
+          submitted_at: string | null;
           suitable_purposes: Database["public"]["Enums"]["space_purpose"][];
           timezone: string;
           updated_at: string;
@@ -518,12 +904,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           address: string;
+          approved_at?: string | null;
           capacity: number;
           category: Database["public"]["Enums"]["space_category"];
           city: string;
           created_at?: string;
           currency?: string;
           description: string;
+          edited_since_review?: boolean;
           facilities?: Database["public"]["Enums"]["space_facility"][];
           id?: string;
           latitude?: number | null;
@@ -540,6 +928,7 @@ export type Database = {
           search_vector?: never;
           space_name: string;
           state: string;
+          submitted_at?: string | null;
           suitable_purposes?: Database["public"]["Enums"]["space_purpose"][];
           timezone?: string;
           updated_at?: string;
@@ -547,12 +936,14 @@ export type Database = {
         };
         Update: {
           address?: string;
+          approved_at?: string | null;
           capacity?: number;
           category?: Database["public"]["Enums"]["space_category"];
           city?: string;
           created_at?: string;
           currency?: string;
           description?: string;
+          edited_since_review?: boolean;
           facilities?: Database["public"]["Enums"]["space_facility"][];
           id?: string;
           latitude?: number | null;
@@ -569,6 +960,7 @@ export type Database = {
           search_vector?: never;
           space_name?: string;
           state?: string;
+          submitted_at?: string | null;
           suitable_purposes?: Database["public"]["Enums"]["space_purpose"][];
           timezone?: string;
           updated_at?: string;
@@ -621,6 +1013,258 @@ export type Database = {
           },
         ];
       };
+      verification_checklist_items: {
+        Row: {
+          allow_not_applicable: boolean;
+          claim: Database["public"]["Enums"]["verification_claim"] | null;
+          evidence_required: boolean;
+          guidance: string;
+          is_active: boolean;
+          is_required: boolean;
+          key: string;
+          sort_order: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allow_not_applicable?: boolean;
+          claim?: Database["public"]["Enums"]["verification_claim"] | null;
+          evidence_required?: boolean;
+          guidance?: string;
+          is_active?: boolean;
+          is_required?: boolean;
+          key: string;
+          sort_order?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          allow_not_applicable?: boolean;
+          claim?: Database["public"]["Enums"]["verification_claim"] | null;
+          evidence_required?: boolean;
+          guidance?: string;
+          is_active?: boolean;
+          is_required?: boolean;
+          key?: string;
+          sort_order?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      verification_events: {
+        Row: {
+          by_admin: boolean;
+          comments: string | null;
+          created_at: string;
+          id: number;
+          request_id: string;
+          status: Database["public"]["Enums"]["verification_request_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          by_admin?: boolean;
+          comments?: string | null;
+          created_at?: string;
+          id?: never;
+          request_id: string;
+          status: Database["public"]["Enums"]["verification_request_status"];
+        };
+        Update: {
+          by_admin?: boolean;
+          comments?: string | null;
+          created_at?: string;
+          id?: never;
+          request_id?: string;
+          status?: Database["public"]["Enums"]["verification_request_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "verification_events_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "verification_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      verification_evidence: {
+        Row: {
+          created_at: string;
+          file_name: string;
+          id: string;
+          item_key: string | null;
+          mime_type: string;
+          request_id: string;
+          size_bytes: number;
+          storage_path: string;
+          uploaded_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          file_name: string;
+          id?: string;
+          item_key?: string | null;
+          mime_type: string;
+          request_id: string;
+          size_bytes: number;
+          storage_path: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          file_name?: string;
+          id?: string;
+          item_key?: string | null;
+          mime_type?: string;
+          request_id?: string;
+          size_bytes?: number;
+          storage_path?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "verification_evidence_item_key_fkey";
+            columns: ["item_key"];
+            isOneToOne: false;
+            referencedRelation: "verification_checklist_items";
+            referencedColumns: ["key"];
+          },
+          {
+            foreignKeyName: "verification_evidence_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "verification_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "verification_evidence_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      verification_requests: {
+        Row: {
+          claim: Database["public"]["Enums"]["verification_claim"];
+          created_at: string;
+          created_by: string | null;
+          decided_at: string | null;
+          decision_comments: string | null;
+          declared_snapshot: Json | null;
+          id: string;
+          missing_requirements: string[];
+          provider_note: string | null;
+          reviewed_by: string | null;
+          space_id: string;
+          status: Database["public"]["Enums"]["verification_request_status"];
+          submitted_at: string | null;
+          updated_at: string;
+          valid_until: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          claim: Database["public"]["Enums"]["verification_claim"];
+          created_at?: string;
+          created_by?: string | null;
+          decided_at?: string | null;
+          decision_comments?: string | null;
+          declared_snapshot?: Json | null;
+          id?: string;
+          missing_requirements?: string[];
+          provider_note?: string | null;
+          reviewed_by?: string | null;
+          space_id: string;
+          status?: Database["public"]["Enums"]["verification_request_status"];
+          submitted_at?: string | null;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
+        Update: {
+          claim?: Database["public"]["Enums"]["verification_claim"];
+          created_at?: string;
+          created_by?: string | null;
+          decided_at?: string | null;
+          decision_comments?: string | null;
+          declared_snapshot?: Json | null;
+          id?: string;
+          missing_requirements?: string[];
+          provider_note?: string | null;
+          reviewed_by?: string | null;
+          space_id?: string;
+          status?: Database["public"]["Enums"]["verification_request_status"];
+          submitted_at?: string | null;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "verification_requests_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "verification_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "verification_requests_space_id_fkey";
+            columns: ["space_id"];
+            isOneToOne: false;
+            referencedRelation: "spaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      verification_responses: {
+        Row: {
+          answer: Database["public"]["Enums"]["verification_answer"];
+          details: string | null;
+          item_key: string;
+          request_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: Database["public"]["Enums"]["verification_answer"];
+          details?: string | null;
+          item_key: string;
+          request_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          answer?: Database["public"]["Enums"]["verification_answer"];
+          details?: string | null;
+          item_key?: string;
+          request_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "verification_responses_item_key_fkey";
+            columns: ["item_key"];
+            isOneToOne: false;
+            referencedRelation: "verification_checklist_items";
+            referencedColumns: ["key"];
+          },
+          {
+            foreignKeyName: "verification_responses_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "verification_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -650,15 +1294,38 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_search_users: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_restricted?: boolean;
+          p_role?: Database["public"]["Enums"]["app_role"];
+        };
+        Returns: {
+          booking_count: number;
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          is_restricted: boolean;
+          listing_count: number;
+          organization_count: number;
+          roles: Database["public"]["Enums"]["app_role"][];
+          total_count: number;
+        }[];
+      };
       cancel_booking: {
         Args: { p_booking_id: string; p_reason?: string };
         Returns: {
           activity_description: string;
+          actual_attendees: number | null;
           additional_note: string | null;
           booking_date: string;
           cancellation_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
+          community_programme: boolean | null;
           created_at: string;
           decided_by: string | null;
           decision_at: string | null;
@@ -666,6 +1333,8 @@ export type Database = {
           expected_attendees: number;
           id: string;
           organization_id: string | null;
+          outcome_recorded_at: string | null;
+          outcome_recorded_by: string | null;
           owner_response: string | null;
           purpose: Database["public"]["Enums"]["space_purpose"];
           requester_id: string | null;
@@ -674,6 +1343,7 @@ export type Database = {
           space_id: string;
           start_time: string;
           status: Database["public"]["Enums"]["booking_status"];
+          took_place: boolean | null;
           updated_at: string;
         };
         SetofOptions: {
@@ -691,11 +1361,13 @@ export type Database = {
         };
         Returns: {
           activity_description: string;
+          actual_attendees: number | null;
           additional_note: string | null;
           booking_date: string;
           cancellation_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
+          community_programme: boolean | null;
           created_at: string;
           decided_by: string | null;
           decision_at: string | null;
@@ -703,6 +1375,8 @@ export type Database = {
           expected_attendees: number;
           id: string;
           organization_id: string | null;
+          outcome_recorded_at: string | null;
+          outcome_recorded_by: string | null;
           owner_response: string | null;
           purpose: Database["public"]["Enums"]["space_purpose"];
           requester_id: string | null;
@@ -711,6 +1385,7 @@ export type Database = {
           space_id: string;
           start_time: string;
           status: Database["public"]["Enums"]["booking_status"];
+          took_place: boolean | null;
           updated_at: string;
         };
         SetofOptions: {
@@ -720,7 +1395,45 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      decide_verification_request: {
+        Args: {
+          p_comments?: string;
+          p_decision: Database["public"]["Enums"]["verification_request_status"];
+          p_missing?: string[];
+          p_request_id: string;
+          p_valid_months?: number;
+        };
+        Returns: undefined;
+      };
       delete_space: { Args: { p_space_id: string }; Returns: string };
+      get_admin_monthly_activity: {
+        Args: { p_months?: number };
+        Returns: {
+          booking_requests: number;
+          bookings_accepted: number;
+          month: string;
+          new_listings: number;
+          new_reports: number;
+          new_users: number;
+        }[];
+      };
+      get_admin_statistics: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_community_impact: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          organizations_supported: number;
+          people_reached: number;
+          programmes_hosted: number;
+          spaces_shared: number;
+        }[];
+      };
+      get_enquiry_senders: {
+        Args: { p_enquiry_ids: string[] };
+        Returns: {
+          enquiry_id: string;
+          full_name: string;
+        }[];
+      };
       get_space_host: {
         Args: { p_space_id: string };
         Returns: {
@@ -755,8 +1468,45 @@ export type Database = {
         };
         Returns: boolean;
       };
+      record_booking_outcome: {
+        Args: {
+          p_actual_attendees?: number;
+          p_booking_id: string;
+          p_community_programme?: boolean;
+          p_took_place: boolean;
+        };
+        Returns: undefined;
+      };
       remove_organization_member: {
         Args: { p_member_id: string };
+        Returns: undefined;
+      };
+      reply_to_enquiry: {
+        Args: { p_enquiry_id: string; p_reply: string };
+        Returns: undefined;
+      };
+      request_organization_verification: {
+        Args: { p_note?: string; p_organization_id: string };
+        Returns: undefined;
+      };
+      review_listing: {
+        Args: { p_comments?: string; p_decision: string; p_space_id: string };
+        Returns: Database["public"]["Enums"]["listing_status"];
+      };
+      review_organization: {
+        Args: {
+          p_comments?: string;
+          p_decision: Database["public"]["Enums"]["verification_status"];
+          p_organization_id: string;
+        };
+        Returns: undefined;
+      };
+      revoke_verification: {
+        Args: { p_reason: string; p_space_id: string };
+        Returns: undefined;
+      };
+      save_verification_answers: {
+        Args: { p_answers: Json; p_note?: string; p_request_id: string };
         Returns: undefined;
       };
       search_spaces: {
@@ -777,6 +1527,7 @@ export type Database = {
           p_query?: string;
           p_security?: boolean;
           p_sort?: string;
+          p_verified?: boolean;
           p_washroom?: boolean;
           p_women_friendly?: boolean;
           p_women_led?: boolean;
@@ -808,6 +1559,38 @@ export type Database = {
           women_verification_status: Database["public"]["Enums"]["women_verification_status"];
         }[];
       };
+      send_enquiry: {
+        Args: { p_message: string; p_space_id: string };
+        Returns: string;
+      };
+      set_account_restriction: {
+        Args: { p_reason?: string; p_restricted: boolean; p_user_id: string };
+        Returns: undefined;
+      };
+      start_verification_request: {
+        Args: {
+          p_claim: Database["public"]["Enums"]["verification_claim"];
+          p_space_id: string;
+        };
+        Returns: string;
+      };
+      start_verification_review: {
+        Args: { p_request_id: string };
+        Returns: undefined;
+      };
+      submit_report: {
+        Args: {
+          p_booking_id?: string;
+          p_category: Database["public"]["Enums"]["report_category"];
+          p_description: string;
+          p_space_id?: string;
+        };
+        Returns: string;
+      };
+      submit_verification_request: {
+        Args: { p_request_id: string };
+        Returns: undefined;
+      };
       update_organization_member_role: {
         Args: {
           p_member_id: string;
@@ -827,12 +1610,57 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      update_report: {
+        Args: {
+          p_note?: string;
+          p_provider_message?: string;
+          p_report_id: string;
+          p_resolution?: string;
+          p_status: Database["public"]["Enums"]["report_status"];
+        };
+        Returns: undefined;
+      };
+      withdraw_verification_request: {
+        Args: { p_request_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       app_role: "seeker" | "owner" | "organization_representative" | "admin";
       booking_status: "pending" | "accepted" | "rejected" | "cancelled";
-      listing_status: "draft" | "published" | "unpublished" | "archived";
+      listing_status:
+        | "draft"
+        | "pending_approval"
+        | "changes_requested"
+        | "rejected"
+        | "published"
+        | "unpublished"
+        | "archived";
       membership_role: "owner" | "admin" | "manager" | "member";
+      notification_type:
+        | "booking_submitted"
+        | "booking_requested"
+        | "booking_accepted"
+        | "booking_rejected"
+        | "booking_cancelled"
+        | "listing_submitted"
+        | "listing_updated"
+        | "listing_approved"
+        | "listing_changes_requested"
+        | "listing_rejected"
+        | "verification_submitted"
+        | "verification_under_review"
+        | "verification_approved"
+        | "verification_changes_requested"
+        | "verification_rejected"
+        | "report_submitted"
+        | "report_updated"
+        | "organization_verification_requested"
+        | "organization_reviewed"
+        | "enquiry_received"
+        | "enquiry_answered"
+        | "account_restricted"
+        | "account_restored";
       organization_type:
         | "ngo"
         | "housing_society"
@@ -849,6 +1677,15 @@ export type Database = {
         | "women_staff_on_site"
         | "restricted_entry"
         | "no_cctv_in_private_areas";
+      report_category:
+        | "misleading_listing"
+        | "incorrect_facilities"
+        | "inappropriate_content"
+        | "suspected_fraud"
+        | "safety_concern"
+        | "booking_problem"
+        | "other";
+      report_status: "submitted" | "under_review" | "resolved" | "dismissed";
       security_feature:
         | "cctv"
         | "security_guard"
@@ -913,6 +1750,16 @@ export type Database = {
         | "community_outreach"
         | "social_awareness"
         | "incubation_mentoring";
+      verification_answer: "yes" | "partly" | "no" | "not_applicable";
+      verification_claim: "women_friendly" | "women_only";
+      verification_request_status:
+        | "draft"
+        | "pending"
+        | "under_review"
+        | "changes_requested"
+        | "verified"
+        | "rejected"
+        | "withdrawn";
       verification_status: "unverified" | "pending" | "verified" | "rejected";
       women_verification_status:
         "self_reported" | "pending" | "verified" | "rejected";
@@ -1045,8 +1892,41 @@ export const Constants = {
     Enums: {
       app_role: ["seeker", "owner", "organization_representative", "admin"],
       booking_status: ["pending", "accepted", "rejected", "cancelled"],
-      listing_status: ["draft", "published", "unpublished", "archived"],
+      listing_status: [
+        "draft",
+        "pending_approval",
+        "changes_requested",
+        "rejected",
+        "published",
+        "unpublished",
+        "archived",
+      ],
       membership_role: ["owner", "admin", "manager", "member"],
+      notification_type: [
+        "booking_submitted",
+        "booking_requested",
+        "booking_accepted",
+        "booking_rejected",
+        "booking_cancelled",
+        "listing_submitted",
+        "listing_updated",
+        "listing_approved",
+        "listing_changes_requested",
+        "listing_rejected",
+        "verification_submitted",
+        "verification_under_review",
+        "verification_approved",
+        "verification_changes_requested",
+        "verification_rejected",
+        "report_submitted",
+        "report_updated",
+        "organization_verification_requested",
+        "organization_reviewed",
+        "enquiry_received",
+        "enquiry_answered",
+        "account_restricted",
+        "account_restored",
+      ],
       organization_type: [
         "ngo",
         "housing_society",
@@ -1065,6 +1945,16 @@ export const Constants = {
         "restricted_entry",
         "no_cctv_in_private_areas",
       ],
+      report_category: [
+        "misleading_listing",
+        "incorrect_facilities",
+        "inappropriate_content",
+        "suspected_fraud",
+        "safety_concern",
+        "booking_problem",
+        "other",
+      ],
+      report_status: ["submitted", "under_review", "resolved", "dismissed"],
       security_feature: [
         "cctv",
         "security_guard",
@@ -1132,6 +2022,17 @@ export const Constants = {
         "community_outreach",
         "social_awareness",
         "incubation_mentoring",
+      ],
+      verification_answer: ["yes", "partly", "no", "not_applicable"],
+      verification_claim: ["women_friendly", "women_only"],
+      verification_request_status: [
+        "draft",
+        "pending",
+        "under_review",
+        "changes_requested",
+        "verified",
+        "rejected",
+        "withdrawn",
       ],
       verification_status: ["unverified", "pending", "verified", "rejected"],
       women_verification_status: [

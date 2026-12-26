@@ -13,7 +13,7 @@ import pg from "pg";
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 export const TEST_DB_PORT = Number(process.env.TEST_DB_PORT ?? 54329);
 export const TEST_DB_NAME = "community_space_test";
-const DATA_DIR = path.join(ROOT, ".cache", "pg-test-data");
+const DATA_DIR = path.join(ROOT, ".cache", `pg-test-data-${TEST_DB_PORT}`);
 
 export const TEST_DB_URL = `postgresql://postgres:postgres@127.0.0.1:${TEST_DB_PORT}/${TEST_DB_NAME}`;
 
@@ -25,7 +25,10 @@ export function migrationFiles(): string[] {
     .map((f) => path.join(dir, f));
 }
 
-export async function startTestDatabase(): Promise<{ stop: () => Promise<void> }> {
+/** `beforeMigration` lets db:verify plant existing data and prove an upgrade keeps it. */
+export async function startTestDatabase(
+  beforeMigration?: (fileName: string, client: pg.Client) => Promise<void>,
+): Promise<{ stop: () => Promise<void> }> {
   rmSync(DATA_DIR, { recursive: true, force: true });
 
   const server = new EmbeddedPostgres({
@@ -51,6 +54,7 @@ export async function startTestDatabase(): Promise<{ stop: () => Promise<void> }
     await client.query("set client_min_messages = warning");
     await client.query(readFileSync(path.join(__dirname, "supabase-shim.sql"), "utf8"));
     for (const file of migrationFiles()) {
+      await beforeMigration?.(path.basename(file), client);
       try {
         await client.query(readFileSync(file, "utf8"));
       } catch (error) {

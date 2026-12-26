@@ -176,7 +176,8 @@ describe("photos and storage policies", () => {
 
   it("creates the expected buckets with size and type limits", async () => {
     const { rows } = await db.admin.query("select id, public, file_size_limit, allowed_mime_types from storage.buckets order by id");
-    expect(rows.map((r) => r.id)).toEqual(["profile-photos", "space-photos"]);
+    expect(rows.map((r) => r.id)).toEqual(["profile-photos", "space-photos", "verification-evidence"]);
+    expect(rows.filter((r) => r.public).map((r) => r.id)).not.toContain("verification-evidence");
     expect(rows.find((r) => r.id === "space-photos")?.file_size_limit).toBe("5242880");
   });
 });

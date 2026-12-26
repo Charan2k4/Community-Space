@@ -36,6 +36,11 @@ export class Actor {
     }
   }
 
+  /** Runs as the database owner, like the service role: used to set up state. */
+  async asDatabaseOwner(sql: string, params: unknown[] = []): Promise<void> {
+    await this.client.query(sql, params);
+  }
+
   async one<T extends Row = Row>(sql: string, params: unknown[] = []): Promise<T> {
     const rows = await this.query<T>(sql, params);
     if (rows.length !== 1) throw new Error(`Expected 1 row, got ${rows.length}`);
@@ -118,6 +123,7 @@ export interface SpaceInput {
   description?: string;
 }
 
+/** Providers can only create drafts, so other states are set the way an approval would. */
 export async function createSpace(actor: Actor, input: SpaceInput): Promise<string> {
   const row = await actor.one<{ id: string }>(
     `insert into public.spaces (
@@ -143,9 +149,16 @@ export async function createSpace(actor: Actor, input: SpaceInput): Promise<stri
       input.pricingType ?? "free",
       input.price ?? null,
       input.unit ?? null,
-      input.status ?? "published",
+      "draft",
     ],
   );
+  const status = input.status ?? "published";
+  if (status !== "draft") {
+    await actor.asDatabaseOwner(
+      "update public.spaces set listing_status = $2::public.listing_status, approved_at = now() where id = $1",
+      [row.id, status],
+    );
+  }
   return row.id;
 }
 
@@ -182,4 +195,29 @@ export async function requestBooking(actor: Actor, b: BookingInput): Promise<str
 export function pgError(error: unknown): { code?: string; message: string } {
   const e = error as { code?: string; message?: string };
   return { code: e.code, message: e.message ?? String(error) };
+}
+
+/** An accepted booking that already finished; inserted without the "future dates only" trigger. */
+export async function createPastBooking(db: TestDb, b: { spaceId: string; requesterId: string; organizationId?: string | null; daysAgo?: number; status?: string }) {
+  const date = await db.localDate(-(b.daysAgo ?? 1));
+  await db.admin.query("begin");
+  try {
+    await db.admin.query("set local session_replication_role = replica");
+    const { rows } = await db.admin.query(
+      `insert into public.bookings (space_id, requester_id, organization_id, booking_date, start_time, end_time, purpose,
+         activity_description, expected_attendees, status)
+       values ($1, $2, $3, $4, '10:00', '12:00', 'workshop', 'A finished workshop for members.', 25, $5::public.booking_status) returning id`,
+      [b.spaceId, b.requesterId, b.organizationId ?? null, date, b.status ?? "accepted"],
+    );
+    await db.admin.query("commit");
+    return rows[0].id as string;
+  } catch (error) {
+    await db.admin.query("rollback");
+    throw error;
+  }
+}
+
+export async function notificationTypes(db: TestDb, userId: string): Promise<string[]> {
+  const rows = await db.as(userId).query<{ type: string }>("select type from public.notifications order by created_at, id");
+  return rows.map((r) => r.type);
 }
