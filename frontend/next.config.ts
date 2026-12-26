@@ -22,7 +22,22 @@ function supabaseImagePatterns(): NonNullable<NextConfig["images"]>["remotePatte
   }
 }
 
+/**
+ * Sent with every response. Scripts and styles are left to Next.js (a strict
+ * script policy would need a nonce on every page); these stop framing, content
+ * sniffing, plug-ins, foreign form targets and leaking private addresses.
+ */
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
   // Cache Components is intentionally disabled: almost every page in this app is
   // personalised (it depends on the signed-in Supabase user), so the classic
   // request-time rendering model is simpler and safer here.

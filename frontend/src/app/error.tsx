@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export default function GlobalRouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalRouteError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -23,7 +23,7 @@ export default function GlobalRouteError({ error, reset }: { error: Error & { di
         {error.digest && <p className="text-xs text-muted-foreground">Reference: {error.digest}</p>}
       </div>
       <div className="flex gap-2">
-        <Button onClick={reset}>
+        <Button onClick={retry}>
           <RotateCcw /> Try again
         </Button>
         <Button asChild variant="outline">

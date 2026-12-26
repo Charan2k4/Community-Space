@@ -22,6 +22,7 @@
     "db:push": "tsx scripts/db-push.ts",
     "db:backup": "tsx scripts/db-backup.ts",
     "db:inspect": "tsx scripts/db-inspect.ts",
+    "smoke": "tsx scripts/smoke-test.ts",
     "admin:grant": "tsx scripts/grant-admin.ts",
     "db:types:remote": "tsx scripts/gen-types-remote.ts",
     "test:live:cleanup": "tsx scripts/cleanup-live-test-data.ts",
