@@ -167,6 +167,25 @@ describe("organization-associated spaces", () => {
     expect(await db.as(stranger).query("select id from public.spaces where id = $1", [spaceId])).toHaveLength(0);
   });
 
+  it("takes away access to the organization's spaces when a manager is removed", async () => {
+    const rep = await db.createUser({ signupRole: "organization_representative" });
+    const org = await createOrg(rep);
+    const email = `leaver-${org.id}@example.test`;
+    const leaver = await db.createUser({ email });
+    await db.as(rep).query("select public.add_organization_member($1, $2, 'manager')", [org.id, email]);
+    const spaceId = await createSpace(db.as(rep), { ownerId: rep, organizationId: org.id, status: "draft" });
+    const edit = () => db.as(leaver).query("update public.spaces set capacity = 70 where id = $1 returning id", [spaceId]);
+    expect(await edit()).toHaveLength(1);
+
+    const { id } = await db
+      .as(leaver)
+      .one<{ id: string }>("select id from public.organization_members where user_id = $1", [leaver]);
+    await db.as(rep).query("select public.remove_organization_member($1)", [id]);
+    expect(await edit()).toHaveLength(0);
+    expect(await db.as(leaver).query("select id from public.spaces where id = $1", [spaceId])).toHaveLength(0);
+    expect(await db.as(leaver).query("select id from public.organizations where id = $1", [org.id])).toHaveLength(0);
+  });
+
   it("prevents attaching a personal listing to an organization you do not manage", async () => {
     const rep = await db.createUser({ signupRole: "organization_representative" });
     const org = await createOrg(rep);

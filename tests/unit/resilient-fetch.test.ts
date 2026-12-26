@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { canRepeat, resilientFetch } from "@/lib/supabase/resilient-fetch";
+import { canRepeat, READ_LIMIT_MS, resilientFetch, WRITE_LIMIT_MS } from "@/lib/supabase/resilient-fetch";
 
 const at = (path: string) => new URL(`https://example.test${path}`);
 const dropped = (code: string) => new TypeError("fetch failed", { cause: { code } });
@@ -54,6 +54,21 @@ describe("resilientFetch", () => {
   it("never sends a booking twice when the connection drops part-way", async () => {
     mock.mockRejectedValue(dropped("ECONNRESET"));
     await expect(resilientFetch(at("/rest/v1/bookings"), { method: "POST", body: "{}" })).rejects.toThrow("fetch failed");
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops waiting for a stalled read and asks again", async () => {
+    const limits = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => AbortSignal.abort(new DOMException("late", "TimeoutError")));
+    mock.mockImplementationOnce(async (_input, init) => init!.signal!.throwIfAborted() as never).mockResolvedValueOnce(new Response("ok"));
+    expect(await (await resilientFetch(at("/rest/v1/rpc/search_spaces"), { method: "POST", body: "{}" })).text()).toBe("ok");
+    expect(limits).toHaveBeenCalledWith(READ_LIMIT_MS);
+  });
+
+  it("stops waiting for a stalled change, without sending it again", async () => {
+    const limits = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => AbortSignal.abort(new DOMException("late", "TimeoutError")));
+    mock.mockImplementation(async (_input, init) => init!.signal!.throwIfAborted() as never);
+    await expect(resilientFetch(at("/rest/v1/bookings"), { method: "POST", body: "{}" })).rejects.toThrow("late");
+    expect(limits).toHaveBeenCalledWith(WRITE_LIMIT_MS);
     expect(mock).toHaveBeenCalledTimes(1);
   });
 

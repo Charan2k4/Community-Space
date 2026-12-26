@@ -26,9 +26,13 @@ test.describe("Scenario B · discovery, enquiry and booking", () => {
 
     await test.step("ask a question and get the answer", async () => {
       await page.waitForLoadState("networkidle");
+      const bell = ownerPage.getByRole("banner").getByRole("link", { name: /^Notifications/ });
+      const before = (await bell.getAttribute("aria-label"))!;
       await page.getByLabel("Your question").fill("Is there a ramp at the entrance?");
       await page.getByRole("button", { name: "Send question" }).click();
       await expect(page.getByLabel("Your question")).toHaveValue("");
+      // The provider's open page counts it without being reloaded.
+      await expect(bell).not.toHaveAttribute("aria-label", before);
       await expectNotification(ownerPage, "New enquiry", name);
       await open(ownerPage, "/dashboard/enquiries");
       const item = ownerPage.getByRole("listitem").filter({ hasText: name });
