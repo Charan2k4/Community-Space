@@ -17,7 +17,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { BookingStatusBadge } from "@/components/common/status-badges";
 import { FormAlert } from "@/components/common/form-alert";
 import { SpacePhoto } from "@/features/spaces/components/space-photo";
@@ -57,13 +56,13 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
       )}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <SpacePhoto path={cover} alt="" sizes="160px" className="aspect-[4/3] w-full shrink-0 rounded-xl sm:w-40" />
+        <SpacePhoto path={cover} alt="" sizes="160px" className="aspect-[4/3] w-full shrink-0 rounded-lg sm:w-40" />
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <BookingStatusBadge status={b.status} expired={expired} />
             {b.status === "accepted" && ended && <Badge variant="secondary">Completed</Badge>}
           </div>
-          <h1 className="text-2xl sm:text-3xl">
+          <h1 className="text-page">
             {space ? (
               <Link href={`/spaces/${space.id}`} className="hover:underline">{space.space_name}</Link>
             ) : (
@@ -86,7 +85,7 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
         <div className="min-w-0 space-y-6">
           {mode === "manager" && b.status === "pending" && !expired && (acceptedConflict || pendingConflicts.length > 0) && (
             <div role="alert" className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning-soft p-4 text-sm">
@@ -190,9 +189,9 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
           )}
         </div>
 
-        <aside className="space-y-4">
+        <aside className="space-y-6">
           {mode === "manager" && b.status === "pending" && !expired && (
-            <Card>
+            <Card className="rounded-lg border bg-card p-5">
               <CardHeader>
                 <CardTitle className="font-sans text-base">Your decision</CardTitle>
                 <CardDescription>Accepting reserves this time slot. Other overlapping requests can then only be rejected.</CardDescription>
@@ -237,7 +236,6 @@ export function BookingDetailView({ detail, mode, justSent }: { detail: Detail; 
             )}
             {space && location && (
               <>
-                <Separator />
                 <CardContent className="space-y-1 text-sm">
                   <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Address</p>
                   <p>{location.address}</p>

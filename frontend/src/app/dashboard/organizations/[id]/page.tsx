@@ -44,7 +44,7 @@ export default async function OrganizationDetailPage({ params }: { params: Promi
             <OrgVerificationBadge status={org.verification_status} />
             <span className="text-sm text-muted-foreground">Your role: {MEMBERSHIP_ROLE_LABELS[myRole]}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl">{org.organization_name}</h1>
+          <h1 className="text-page">{org.organization_name}</h1>
           {org.description && <p className="max-w-2xl whitespace-pre-line text-muted-foreground">{org.description}</p>}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
@@ -83,9 +83,9 @@ export default async function OrganizationDetailPage({ params }: { params: Promi
           {spaces.length === 0 ? (
             <EmptyState icon={Warehouse} title="No spaces yet" description="Spaces listed under this organisation will appear here." className="py-8" />
           ) : (
-            <ul className="divide-y rounded-xl border">
+            <ul className="divide-y border-y">
               {spaces.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-center gap-3 p-3">
+                <li key={s.id} className="flex flex-wrap items-center gap-3 px-2 py-3">
                   <div className="min-w-0 flex-1">
                     {isManager ? (
                       <Link href={`/dashboard/spaces/${s.id}`} className="font-medium hover:underline">{s.space_name}</Link>
@@ -148,7 +148,7 @@ export default async function OrganizationDetailPage({ params }: { params: Promi
       </Card>
 
       {myRole === "owner" && (
-        <Card className="border-destructive/30">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-sans text-base">
               <Trash2 className="size-4.5" /> Delete organisation

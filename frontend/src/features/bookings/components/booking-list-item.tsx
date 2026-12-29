@@ -26,9 +26,9 @@ export function BookingListItem({ item }: { item: BookingListItemData }) {
     <li>
       <Link
         href={item.href}
-        className="group flex items-center gap-4 rounded-xl border bg-card p-3 transition-colors hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:p-4"
+        className="group flex items-center gap-4 px-2 py-3.5 transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
-        <SpacePhoto path={item.cover} alt="" sizes="96px" className="size-16 shrink-0 rounded-lg sm:size-20" />
+        <SpacePhoto path={item.cover} alt="" sizes="96px" className="size-16 shrink-0 rounded-lg sm:h-16 sm:w-22" />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="truncate font-medium">{item.spaceName}</span>
@@ -55,5 +55,5 @@ export function BookingListItem({ item }: { item: BookingListItemData }) {
 }
 
 export function BookingList({ children }: { children: React.ReactNode }) {
-  return <ul className="space-y-2.5">{children}</ul>;
+  return <ul className="divide-y border-y">{children}</ul>;
 }

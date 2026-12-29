@@ -66,17 +66,19 @@ export function WomenSpacesSection({
   favoriteIds: Set<string>;
   signedIn: boolean;
 }) {
+  // With one or two listings the heading sits beside them, so the row is never half empty.
+  const few = Boolean(spaces && spaces.length > 0 && spaces.length < 3);
   return (
     <section aria-labelledby="women-heading" className="border-y bg-card">
       {/* Blush is a band at the top, not the whole section; green stays the brand colour. */}
       <div className="border-b border-women/15 bg-women-soft">
-        <div className="container-page grid gap-6 py-12 md:py-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end">
-          <div className="space-y-4">
+        <div className="container-page grid gap-5 py-9 md:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div className="space-y-3">
             <p className="eyebrow text-women-foreground">Women-friendly spaces</p>
             <h2 id="women-heading" className="text-section text-balance">
               Spaces That Empower Women
             </h2>
-            <p className="max-w-2xl text-lg leading-relaxed text-foreground/80">{WOMEN_SECTION_DESCRIPTION}</p>
+            <p className="max-w-2xl leading-relaxed text-foreground/80">{WOMEN_SECTION_DESCRIPTION}</p>
           </div>
           <div className="flex flex-wrap gap-3 lg:justify-end">
             <Button asChild size="lg">
@@ -91,8 +93,8 @@ export function WomenSpacesSection({
         </div>
       </div>
 
-      <div className="container-page space-y-14 py-12 md:py-16">
-        <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-page space-y-10 section-y">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 lg:grid-cols-4">
           {HIGHLIGHTS.map((h) => {
             const photo = PHOTOS[h.photo];
             return (
@@ -104,12 +106,12 @@ export function WomenSpacesSection({
                       alt={photo.alt}
                       fill
                       placeholder="blur"
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      sizes="(min-width: 1024px) 25vw, 50vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                     />
                   </div>
-                  <div className={cn("mt-4 border-l-2 pl-4", h.accent === "women-led" ? "border-women-led" : "border-women")}>
-                    <h3 className="flex items-center gap-2 text-lg font-semibold">
+                  <div className={cn("mt-3 border-l-2 pl-3", h.accent === "women-led" ? "border-women-led" : "border-women")}>
+                    <h3 className="flex items-center gap-2 text-base font-semibold">
                       {h.title}
                       <ArrowRight
                         className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transition-none"
@@ -124,9 +126,9 @@ export function WomenSpacesSection({
           })}
         </ul>
 
-        <div className="space-y-6">
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <h3 className="font-heading text-2xl font-normal sm:text-3xl">Women-friendly spaces listed now</h3>
+        <div className={cn("grid gap-6", few && "lg:grid-cols-3 lg:gap-5")}>
+          <div className={cn("flex flex-col gap-3", few ? "lg:pr-8" : "md:flex-row md:items-end md:justify-between")}>
+            <h3 className="text-subsection font-normal">Women-friendly spaces listed now</h3>
             <p className="flex max-w-md items-start gap-2 text-sm text-muted-foreground">
               <BadgeCheck className="mt-0.5 size-4 shrink-0 text-women" aria-hidden="true" />
               <span>
@@ -138,7 +140,7 @@ export function WomenSpacesSection({
           {!spaces ? (
             <p role="status" className="text-muted-foreground">{LISTINGS_UNAVAILABLE}</p>
           ) : spaces.length > 0 ? (
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className={cn("grid gap-5 sm:grid-cols-2", few ? "lg:col-span-2" : "lg:grid-cols-3")}>
               {spaces.map((space) => (
                 <li key={space.id}>
                   <SpaceCard space={space} favorited={favoriteIds.has(space.id)} signedIn={signedIn} />

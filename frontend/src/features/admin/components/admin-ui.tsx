@@ -75,7 +75,7 @@ export function Section({ title, description, children, className }: { title: st
   return (
     <section className={cn("space-y-3", className)}>
       <div>
-        <h2 className="text-2xl">{title}</h2>
+        <h2 className="text-subsection">{title}</h2>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {children}
@@ -86,7 +86,7 @@ export function Section({ title, description, children, className }: { title: st
 /** Label and value rows. Rows without a value are left out. */
 export function Facts({ items }: { items: [string, React.ReactNode][] }) {
   return (
-    <dl className="divide-y rounded-lg border bg-card px-4">
+    <dl className="divide-y border-y">
       {items
         .filter(([, v]) => v !== null && v !== undefined && v !== "" && v !== false)
         .map(([label, value]) => (
@@ -101,11 +101,11 @@ export function Facts({ items }: { items: [string, React.ReactNode][] }) {
 
 /** A list of linked rows: title, supporting line and a badge on the right. */
 export function RowList({ rows, empty }: { rows: { key: string; href: string; title: React.ReactNode; meta?: React.ReactNode; badge?: React.ReactNode }[]; empty: string }) {
-  if (rows.length === 0) return <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">{empty}</p>;
+  if (rows.length === 0) return <p className="border-y py-5 text-sm text-muted-foreground">{empty}</p>;
   return (
-    <ul className="divide-y rounded-lg border bg-card">
+    <ul className="divide-y border-y">
       {rows.map((r) => (
-        <li key={r.key} className="relative flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 transition-colors hover:bg-muted/50">
+        <li key={r.key} className="relative flex flex-wrap items-center gap-x-4 gap-y-1.5 px-2 py-3 transition-colors hover:bg-muted/50">
           <div className="min-w-0 flex-1 basis-60">
             <Link href={r.href} className="font-medium underline-offset-4 after:absolute after:inset-0 hover:underline">{r.title}</Link>
             {r.meta && <div className="text-sm break-words text-muted-foreground">{r.meta}</div>}

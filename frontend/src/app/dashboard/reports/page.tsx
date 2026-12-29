@@ -30,10 +30,10 @@ export default async function MyReportsPage() {
       {reports.length === 0 ? (
         <EmptyState icon={Flag} title="No reports" description="If a listing or booking isn't what it should be, use “Report a problem” on its page." />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y border-y">
           {reports.map((r) => (
             <li key={r.id}>
-              <Link href={`${ROUTES.reports}/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-sm hover:bg-muted/60">
+              <Link href={`${ROUTES.reports}/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 px-2 py-3.5 text-sm hover:bg-muted/60">
                 <span className="min-w-0">
                   <span className="block font-medium">{REPORT_CATEGORY_LABELS[r.category]}</span>
                   <span className="text-muted-foreground">{r.spaces?.space_name ?? "General"} · {formatDateTime(r.created_at)}</span>

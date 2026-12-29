@@ -47,7 +47,7 @@ export function ExploreToolbar({ filters }: { filters: ExploreFilters }) {
         </Button>
       </Form>
       <Select value={filters.sort} onValueChange={(value) => router.push(exploreHref(filters, { sort: value, page: null, collection: null }))}>
-        <SelectTrigger className="h-11 w-full xl:w-56" aria-label="Sort results">
+        <SelectTrigger className="w-full data-[size=default]:h-11 xl:w-56" aria-label="Sort results">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

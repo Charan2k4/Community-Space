@@ -39,14 +39,14 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <PageHeader title="Analytics" description="Counted from the database when this page opens. Women-focused figures cover public listings only." />
 
       <dl className="grid grid-cols-2 gap-x-6 border-t sm:grid-cols-3 xl:grid-cols-4">
         {figures.map(([label, value]) => (
           <div key={label} className="flex flex-col border-b py-4">
             <dt className="order-2 text-sm text-muted-foreground">{label}</dt>
-            <dd className="order-1 text-3xl font-semibold tabular-nums">{value}</dd>
+            <dd className="order-1 text-2xl font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
@@ -56,7 +56,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
           action={ROUTES.adminAnalytics}
           selects={[{ name: "months", label: "Period", value: months, options: [{ value: "6", label: "Last 6 months" }, { value: "12", label: "Last 12 months" }] }]}
         />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
           {SERIES.map((series) => (
             <MonthColumns
               key={series.key}
@@ -65,8 +65,8 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
             />
           ))}
         </div>
-        <details className="rounded-lg border bg-card">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-medium">See the same figures as a table</summary>
+        <details className="border-y">
+          <summary className="cursor-pointer px-2 py-3 text-sm font-medium">See the same figures as a table</summary>
           <div className="overflow-x-auto border-t">
             <table className="w-full min-w-[36rem] text-sm">
               <thead>

@@ -42,12 +42,12 @@ export default async function SpaceVerificationPage({ params }: { params: Promis
   return (
     <div className="max-w-3xl space-y-8">
       <section className="space-y-3">
-        <h2 className="text-2xl">Women-focused verification</h2>
+        <h2 className="text-subsection">Women-focused verification</h2>
         <p className="text-muted-foreground">
           Labels such as Women-friendly are your own description of the space. Verification means the platform team has reviewed your
           answers and evidence. It is not a guarantee of anyone&apos;s safety.
         </p>
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-sm">
+        <div className="flex flex-wrap items-center gap-3 border-y py-3 text-sm">
           <span className="font-medium">Shown publicly now:</span>
           {women && (claims.length > 0 || women.women_led_provider) ? (
             <WomenBadges womenFriendly={women.women_friendly} womenOnly={women.women_only} womenLed={women.women_led_provider} verified={verified} size="md" />
@@ -60,7 +60,7 @@ export default async function SpaceVerificationPage({ params }: { params: Promis
       </section>
 
       {claims.length === 0 ? (
-        <section className="rounded-lg border p-5">
+        <section className="border-t pt-5">
           <h3 className="font-sans text-base font-semibold">First, describe the space</h3>
           <p className="mt-1 mb-4 text-sm text-muted-foreground">
             Mark the listing as women-friendly or women-only in its details. You can then ask for that to be verified.
@@ -72,8 +72,11 @@ export default async function SpaceVerificationPage({ params }: { params: Promis
       ) : (
         !open &&
         space.listing_status !== "archived" && (
-          <section className="rounded-lg border p-5">
-            <h3 className="mb-3 font-sans text-base font-semibold">{verified ? "Renew the verification" : "Ask for verification"}</h3>
+          <section className="border-t pt-5">
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              <h3 className="font-sans text-base font-semibold">{verified ? "Renew the verification" : "Ask for verification"}</h3>
+              {!current && <VerificationRequestBadge status="draft" />}
+            </div>
             <ActionForm action={startVerification} submits={[{ label: "Start checklist" }]}>
               <input type="hidden" name="spaceId" value={space.id} />
               <fieldset className="space-y-2">
@@ -92,12 +95,12 @@ export default async function SpaceVerificationPage({ params }: { params: Promis
       {current && details && (
         <section className="space-y-5" aria-labelledby="request-heading">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 id="request-heading" className="text-xl">{VERIFICATION_CLAIM_LABELS[current.claim]} request</h3>
+            <h3 id="request-heading" className="text-lg font-semibold">{VERIFICATION_CLAIM_LABELS[current.claim]} request</h3>
             <VerificationRequestBadge status={current.status} expired={current.status === "verified" && expired} />
           </div>
 
           {current.decision_comments && (
-            <div className="rounded-lg border-l-2 border-women bg-women-soft/50 p-4 text-sm">
+            <div className="border-l-2 border-women pl-4 text-sm">
               <p className="font-semibold">Reviewer&apos;s comments</p>
               <p className="mt-1 break-words whitespace-pre-line">{current.decision_comments}</p>
               {current.missing_requirements.length > 0 && (

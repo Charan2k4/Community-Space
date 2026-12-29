@@ -14,7 +14,7 @@ export function HeroSearch() {
       method="get"
       role="search"
       aria-label="Search spaces"
-      className="grid gap-px overflow-hidden rounded-lg border border-foreground/15 bg-foreground/15 shadow-[0_18px_40px_-24px] shadow-forest/40 sm:grid-cols-[1.25fr_1fr_auto]"
+      className="grid gap-px overflow-hidden rounded-lg border border-foreground/15 bg-foreground/15 sm:grid-cols-[1.25fr_1fr_auto]"
     >
       <label className="flex cursor-text flex-col gap-0.5 bg-card px-4 py-3 focus-within:bg-ivory focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset">
         <span className="text-xs font-semibold text-foreground">{SEARCH_COPY.whatLabel}</span>

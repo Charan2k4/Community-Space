@@ -28,7 +28,7 @@ export function MonthColumns({ title, points }: { title: string; points: { month
   const max = Math.max(...points.map((p) => p.value), 1);
   const total = points.reduce((sum, p) => sum + p.value, 0);
   return (
-    <figure className="rounded-lg border bg-card p-4">
+    <figure className="border-t pt-4">
       <figcaption className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-semibold">{title}</span>
         <span className="text-muted-foreground tabular-nums">{total} in total</span>

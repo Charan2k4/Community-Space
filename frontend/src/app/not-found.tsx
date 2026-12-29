@@ -12,7 +12,7 @@ export default function NotFound() {
         <Compass className="size-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <h1 className="text-3xl">Page not found</h1>
+        <h1 className="text-page">Page not found</h1>
         <p className="max-w-md text-muted-foreground">The page you&apos;re looking for doesn&apos;t exist or you don&apos;t have access to it.</p>
       </div>
       <div className="flex gap-2">

@@ -41,16 +41,14 @@ export default async function OrganizationsPage() {
           }
         />
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="divide-y border-y">
           {memberships.map(({ organization: o, role }) => (
             <li key={o.id}>
               <Link
                 href={`/dashboard/organizations/${o.id}`}
-                className="group flex items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40"
+                className="group flex items-center gap-4 px-2 py-4 transition-colors hover:bg-muted/60"
               >
-                <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
-                  <Building2 className="size-5" aria-hidden="true" />
-                </div>
+                <Building2 className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{o.organization_name}</p>
                   <p className="text-sm text-muted-foreground">

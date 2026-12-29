@@ -17,13 +17,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-start gap-1 rounded-lg border border-dashed border-foreground/20 bg-card/70 px-6 py-8 sm:flex-row sm:items-center sm:gap-5",
+        "flex flex-col items-start gap-1 border-y px-2 py-6 sm:flex-row sm:items-center sm:gap-5",
         className,
       )}
     >
-      <div className="mb-3 grid size-11 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground sm:mb-0">
-        <Icon className="size-5" aria-hidden="true" />
-      </div>
+      <Icon className="mb-2 size-6 shrink-0 text-primary sm:mb-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <h3 className="text-base font-semibold">{title}</h3>
         {description && <p className="mt-1 max-w-xl text-sm text-muted-foreground">{description}</p>}

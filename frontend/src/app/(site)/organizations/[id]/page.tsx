@@ -44,7 +44,7 @@ export default async function OrganizationPage({ params }: Params) {
             <Badge variant="secondary">{ORGANIZATION_TYPE_LABELS[org.organization_type]}</Badge>
             <OrgVerificationBadge status={org.verification_status} />
           </div>
-          <h1 className="text-display max-w-4xl text-balance">{org.organization_name}</h1>
+          <h1 className="text-page max-w-4xl text-balance">{org.organization_name}</h1>
           {org.description && <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-foreground/80">{org.description}</p>}
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {org.location && (

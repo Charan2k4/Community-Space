@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/common/page-header";
 import { AddRoleButton } from "@/features/profile/components/add-role-button";
@@ -46,6 +48,18 @@ export default async function ProfilePage() {
             email={user.email}
             defaults={{ fullName: user.fullName, phone: user.phone ?? "", generalLocation: user.generalLocation ?? "" }}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Password</CardTitle>
+          <CardDescription>Changing it signs you out on every device. You then sign in with the new password.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <Link href={ROUTES.updatePassword}>Change password</Link>
+          </Button>
         </CardContent>
       </Card>
 

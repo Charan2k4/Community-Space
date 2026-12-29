@@ -45,11 +45,11 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const filterCount = activeFilterCount(filters);
 
   return (
-    <div className="pb-16">
+    <div className="pb-12">
       <header className={cn("border-b", women ? "border-women/20 bg-women-soft" : "bg-background")}>
-        <div className="container-page space-y-3 py-8 md:py-10">
+        <div className="container-page space-y-2 py-6 md:py-8">
           {preset && <p className={cn("eyebrow", women ? "text-women-foreground" : "text-primary")}>{PAGE_NAMES.explore}</p>}
-          <h1 className="text-4xl sm:text-5xl">{preset?.title ?? PAGE_NAMES.explore}</h1>
+          <h1 className="text-page">{preset?.title ?? PAGE_NAMES.explore}</h1>
           <p className="max-w-3xl text-muted-foreground">
             {preset?.description ?? "Community halls, classrooms, meeting rooms and more, shared by people and organisations near you."}
           </p>
@@ -65,7 +65,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         </div>
       </header>
 
-      <div className="container-page space-y-6 pt-6">
+      <div className="container-page space-y-5 pt-5">
         <ExploreToolbar filters={filters} />
 
         <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">

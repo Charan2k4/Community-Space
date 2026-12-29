@@ -14,10 +14,8 @@ import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
  */
 export function ListSpaceOnboarding({ reason }: { reason: "no-role" | "needs-organisation" }) {
   const personal = (
-    <section aria-labelledby="personal-heading" className="flex flex-col gap-4 rounded-xl border bg-card p-6">
-      <div className="grid size-11 place-items-center rounded-lg bg-secondary text-secondary-foreground">
-        <Warehouse className="size-5" aria-hidden="true" />
-      </div>
+    <section aria-labelledby="personal-heading" className="flex flex-col gap-4 border-t-2 border-primary pt-5">
+      <Warehouse className="size-6 text-primary" aria-hidden="true" />
       <div className="space-y-1.5">
         <h2 id="personal-heading" className="font-sans text-lg font-semibold">
           List a space you own or manage
@@ -43,10 +41,8 @@ export function ListSpaceOnboarding({ reason }: { reason: "no-role" | "needs-org
   );
 
   const organisation = (
-    <section aria-labelledby="org-heading" className="flex flex-col gap-4 rounded-xl border bg-card p-6">
-      <div className="grid size-11 place-items-center rounded-lg bg-secondary text-secondary-foreground">
-        <Building2 className="size-5" aria-hidden="true" />
-      </div>
+    <section aria-labelledby="org-heading" className="flex flex-col gap-4 border-t-2 border-primary pt-5">
+      <Building2 className="size-6 text-primary" aria-hidden="true" />
       <div className="space-y-1.5">
         <h2 id="org-heading" className="font-sans text-lg font-semibold">
           {reason === "needs-organisation" ? "Create your organisation first" : "List for an organisation"}
@@ -70,7 +66,7 @@ export function ListSpaceOnboarding({ reason }: { reason: "no-role" | "needs-org
     <div className="space-y-8">
       <div className="max-w-2xl space-y-2">
         <p className="eyebrow text-primary">{PAGE_NAMES.listSpace}</p>
-        <h1 className="text-3xl sm:text-4xl">
+        <h1 className="text-page">
           {reason === "needs-organisation" ? "Where should this space be listed?" : "One step before you list a space"}
         </h1>
         <p className="text-muted-foreground">
@@ -79,7 +75,7 @@ export function ListSpaceOnboarding({ reason }: { reason: "no-role" | "needs-org
             : "Choose how you want to share your space. Both options use the account you're signed in with."}
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-10 md:grid-cols-2">
         {reason === "needs-organisation" ? (
           <>
             {organisation}

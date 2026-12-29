@@ -62,7 +62,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <>
       <SiteHeader />
-      <div className="container-page flex-1 py-6 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 lg:py-10">
+      <div className="container-page flex-1 py-6 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-10 lg:py-8">
         <aside>
           <DashboardNav groups={groups} />
         </aside>

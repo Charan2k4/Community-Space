@@ -103,7 +103,7 @@ export function DashboardNav({ groups, label = "Dashboard" }: { groups: Dashboar
       </nav>
 
       {/* Desktop: sidebar */}
-      <nav aria-label={label} className="sticky top-24 hidden space-y-7 lg:block">
+      <nav aria-label={label} className="sticky top-22 hidden space-y-5 lg:block">
         {groups.map((group, i) => (
           <div key={group.label ?? i}>
             {group.label && <p className="eyebrow mb-2 px-3 text-muted-foreground">{group.label}</p>}
@@ -117,13 +117,13 @@ export function DashboardNav({ groups, label = "Dashboard" }: { groups: Dashboar
                       href={item.href}
                       aria-current={ariaCurrent(pathname, item.href, active)}
                       className={cn(
-                        "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors",
+                        "relative flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors",
                         active
                           ? "bg-secondary font-semibold text-secondary-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
                           : "text-foreground/80 hover:bg-muted hover:text-foreground",
                       )}
                     >
-                      <Icon className="size-4.5" aria-hidden="true" />
+                      <Icon className="size-4" aria-hidden="true" />
                       <span className="flex-1">{item.label}</span>
                       {item.badge ? <CountBadge value={item.badge} /> : null}
                     </Link>

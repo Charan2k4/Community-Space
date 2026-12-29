@@ -11,9 +11,9 @@ export default function DashboardLoading() {
         <Skeleton className="h-20 rounded-lg" />
       </div>
       <div className="space-y-2.5">
-        <Skeleton className="h-24 rounded-xl" />
-        <Skeleton className="h-24 rounded-xl" />
-        <Skeleton className="h-24 rounded-xl" />
+        <Skeleton className="h-24 rounded-lg" />
+        <Skeleton className="h-24 rounded-lg" />
+        <Skeleton className="h-24 rounded-lg" />
       </div>
     </div>
   );

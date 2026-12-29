@@ -34,7 +34,7 @@ export function MainNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const section = mainNavSection(pathname);
   return (
-    <nav aria-label="Main" className="ml-6 hidden items-center gap-0.5 lg:flex">
+    <nav aria-label="Main" className="ml-5 hidden h-full items-center gap-6 lg:flex">
       {items.map((item) => {
         const active = section === item.id;
         return (
@@ -43,9 +43,9 @@ export function MainNav({ items }: { items: NavItem[] }) {
             href={item.href}
             aria-current={ariaCurrent(pathname, item.href, active)}
             className={cn(
-              "relative rounded-md px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:text-foreground",
-              "after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity",
-              active && "text-primary after:opacity-100",
+              "relative inline-flex h-9 items-center rounded-sm text-[0.8125rem] font-medium whitespace-nowrap text-foreground/75 transition-colors hover:text-foreground",
+              "outline-none after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:bg-primary after:opacity-0 after:transition-opacity hover:after:opacity-30 focus-visible:ring-3 focus-visible:ring-ring/50",
+              active && "text-primary after:opacity-100 hover:after:opacity-100",
             )}
           >
             {item.label}

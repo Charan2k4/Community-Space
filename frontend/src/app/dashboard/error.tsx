@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export default function DashboardError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed py-16 text-center">
+    <div className="flex flex-col items-center gap-4 border-y py-12 text-center">
       <AlertTriangle className="size-8 text-destructive" aria-hidden="true" />
       <div>
         <h2 className="text-lg">This section couldn&apos;t load</h2>

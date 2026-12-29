@@ -14,7 +14,7 @@ export default function SpaceLoading() {
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-16 w-full" />
         </div>
-        <Skeleton className="h-96 w-full rounded-xl" />
+        <Skeleton className="h-60 w-full rounded-lg" />
       </div>
     </div>
   );

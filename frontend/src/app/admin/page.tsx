@@ -28,25 +28,29 @@ export default async function AdminPage() {
     ["Space owners", s.owners, `${ROUTES.adminUsers}?role=owner`],
     ["Organisations", s.organizations, ROUTES.adminOrganisations],
     ["Listings", s.listings, `${ROUTES.adminListings}?status=all`],
+    ["Approved listings", s.approved_listings, `${ROUTES.adminListings}?status=all`],
+    ["Listings waiting for approval", s.pending_listings, `${ROUTES.adminListings}?status=pending_approval`],
     ["Reported listings", s.reported_listings, ROUTES.adminReports],
     ["Booking requests", s.bookings, ROUTES.adminAnalytics],
-    ["Restricted accounts", s.restricted_users, `${ROUTES.adminUsers}?restricted=yes`],
+    ["Accepted bookings", s.bookings_by_status.accepted ?? 0, ROUTES.adminAnalytics],
+    ["Verification requests waiting", s.pending_verifications, ROUTES.adminVerifications],
+    ["Open reports and complaints", s.open_reports, ROUTES.adminReports],
   ];
   const waiting = queues.filter((q) => q.value > 0);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <PageHeader title="Platform overview" description="What needs a decision, and what has been happening." />
 
       <Section title="Waiting for you">
         {waiting.length === 0 ? (
-          <p className="rounded-lg border bg-card p-5">Nothing is waiting for a decision.</p>
+          <p className="border-y py-4 text-muted-foreground">Nothing is waiting for a decision.</p>
         ) : (
-          <ul className="divide-y rounded-lg border bg-card">
+          <ul className="divide-y border-y">
             {waiting.map((q) => (
               <li key={q.label}>
-                <Link href={q.href} className="group flex items-center gap-4 px-4 py-3.5 hover:bg-muted/50">
-                  <span className="w-10 text-right font-heading text-3xl leading-none text-primary tabular-nums">{q.value}</span>
+                <Link href={q.href} className="group flex items-center gap-4 px-2 py-3 hover:bg-muted/50">
+                  <span className="w-10 text-right font-heading text-2xl leading-none text-primary tabular-nums">{q.value}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{q.label}</span>
                     {q.hint && <span className="block text-sm text-muted-foreground">{q.hint}</span>}

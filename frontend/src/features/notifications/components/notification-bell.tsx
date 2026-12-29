@@ -46,13 +46,13 @@ export function NotificationBell({ userId, unread }: { userId: string; unread: n
       aria-current={active ? "page" : undefined}
       aria-label={unread > 0 ? `${PAGE_NAMES.notifications}, ${unread} unread` : PAGE_NAMES.notifications}
       className={cn(
-        "relative grid size-10 place-items-center rounded-full transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        "relative grid size-9 place-items-center rounded-full transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
         active && "bg-secondary text-secondary-foreground",
       )}
     >
-      <Bell className="size-5" aria-hidden="true" />
+      <Bell className="size-4.5" aria-hidden="true" />
       {unread > 0 && (
-        <span aria-hidden="true" className="absolute top-0.5 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-background">
+        <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-background">
           {unread > 9 ? "9+" : unread}
         </span>
       )}

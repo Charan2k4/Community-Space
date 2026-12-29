@@ -62,7 +62,7 @@ export function MembersManager({
   return (
     <div className="space-y-6">
       {canManage && (
-        <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
+        <div className="space-y-3 pb-2">
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-end">
             <Field>
               <FieldLabel htmlFor="member-email">Add a member by email</FieldLabel>
@@ -92,12 +92,12 @@ export function MembersManager({
         </div>
       )}
 
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y border-y">
         {members.map((m) => {
           const isMe = m.userId === myUserId;
           const editable = canManage && !isMe && (myRole === "owner" || (m.role !== "owner" && m.role !== "admin"));
           return (
-            <li key={m.id} className="flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap">
+            <li key={m.id} className="flex flex-wrap items-center gap-3 px-2 py-3 sm:flex-nowrap">
               <Avatar className="size-9">
                 <AvatarFallback>{initials(m.fullName)}</AvatarFallback>
               </Avatar>

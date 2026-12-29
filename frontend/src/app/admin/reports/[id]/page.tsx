@@ -35,7 +35,7 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
       <BackLink href={ROUTES.adminReports}>Reports</BackLink>
       <div className="space-y-2">
         <ReportStatusBadge status={report.status} />
-        <h1 className="text-3xl sm:text-4xl">{REPORT_CATEGORY_LABELS[report.category]}</h1>
+        <h1 className="text-page">{REPORT_CATEGORY_LABELS[report.category]}</h1>
       </div>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-8">
@@ -54,9 +54,9 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
             {notes.length === 0 ? (
               <p className="text-sm text-muted-foreground">No notes yet.</p>
             ) : (
-              <ul className="divide-y rounded-lg border bg-card">
+              <ul className="divide-y border-y">
                 {notes.map((n) => (
-                  <li key={n.id} className="px-4 py-3 text-sm">
+                  <li key={n.id} className="px-2 py-3 text-sm">
                     <p className="break-words whitespace-pre-line">{n.body}</p>
                     <p className="mt-1 text-muted-foreground">{n.author?.full_name || "Administrator"}, {formatDateTime(n.created_at)}</p>
                   </li>
@@ -71,7 +71,7 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
 
         <aside className="xl:sticky xl:top-24 xl:self-start">
           <section className="space-y-4 rounded-lg border bg-card p-5" aria-labelledby="update">
-            <h2 id="update" className="text-xl">Update this report</h2>
+            <h2 id="update" className="text-subsection">Update this report</h2>
             <ActionForm action={updateReport} submits={[{ label: "Save" }]} resetOnSuccess>
               <input type="hidden" name="reportId" value={report.id} />
               <div className="space-y-1.5">

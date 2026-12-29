@@ -32,7 +32,7 @@ export default async function AdminOrganizationPage({ params }: { params: Promis
       <BackLink href={ROUTES.adminOrganisations}>{PAGE_NAMES.organisations}</BackLink>
       <div className="space-y-2">
         <OrgVerificationBadge status={org.verification_status} />
-        <h1 className="text-3xl break-words sm:text-4xl">{org.organization_name}</h1>
+        <h1 className="text-page break-words">{org.organization_name}</h1>
       </div>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-8">
@@ -62,7 +62,7 @@ export default async function AdminOrganizationPage({ params }: { params: Promis
         </div>
         <aside className="xl:sticky xl:top-24 xl:self-start">
           <section className="space-y-4 rounded-lg border bg-card p-5" aria-labelledby="decision">
-            <h2 id="decision" className="text-xl">Verification</h2>
+            <h2 id="decision" className="text-subsection">Verification</h2>
             <p className="text-sm text-muted-foreground">
               {verified ? "This organisation is verified." : "Verify only after confirming the organisation through its registration, website or office."}
             </p>

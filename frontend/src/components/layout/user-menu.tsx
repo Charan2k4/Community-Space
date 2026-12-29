@@ -56,24 +56,20 @@ export function UserMenu({ name, email, photo, roles, isAdmin, isProvider, pendi
   }
 
   return (
-    <DropdownMenu>
+    // Not modal: a modal menu hides the scrollbar, which moves the header (and the button) sideways while it is open.
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
-        className="group relative flex h-10 items-center gap-2 rounded-full border border-foreground/15 bg-card py-1 pr-2.5 pl-1 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-muted"
+        className="group relative flex h-9 items-center gap-1.5 rounded-full p-1 sm:pr-2 text-[0.8125rem] font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-muted"
         aria-label={`Open account menu for ${name}`}
       >
-        <Avatar className="size-8">
+        <Avatar className="size-7">
           {photoUrl && <AvatarImage src={photoUrl} alt="" />}
-          <AvatarFallback className="bg-secondary text-xs font-semibold text-secondary-foreground">{initials(name)}</AvatarFallback>
+          <AvatarFallback className="bg-secondary text-[11px] font-semibold text-secondary-foreground">{initials(name)}</AvatarFallback>
         </Avatar>
         <span className="hidden max-w-32 truncate sm:inline">{firstName}</span>
-        <ChevronDown className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
-        {pendingDecisions > 0 && (
-          <span className="absolute -top-1 left-6 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-warning px-1 text-[10px] font-bold text-foreground ring-2 ring-background">
-            {pendingDecisions > 9 ? "9+" : pendingDecisions}
-          </span>
-        )}
+        <ChevronDown className="size-3.5 max-sm:hidden text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-72">
+      <DropdownMenuContent align="end" sideOffset={6} collisionPadding={12} className="w-64">
         <DropdownMenuLabel className="space-y-2 py-2 font-normal">
           <div>
             <div className="truncate text-sm font-semibold text-foreground">{name}</div>

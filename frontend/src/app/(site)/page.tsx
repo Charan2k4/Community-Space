@@ -41,20 +41,20 @@ export default async function HomePage() {
       <CommunityStories />
       <WomenSpacesSection spaces={women} favoriteIds={favoriteIds} signedIn={signedIn} />
 
-      <section aria-labelledby="how-heading" className="container-page py-14 md:py-20">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <section aria-labelledby="how-heading" className="container-page section-y">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <h2 id="how-heading" className="text-section">{PAGE_NAMES.howItWorks}</h2>
           <Link href={ROUTES.howItWorks} className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline">
             Read the full guide <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <ol className="grid gap-8 md:grid-cols-3 md:gap-12">
+        <ol className="grid gap-6 md:grid-cols-3 md:gap-10">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="border-t-2 border-primary pt-4">
-              <h3 className="font-heading text-2xl font-normal">
+            <li key={step.title} className="border-t border-foreground/20 pt-4">
+              <h3 className="text-lg font-semibold">
                 {i + 1}. {step.title}
               </h3>
-              <p className="mt-1.5 text-muted-foreground">{step.text}</p>
+              <p className="mt-1 text-muted-foreground">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -62,30 +62,30 @@ export default async function HomePage() {
 
       <ImpactSection impact={impact} />
 
-      {/* Provider invitation over a full-width photo of an ordinary, empty community room. */}
-      <section aria-labelledby="share-heading" className="relative flex min-h-[30rem] items-end md:min-h-[36rem] md:items-center">
-        <Image
-          src={PHOTOS.communityMeetingPlace.src}
-          alt={PHOTOS.communityMeetingPlace.alt}
-          fill
-          placeholder="blur"
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="container-page relative py-8 md:py-12">
-          <div className="max-w-xl space-y-5 rounded-lg bg-background p-6 sm:p-10">
-            <h2 id="share-heading" className="text-section text-balance">Have a space that sits empty?</h2>
-            <p className="text-lg leading-relaxed text-foreground/80">
-              Set your own opening times, price and house rules, or make it free. You approve every request yourself.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href={listSpaceHref(signedIn)}>{PAGE_NAMES.listSpace}</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href={registerOrganisationHref(signedIn)}>{PAGE_NAMES.registerOrganisation}</Link>
-              </Button>
-            </div>
+      {/* Provider invitation: the photo runs to the edge of the window, the text stays open on the page. */}
+      <section aria-labelledby="share-heading" className="grid md:grid-cols-2">
+        <div className="relative aspect-[16/10] bg-muted md:aspect-auto md:min-h-[24rem]">
+          <Image
+            src={PHOTOS.communityMeetingPlace.src}
+            alt={PHOTOS.communityMeetingPlace.alt}
+            fill
+            placeholder="blur"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+        <div className="flex max-w-xl flex-col justify-center gap-4 px-4 py-10 sm:px-6 lg:px-14">
+          <h2 id="share-heading" className="text-section text-balance">Have a space that sits empty?</h2>
+          <p className="leading-relaxed text-foreground/80">
+            Set your own opening times, price and house rules, or make it free. You approve every request yourself.
+          </p>
+          <div className="mt-1 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link href={listSpaceHref(signedIn)}>{PAGE_NAMES.listSpace}</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href={registerOrganisationHref(signedIn)}>{PAGE_NAMES.registerOrganisation}</Link>
+            </Button>
           </div>
         </div>
       </section>

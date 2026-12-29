@@ -33,7 +33,7 @@ export function AvailabilityCalendar({
 
   if (!schedule.some((e) => e.kind === "available")) {
     return (
-      <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+      <p className="border-y py-5 text-sm text-muted-foreground">
         The provider has not opened any dates yet. Save this space or ask a question to find out when it will be free.
       </p>
     );
@@ -41,7 +41,7 @@ export function AvailabilityCalendar({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-6 rounded-lg border bg-card p-4 sm:p-5 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-10">
+      <div className="grid gap-6 border-y py-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-10">
         <StateCalendar
           schedule={schedule}
           today={today}

@@ -42,9 +42,9 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
           action={!received && <Button asChild><Link href={ROUTES.explore}>{PAGE_NAMES.explore}</Link></Button>}
         />
       ) : (
-        <ul className="space-y-4">
+        <ul className="divide-y border-y">
           {items.map((e) => (
-            <li key={e.id} className="space-y-3 rounded-lg border bg-card p-5">
+            <li key={e.id} className="space-y-3 py-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                 <span className="font-semibold">
                   {e.spaces?.listing_status === "published" ? <Link href={`/spaces/${e.spaces.id}`} className="hover:underline">{e.spaces.space_name}</Link> : (e.spaces?.space_name ?? "Space no longer available")}

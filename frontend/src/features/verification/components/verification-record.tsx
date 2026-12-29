@@ -10,11 +10,11 @@ export function VerificationAnswers({ items, details, missing = [] }: { items: C
   const answered = items.filter((i) => details.responses.some((r) => r.item_key === i.key) || details.evidence.some((e) => e.item_key === i.key));
   if (answered.length === 0) return <p className="text-sm text-muted-foreground">No answers yet.</p>;
   return (
-    <dl className="divide-y rounded-lg border bg-card">
+    <dl className="divide-y border-y">
       {answered.map((item) => {
         const response = details.responses.find((r) => r.item_key === item.key);
         return (
-          <div key={item.key} className="grid gap-2 p-4 sm:grid-cols-[220px_minmax(0,1fr)]">
+          <div key={item.key} className="grid gap-2 px-2 py-4 sm:grid-cols-[220px_minmax(0,1fr)]">
             <dt className="text-sm font-medium">
               {item.title}
               {missing.includes(item.key) && <span className="mt-1 block text-xs font-semibold text-warning-foreground">Needs attention</span>}

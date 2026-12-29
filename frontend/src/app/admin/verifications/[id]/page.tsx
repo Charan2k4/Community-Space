@@ -40,7 +40,7 @@ export default async function AdminVerificationPage({ params }: { params: Promis
       <BackLink href={ROUTES.adminVerifications}>Verification</BackLink>
       <div className="space-y-2">
         <VerificationRequestBadge status={request.status} expired={request.status === "verified" && Boolean(request.valid_until && new Date(request.valid_until) < new Date())} />
-        <h1 className="text-3xl sm:text-4xl">{request.spaces?.space_name}</h1>
+        <h1 className="text-page">{request.spaces?.space_name}</h1>
       </div>
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -67,7 +67,7 @@ export default async function AdminVerificationPage({ params }: { params: Promis
 
         <aside className="xl:sticky xl:top-24 xl:self-start">
           <section className="space-y-4 rounded-lg border bg-card p-5" aria-labelledby="decision">
-            <h2 id="decision" className="text-xl">Decision</h2>
+            <h2 id="decision" className="text-subsection">Decision</h2>
             {!open ? (
               <p className="text-sm text-muted-foreground">This request is not waiting for a decision.</p>
             ) : (

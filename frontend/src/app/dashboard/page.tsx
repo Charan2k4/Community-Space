@@ -64,7 +64,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const represented = memberships.filter((m) => MANAGER_ROLES.includes(m.role));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <PageHeader
         title={`Hi, ${firstName}`}
         description="Your bookings, saved spaces and anything you host, in one place."
@@ -134,12 +134,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {/* Seeker */}
       <section aria-labelledby="my-bookings" className="space-y-4">
-        <h2 id="my-bookings" className="text-2xl">Your bookings</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <h2 id="my-bookings" className="text-subsection">Your bookings</h2>
+        <div className="grid sm:grid-cols-3 sm:gap-6">
           <StatCard label="Awaiting response" value={pendingMine.length} icon={Clock3} tone="warning" href={`${ROUTES.myRequests}?status=pending`} />
           <StatCard label="Upcoming confirmed" value={upcomingMine.length} icon={CalendarCheck} tone="success" href={`${ROUTES.myRequests}?status=accepted`} />
           <StatCard label="Saved spaces" value={favoriteIds.size} icon={Heart} href={ROUTES.favourites} />
         </div>
+        {upcomingMine.length > 0 && <h3 className="pt-1 text-base font-semibold">Upcoming accepted bookings</h3>}
         {upcomingMine.length > 0 ? (
           <BookingList>
             {upcomingMine.slice(0, 3).map((b) => (
@@ -184,12 +185,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {isProvider ? (
         <section aria-labelledby="hosting" className="space-y-4">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="hosting" className="text-2xl">Hosting</h2>
+            <h2 id="hosting" className="text-subsection">Hosting</h2>
             <Link href={ROUTES.bookingRequests} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
               {PAGE_NAMES.bookingRequests} <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid sm:grid-cols-3 sm:gap-6">
             <StatCard label="Spaces listed" value={spaces.length} hint={`${published} approved and public`} icon={Warehouse} href={ROUTES.mySpaces} />
             <StatCard label="Need your decision" value={pendingIncoming.length} icon={Inbox} tone="warning" href={`${ROUTES.bookingRequests}?status=pending`} />
             <StatCard label="Upcoming hosted" value={upcomingHosted.length} icon={CalendarCheck} tone="success" href={`${ROUTES.bookingRequests}?status=accepted`} />
@@ -238,7 +239,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           )}
           {upcomingHosted.length > 0 && (
             <div className="space-y-3 pt-2">
-              <h3 className="text-lg font-semibold">Upcoming accepted bookings</h3>
+              <h3 className="text-base font-semibold">Upcoming accepted bookings</h3>
               <BookingList>
                 {upcomingHosted.slice(0, 5).map((b) => (
                   <BookingListItem
@@ -258,6 +259,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                         <span className="text-muted-foreground">
                           {PURPOSE_LABELS[b.purpose]} · {b.requester?.full_name || "A community member"}
                           {b.organizations ? ` for ${b.organizations.organization_name}` : ""}
+                          {b.spaces ? ` · ${b.spaces.neighbourhood}, ${b.spaces.city}` : ""}
                         </span>
                       ),
                     }}
@@ -279,12 +281,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       ) : (
         <section aria-labelledby="share-heading" className="space-y-4">
           <div className="space-y-1">
-            <h2 id="share-heading" className="text-2xl">Have a space you could share?</h2>
+            <h2 id="share-heading" className="text-subsection">Have a space you could share?</h2>
             <p className="text-sm text-muted-foreground">
               Use this same account. The right role is added in one step, and you keep everything you can do now.
             </p>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-x-8 md:grid-cols-2">
             <ActionRow
               icon={Warehouse}
               title={PAGE_NAMES.listSpace}
@@ -320,10 +322,8 @@ function ActionRow({
   label: string;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-lg border bg-card p-4">
-      <div className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground">
-        <Icon className="size-5" aria-hidden="true" />
-      </div>
+    <div className="flex items-center gap-4 border-t py-4">
+      <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{title}</p>
         <p className="text-sm text-muted-foreground">{text}</p>

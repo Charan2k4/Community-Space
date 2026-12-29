@@ -75,7 +75,7 @@ export default async function ManageSpacePage({
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid sm:grid-cols-3 sm:gap-6">
         <StatCard label="Open slots ahead" value={openSlots} icon={CalendarClock} href={`/dashboard/spaces/${space.id}/availability`} />
         <StatCard label="Need your decision" value={pending} icon={Inbox} tone="warning" href={`/dashboard/bookings?status=pending&space=${space.id}`} />
         <StatCard label="Upcoming bookings" value={upcoming} icon={CheckCircle2} tone="success" href={`/dashboard/bookings?status=upcoming&space=${space.id}`} />
@@ -115,7 +115,7 @@ export default async function ManageSpacePage({
         </CardHeader>
         <CardContent className="space-y-5">
           {lastDecision?.comments && ["changes_requested", "rejected"].includes(space.listing_status) && (
-            <div className="rounded-lg border-l-2 border-warning bg-warning-soft/60 p-4 text-sm">
+            <div className="border-l-2 border-warning pl-4 text-sm">
               <p className="font-semibold">Message from the platform team</p>
               <p className="mt-1 break-words whitespace-pre-line">{lastDecision.comments}</p>
             </div>

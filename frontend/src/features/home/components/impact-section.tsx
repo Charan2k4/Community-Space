@@ -14,8 +14,8 @@ export function ImpactSection({ impact }: { impact: CommunityImpact | null }) {
   ];
   return (
     <section aria-labelledby="impact-heading" className="bg-forest text-forest-foreground">
-      <div className="container-page grid gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
-        <div className="space-y-4">
+      <div className="container-page grid gap-8 section-y lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
+        <div className="space-y-3">
           <h2 id="impact-heading" className="text-section">Community Impact</h2>
           <p className="max-w-sm leading-relaxed text-forest-foreground/80">
             What sharing has made possible so far, counted from real listings and completed bookings.
@@ -23,10 +23,10 @@ export function ImpactSection({ impact }: { impact: CommunityImpact | null }) {
         </div>
         <dl className="grid gap-x-10 sm:grid-cols-2">
           {figures.map((f) => (
-            <div key={f.label} className="flex flex-col border-t border-forest-foreground/20 py-6">
+            <div key={f.label} className="flex flex-col border-t border-forest-foreground/20 py-5">
               <dt className="order-2 mt-2 font-semibold">{f.label}</dt>
-              <dd className="order-1 font-heading text-5xl leading-none tabular-nums md:text-6xl">
-                {f.value > 0 ? new Intl.NumberFormat("en-IN").format(f.value) : <span className="text-3xl text-forest-foreground/70 md:text-4xl">Just starting</span>}
+              <dd className="order-1 font-heading text-4xl leading-none tabular-nums md:text-5xl">
+                {f.value > 0 ? new Intl.NumberFormat("en-IN").format(f.value) : <span className="text-2xl text-forest-foreground/70">Just starting</span>}
               </dd>
               <dd className="order-3 mt-1 text-sm text-forest-foreground/75">{f.value > 0 ? f.note : f.empty}</dd>
             </div>

@@ -24,7 +24,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </Link>
       <div className="space-y-2">
         <ReportStatusBadge status={report.status} />
-        <h1 className="text-3xl">{REPORT_CATEGORY_LABELS[report.category]}</h1>
+        <h1 className="text-page">{REPORT_CATEGORY_LABELS[report.category]}</h1>
         <p className="text-sm text-muted-foreground">
           Sent {formatDateTime(report.created_at)}
           {report.spaces && <> about {report.spaces.listing_status === "published" ? <Link href={`/spaces/${report.spaces.id}`} className="text-primary hover:underline">{report.spaces.space_name}</Link> : report.spaces.space_name}</>}
@@ -32,7 +32,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         </p>
       </div>
       <p className="break-words whitespace-pre-line">{report.description}</p>
-      <section className="rounded-lg border bg-card p-5">
+      <section className="border-y py-5">
         <h2 className="mb-1 font-sans text-base font-semibold">Response from the platform team</h2>
         {report.resolution ? (
           <>

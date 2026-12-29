@@ -61,7 +61,7 @@ export default async function AdminListingPage({ params }: { params: Promise<{ i
             <ListingStatusBadge status={space.listing_status} />
             {women && <WomenBadges womenFriendly={women.women_friendly} womenOnly={women.women_only} womenLed={women.women_led_provider} verified={verified} />}
           </div>
-          <h1 className="text-3xl sm:text-4xl">{space.space_name}</h1>
+          <h1 className="text-page">{space.space_name}</h1>
         </div>
         <Button asChild variant="outline">
           <Link href={`/spaces/${space.id}`}>
@@ -139,7 +139,7 @@ export default async function AdminListingPage({ params }: { params: Promise<{ i
 
         <aside className="space-y-6 xl:sticky xl:top-24 xl:self-start">
           <section className="space-y-4 rounded-lg border bg-card p-5" aria-labelledby="decision">
-            <h2 id="decision" className="text-xl">Decision</h2>
+            <h2 id="decision" className="text-subsection">Decision</h2>
             {canDecide ? (
               <>
                 <p className="text-sm text-muted-foreground">
@@ -170,7 +170,7 @@ export default async function AdminListingPage({ params }: { params: Promise<{ i
           </section>
           {verified && (
             <section className="space-y-4 rounded-lg border bg-card p-5" aria-labelledby="revoke">
-              <h2 id="revoke" className="text-xl">Platform Verified</h2>
+              <h2 id="revoke" className="text-subsection">Platform Verified</h2>
               {women?.verified_until && <p className="text-sm text-muted-foreground">Valid until {formatDateTime(women.verified_until)}.</p>}
               <ActionForm action={revokeVerification} submits={[{ label: "Remove verification", variant: "destructive" }]}>
                 <input type="hidden" name="spaceId" value={space.id} />

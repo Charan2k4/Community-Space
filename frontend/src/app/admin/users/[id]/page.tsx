@@ -29,7 +29,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
     <div className="space-y-8">
       <BackLink href={ROUTES.adminUsers}>Users</BackLink>
       <div className="space-y-3">
-        <h1 className="text-3xl break-words sm:text-4xl">{profile.full_name || profile.email}</h1>
+        <h1 className="text-page break-words">{profile.full_name || profile.email}</h1>
         <RoleBadges roles={roles} label="Roles" />
       </div>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -72,7 +72,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         </div>
         <aside className="xl:sticky xl:top-24 xl:self-start">
           <section className="space-y-4 rounded-lg border bg-card p-5" aria-labelledby="access">
-            <h2 id="access" className="text-xl">Account access</h2>
+            <h2 id="access" className="text-subsection">Account access</h2>
             {roles.includes("admin") ? (
               <p className="text-sm text-muted-foreground">Administrator accounts can&apos;t be restricted here.</p>
             ) : restriction ? (

@@ -28,11 +28,11 @@ function changes(entry: AuditEntry): string[] {
 export function AuditList({ entries, showEntity = true }: { entries: AuditEntry[]; showEntity?: boolean }) {
   if (entries.length === 0) return <p className="text-sm text-muted-foreground">Nothing has been recorded yet.</p>;
   return (
-    <ol className="divide-y rounded-lg border bg-card">
+    <ol className="divide-y border-y">
       {entries.map((e) => {
         const context = e.context && typeof e.context === "object" && !Array.isArray(e.context) ? Object.entries(e.context) : [];
         return (
-          <li key={e.id} className="space-y-1 px-4 py-3 text-sm">
+          <li key={e.id} className="space-y-1 px-2 py-3 text-sm">
             <p className="flex flex-wrap items-baseline justify-between gap-x-4">
               <span>
                 <span className="font-medium">{AUDIT_ACTION_LABELS[e.action] ?? words(e.action.replace(".", " "))}</span>

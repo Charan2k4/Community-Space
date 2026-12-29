@@ -103,8 +103,7 @@ export function OrganizationForm({ mode, organizationId, defaults }: { mode: "cr
           </Field>
         </div>
         <FieldDescription>
-          These details appear on your public organisation page once one of its spaces is published. Verification by the platform
-          team arrives in a later release.
+          These details appear on your public organisation page once one of its spaces is published. You can ask the platform team to verify the organisation from its page afterwards.
         </FieldDescription>
       </FieldGroup>
       <FormAlert message={error} />

@@ -115,7 +115,7 @@ export function AvailabilityManager({
         All times are local to the space: {timezoneLabel}. People can only request times inside open slots that aren&apos;t blocked or already booked.
       </p>
       <section aria-label="Calendar" className="space-y-4">
-        <div className="grid gap-6 rounded-lg border bg-card p-4 sm:p-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+        <div className="grid gap-6 border-y py-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
           <StateCalendar
             schedule={schedule}
             today={today}
@@ -148,12 +148,12 @@ export function AvailabilityManager({
         </CardHeader>
         <CardContent>
           {days.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            <div className="py-2 text-sm text-muted-foreground">
               No upcoming availability yet. Add your first slots above.
             </div>
           ) : (
             <div className="space-y-4">
-              <ul className="divide-y rounded-xl border">
+              <ul className="divide-y border-y">
                 {visibleDays.map(([date, d]) => (
                   <DayRow key={date} date={date} day={d} />
                 ))}

@@ -18,7 +18,7 @@ export function FeaturedSpaces({ spaces: loaded, favoriteIds, signedIn }: { spac
   return (
     <section
       aria-labelledby="featured-heading"
-      className={cn("container-page grid gap-8 py-14 md:py-20", few && "lg:grid-cols-3 lg:gap-5")}
+      className={cn("container-page grid gap-6 section-y", few && "lg:grid-cols-3 lg:gap-5")}
     >
       <div className={cn("gap-4", few ? "space-y-4 lg:pr-8" : "flex flex-col md:flex-row md:items-end md:justify-between")}>
         <h2 id="featured-heading" className="text-section text-balance">Featured spaces</h2>
@@ -42,12 +42,12 @@ export function FeaturedSpaces({ spaces: loaded, favoriteIds, signedIn }: { spac
           ))}
         </ul>
       ) : !loaded ? (
-        <p role="status" className="rounded-lg border border-dashed border-foreground/25 p-6 sm:p-10 lg:col-span-2">
+        <p role="status" className="border-t pt-5 lg:col-span-2">
           {LISTINGS_UNAVAILABLE}
         </p>
       ) : (
-        <div className="space-y-4 rounded-lg border border-dashed border-foreground/25 p-6 sm:p-10 lg:col-span-2">
-          <p className="font-heading text-2xl">No spaces listed yet</p>
+        <div className="space-y-4 border-t pt-5 lg:col-span-2">
+          <p className="text-lg font-semibold">No spaces listed yet</p>
           <p className="max-w-prose text-muted-foreground">
             Be the first to open up a space for your community. Listing is free, and you decide who uses it and when.
           </p>

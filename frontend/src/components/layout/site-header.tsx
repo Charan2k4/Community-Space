@@ -6,6 +6,7 @@ import { getUnreadCount } from "@/features/notifications/queries";
 import { Button } from "@/components/ui/button";
 import { ACTION_LABELS, PAGE_NAMES, ROUTES, listSpaceHref, myRequestsHref } from "@/lib/navigation";
 import { Logo } from "./logo";
+import { SessionSync } from "./session-sync";
 import { MainNav, MobileNav, type NavItem } from "./main-nav";
 import { UserMenu } from "./user-menu";
 
@@ -43,11 +44,12 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="container-page flex h-16 items-center gap-3">
+      <SessionSync userId={user?.id ?? null} />
+      <div className="container-page flex h-15 items-center gap-2 sm:gap-3">
         <MobileNav items={items} account={account} />
         <Logo />
         <MainNav items={items} />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5">
           {account ? (
             <>
               <NotificationBell userId={user!.id} unread={unread} />
@@ -55,10 +57,11 @@ export async function SiteHeader() {
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+              <Button asChild variant="ghost">
                 <Link href={ROUTES.login}>{ACTION_LABELS.signIn}</Link>
               </Button>
-              <Button asChild>
+              {/* On phones there is only room for one; the menu has both. */}
+              <Button asChild className="hidden sm:inline-flex">
                 <Link href={ROUTES.register}>{ACTION_LABELS.createAccount}</Link>
               </Button>
             </>

@@ -180,7 +180,7 @@ export function PhotoManager({ spaceId, photos: initial }: { spaceId: string; ph
             </li>
           ))}
           {uploads.map((u) => (
-            <li key={u.preview} className="overflow-hidden rounded-xl border bg-card">
+            <li key={u.preview} className="overflow-hidden rounded-lg border bg-card">
               <div className="relative aspect-[4/3] bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
                 <img src={u.preview} alt="" className="size-full object-cover opacity-60" />

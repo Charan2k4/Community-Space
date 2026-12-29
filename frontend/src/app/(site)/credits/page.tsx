@@ -11,12 +11,12 @@ export const metadata: Metadata = { title: "Photo credits" };
 export default function CreditsPage() {
   const photos = Object.values(PHOTOS);
   return (
-    <div className="container-page py-14 md:py-20">
-      <div className="max-w-4xl space-y-10">
-        <header className="space-y-4">
+    <div className="container-page section-y">
+      <div className="max-w-4xl space-y-7">
+        <header className="space-y-2">
           <p className="eyebrow text-primary">About the photos</p>
-          <h1 className="text-section">Photo credits</h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          <h1 className="text-page">Photo credits</h1>
+          <p className="max-w-2xl leading-relaxed text-muted-foreground">
             The photographs on this site illustrate the kinds of activities
             community spaces can host. The people and places shown are not users
             or listings of this platform. Each photo is used under the{" "}
@@ -36,7 +36,7 @@ export default function CreditsPage() {
           {photos.map((photo) => (
             <li
               key={photo.credit.sourceUrl}
-              className="grid grid-cols-[5rem_1fr] gap-4 py-4 sm:grid-cols-[7rem_1fr] sm:gap-6"
+              className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 py-4 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6"
             >
               <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
                 <Image
@@ -48,7 +48,7 @@ export default function CreditsPage() {
                   className="object-cover"
                 />
               </div>
-              <div className="min-w-0 space-y-1 text-sm">
+              <div className="min-w-0 space-y-1 text-sm wrap-anywhere">
                 <p className="font-medium text-foreground">
                   <a
                     href={photo.credit.sourceUrl}

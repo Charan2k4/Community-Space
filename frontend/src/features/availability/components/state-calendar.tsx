@@ -112,9 +112,9 @@ export function DaySlotList({ schedule, date, notBefore }: { schedule: ScheduleE
   const slots = daySlots(schedule, date, notBefore);
   if (slots.length === 0) return <p className="text-sm text-muted-foreground">The provider has not opened any times on this day.</p>;
   return (
-    <ul className="divide-y rounded-lg border bg-card" aria-label={`Time slots on ${formatDate(date)}`}>
+    <ul className="divide-y border-y" aria-label={`Time slots on ${formatDate(date)}`}>
       {slots.map((s) => (
-        <li key={`${s.state}-${s.start}`} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+        <li key={`${s.state}-${s.start}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
           <span className={cn("tabular-nums", s.state === "booked" && "text-muted-foreground line-through", s.state === "unavailable" && "text-muted-foreground")}>
             {formatTimeRange(minutesToTime(s.start), minutesToTime(s.end))}
           </span>

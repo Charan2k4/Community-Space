@@ -50,12 +50,12 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           description={unreadOnly ? "You have read everything." : "You'll hear about booking decisions, replies and reviews here."}
         />
       ) : (
-        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+        <ul className="divide-y border-y">
           {items.map((n) => (
             <li key={n.id} className={cn("flex items-start gap-2 pr-2", !n.read_at && "bg-secondary/50")}>
               <form action={openNotification} className="min-w-0 flex-1">
                 <input type="hidden" name="id" value={n.id} />
-                <button type="submit" className="flex w-full gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset">
+                <button type="submit" className="flex w-full gap-3 px-2 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset">
                   <span aria-hidden="true" className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read_at ? "bg-transparent" : "bg-primary")} />
                   <span className="min-w-0">
                     <span className={cn("block text-sm", !n.read_at && "font-semibold")}>

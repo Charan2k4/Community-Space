@@ -24,7 +24,7 @@ export default async function AdminSettingsPage() {
   const nextOrder = Math.max(0, ...checklist.map((i) => i.sort_order)) + 10;
 
   return (
-    <div className="max-w-4xl space-y-12">
+    <div className="max-w-4xl space-y-10">
       <PageHeader title="Settings" description="Changes apply immediately and are recorded in the audit log." />
 
       <Section title="Space types and activities" description="Untick anything providers should no longer choose. Listings that already use it keep it.">
@@ -60,21 +60,21 @@ export default async function AdminSettingsPage() {
       </Section>
 
       <Section title="Verification checklist" description="What providers answer when they ask for a women-focused verification. Switch an item off instead of deleting it, so older requests stay readable.">
-        <div className="divide-y rounded-lg border bg-card">
+        <div className="divide-y border-y">
           {checklist.map((item) => (
             <details key={item.key}>
-              <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-2 py-3">
                 <span className="font-medium">{item.title}</span>
                 <span className="text-sm text-muted-foreground">
                   {[item.claim && VERIFICATION_CLAIM_LABELS[item.claim], item.is_required ? "Required" : "Optional", item.evidence_required && "Evidence needed", !item.is_active && "Switched off"].filter(Boolean).join(" · ")}
                 </span>
               </summary>
-              <div className="border-t bg-background/50 p-4"><ChecklistForm item={item} order={item.sort_order} /></div>
+              <div className="border-t px-2 py-5"><ChecklistForm item={item} order={item.sort_order} /></div>
             </details>
           ))}
           <details>
-            <summary className="cursor-pointer px-4 py-3 font-medium text-primary">Add an item</summary>
-            <div className="border-t bg-background/50 p-4"><ChecklistForm item={null} order={nextOrder} /></div>
+            <summary className="cursor-pointer px-2 py-3 font-medium text-primary">Add an item</summary>
+            <div className="border-t px-2 py-5"><ChecklistForm item={null} order={nextOrder} /></div>
           </details>
         </div>
       </Section>

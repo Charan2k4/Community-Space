@@ -434,7 +434,7 @@ function Section({
         </h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
-      <div className={cn("min-w-0", tone === "women" && "rounded-lg border-l-2 border-women bg-women-soft/40 p-4 sm:p-5")}>{children}</div>
+      <div className={cn("min-w-0", tone === "women" && "border-l-2 border-women pl-4 sm:pl-6")}>{children}</div>
     </section>
   );
 }
@@ -507,7 +507,7 @@ function ActivityGroups({ control, error, hidden }: { control: Control<SpaceForm
                   key={group.id}
                   role="group"
                   aria-labelledby={headingId}
-                  className={cn("space-y-2", group.tone === "women" && "rounded-lg bg-women-soft/70 p-3 ring-1 ring-women/20")}
+                  className={cn("space-y-2", group.tone === "women" && "border-l-2 border-women pl-3")}
                 >
                   <p
                     id={headingId}

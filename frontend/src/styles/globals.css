@@ -177,6 +177,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  p, dd {
+    line-height: 1.6;
+  }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
   }
@@ -330,26 +333,46 @@
 
 @layer utilities {
   .container-page {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[76rem] px-4 sm:px-6 lg:px-8;
   }
   .text-balance {
     text-wrap: balance;
   }
 }
 
-/* Type scale. Display sizes are for page heroes; section titles use .text-section. */
+/* Type scale: text-display (heroes) > text-page (page titles) > text-section > text-subsection > bold DM Sans (h3). */
 @utility text-display {
   @apply font-heading;
-  font-size: clamp(2.6rem, 1.7rem + 3.4vw, 4.6rem);
-  line-height: 1.02;
+  font-size: clamp(2.25rem, 1.65rem + 2.3vw, 3.5rem);
+  line-height: 1.08;
   letter-spacing: -0.015em;
+}
+
+/* The title of an inner page. */
+@utility text-page {
+  @apply font-heading;
+  font-size: clamp(1.75rem, 1.55rem + 0.9vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 @utility text-section {
   @apply font-heading;
-  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.75rem);
-  line-height: 1.08;
+  font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+  line-height: 1.15;
   letter-spacing: -0.01em;
+}
+
+/* A heading inside a page: below the page title, above labels and list titles. */
+@utility text-subsection {
+  @apply font-heading;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+/* The one vertical rhythm for page sections. */
+@utility section-y {
+  padding-block: clamp(2.5rem, 2rem + 2vw, 4rem);
 }
 
 /* Small uppercase label above a title. */

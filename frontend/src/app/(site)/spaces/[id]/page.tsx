@@ -136,9 +136,9 @@ export default async function SpaceDetailsPage({ params }: Params) {
                 size="md"
               />
             )}
-            <h1 className="text-4xl text-balance sm:text-5xl">{space.space_name}</h1>
-            <p className="flex items-center gap-1.5 text-lg text-foreground/75">
-              <MapPin className="size-5 shrink-0" aria-hidden="true" /> {space.neighbourhood}, {space.city}
+            <h1 className="text-page text-balance">{space.space_name}</h1>
+            <p className="flex items-center gap-1.5 text-foreground/75">
+              <MapPin className="size-4.5 shrink-0" aria-hidden="true" /> {space.neighbourhood}, {space.city}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -173,16 +173,16 @@ export default async function SpaceDetailsPage({ params }: Params) {
         </dl>
       </div>
 
-      <div className="container-page grid gap-10 py-10 md:py-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-        <div className="min-w-0 space-y-12">
+      <div className="container-page grid gap-8 py-8 md:py-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+        <div className="min-w-0 space-y-9">
           <section aria-labelledby="about" className="space-y-4">
-            <h2 id="about" className="text-3xl">About this space</h2>
-            <p className="max-w-[68ch] text-lg leading-relaxed whitespace-pre-line text-foreground/90">{space.description}</p>
+            <h2 id="about" className="text-subsection">About this space</h2>
+            <p className="max-w-[68ch] leading-relaxed whitespace-pre-line text-foreground/90">{space.description}</p>
           </section>
 
           {space.suitable_purposes.length > 0 && (
             <section aria-labelledby="purposes" className="space-y-4">
-              <h2 id="purposes" className="text-3xl">Suitable for</h2>
+              <h2 id="purposes" className="text-subsection">Suitable for</h2>
               <dl className="divide-y border-y">
                 {groupPurposes(space.suitable_purposes).map(({ group, purposes }) => (
                   <div key={group.id} className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[12rem_1fr]">
@@ -193,7 +193,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
                           <li
                             key={p}
                             className={cn(
-                              "rounded-md border px-3 py-1 text-sm",
+                              "rounded-md border px-2.5 py-0.5 text-sm",
                               group.tone === "women" ? "border-women/30 bg-women-soft text-women-foreground" : "bg-card",
                             )}
                           >
@@ -212,7 +212,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
             <div className="grid gap-10 sm:grid-cols-2">
               {space.facilities.length > 0 && (
                 <section aria-labelledby="facilities" className="space-y-4">
-                  <h2 id="facilities" className="text-3xl">Facilities</h2>
+                  <h2 id="facilities" className="text-subsection">Facilities</h2>
                   <ul className="space-y-2">
                     {space.facilities.map((f) => (
                       <li key={f} className="flex items-center gap-2.5">
@@ -224,7 +224,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
               )}
               {space.resources.length > 0 && (
                 <section aria-labelledby="resources" className="space-y-4">
-                  <h2 id="resources" className="text-3xl">Resources you can request</h2>
+                  <h2 id="resources" className="text-subsection">Resources you can request</h2>
                   <ul className="space-y-2">
                     {space.resources.map((r) => (
                       <li key={r} className="flex items-center gap-2.5">
@@ -242,12 +242,12 @@ export default async function SpaceDetailsPage({ params }: Params) {
           <div className={cn("grid gap-10", space.usage_rules && "sm:grid-cols-2")}>
             {space.usage_rules && (
               <section aria-labelledby="rules" className="space-y-3">
-                <h2 id="rules" className="text-3xl">House rules</h2>
+                <h2 id="rules" className="text-subsection">House rules</h2>
                 <p className="leading-relaxed whitespace-pre-line">{space.usage_rules}</p>
               </section>
             )}
             <section aria-labelledby="location" className="space-y-3">
-              <h2 id="location" className="text-3xl">Location</h2>
+              <h2 id="location" className="text-subsection">Location</h2>
               <p>
                 {space.neighbourhood}, {space.city}, {space.state}
               </p>
@@ -265,7 +265,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Request or ask">
           <div className="space-y-4 rounded-lg border bg-card p-5">
             <div>
-              <p className="font-heading text-3xl">{priceLabel}</p>
+              <p className="font-heading text-2xl">{priceLabel}</p>
               {priceStatus !== priceLabel && <p className="text-sm text-muted-foreground">{priceStatus}</p>}
             </div>
             {canManage ? (
@@ -323,7 +323,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
       </div>
 
       {/* Availability is a full-width band: the calendar needs the room. */}
-      <section id="availability" aria-labelledby="schedule" className="scroll-mt-20 border-t bg-secondary/50 py-12 md:py-16">
+      <section id="availability" aria-labelledby="schedule" className="scroll-mt-20 border-t bg-secondary/50 section-y">
         <div className="container-page space-y-6">
           <div className="max-w-2xl space-y-2">
             <h2 id="schedule" className="text-section">Available dates</h2>
@@ -334,7 +334,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
       </section>
 
       {canRequest && (
-        <div className="container-page grid gap-12 py-12 pb-28 md:py-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16">
+        <div className="container-page grid gap-10 section-y max-lg:pb-28 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16">
           <section id="request" aria-labelledby="request-heading" className="scroll-mt-20 space-y-6">
             <h2 id="request-heading" className="text-section">Request a booking</h2>
             {user ? (
@@ -364,7 +364,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
             )}
           </section>
           <section id="ask" aria-labelledby="ask-heading" className="scroll-mt-20 space-y-4 lg:border-l lg:pl-10">
-            <h2 id="ask-heading" className="text-3xl">Ask a question</h2>
+            <h2 id="ask-heading" className="text-subsection">Ask a question</h2>
             <p className="text-sm text-muted-foreground">
               Not ready to book? Ask about access, equipment or timings. The reply arrives in your {PAGE_NAMES.enquiries}.
             </p>
@@ -399,7 +399,7 @@ export default async function SpaceDetailsPage({ params }: Params) {
 
 function Fact({ term, value, note }: { term: string; value: React.ReactNode; note?: string }) {
   return (
-    <div className="py-5 pr-4">
+    <div className="py-4 pr-4">
       <dt className="text-sm text-muted-foreground">{term}</dt>
       <dd className="mt-0.5 font-semibold">
         {value}
@@ -425,8 +425,8 @@ function WomenFeaturesSection({ women }: { women: SpaceWomenFeatures }) {
   if (!hasAny) return null;
 
   return (
-    <section aria-labelledby="women" className="rounded-lg border-l-2 border-women bg-women-soft/50 p-5 sm:p-7">
-      <h2 id="women" className="mb-3 text-3xl">Safety, privacy and women-focused features</h2>
+    <section aria-labelledby="women" className="border-t-2 border-women pt-5">
+      <h2 id="women" className="text-subsection mb-3">Safety, privacy and women-focused features</h2>
       <VerificationNote women={women} />
       {(amenities.length > 0 || women.privacy_features.length > 0 || women.security_features.length > 0) && (
       <div className="mt-5 grid gap-5 sm:grid-cols-2">

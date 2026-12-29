@@ -96,7 +96,7 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
 
   if (availableDates.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+      <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
         There are no open time slots in the next few weeks. Save this space to your favourites and check back later.
       </div>
     );
@@ -132,7 +132,7 @@ export function BookingRequestForm({ spaceId, capacity, resources, suitablePurpo
                     {field.value ? format(parseISO(field.value), "EEE, d MMM yyyy") : "Choose an available date"}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto max-w-[calc(100vw-2rem)] space-y-3 p-3" align="start" aria-label="Choose a date">
+                <PopoverContent className="block w-80 max-w-[calc(100vw-2rem)] space-y-3 p-3" align="start" aria-label="Choose a date">
                   <StateCalendar
                     schedule={schedule}
                     today={today}

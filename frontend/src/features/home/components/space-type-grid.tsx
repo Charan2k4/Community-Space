@@ -34,9 +34,9 @@ const SIZES: Record<TileSize, string> = {
 
 export function SpaceTypeGrid() {
   return (
-    <section aria-labelledby="types-heading" className="container-page py-16 md:py-24">
-      <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl space-y-3">
+    <section aria-labelledby="types-heading" className="container-page section-y">
+      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl space-y-2">
           <p className="eyebrow text-primary">Browse by space type</p>
           <h2 id="types-heading" className="text-section text-balance">
             The right room for every gathering
@@ -47,7 +47,7 @@ export function SpaceTypeGrid() {
         </Link>
       </div>
 
-      <ul className="grid grid-flow-row-dense auto-rows-[11rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] lg:auto-rows-[14rem] lg:grid-cols-4 lg:gap-4">
+      <ul className="grid grid-flow-row-dense auto-rows-[10rem] grid-cols-2 gap-3 sm:auto-rows-[11.5rem] lg:auto-rows-[12rem] lg:grid-cols-4 lg:gap-4">
         {SPACE_TYPE_PRESETS.map((preset) => {
           const tile = TILES[preset.id as SpaceTypeCollectionId];
           const photo = PHOTOS[tile.photo];
@@ -68,7 +68,7 @@ export function SpaceTypeGrid() {
                 <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/90 via-forest/40 to-forest/0" />
                 <span className="relative mt-auto flex w-full items-end justify-between gap-3 p-4 sm:p-5">
                   <span className="min-w-0">
-                    <span className={cn("block font-heading leading-tight", tile.size === "large" ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl")}>
+                    <span className={cn("block font-heading leading-tight", tile.size === "large" ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl")}>
                       {preset.title}
                     </span>
                     {/* Small tiles are too narrow on phones for a description; the title is enough there. */}
