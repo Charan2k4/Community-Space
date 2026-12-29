@@ -13,7 +13,7 @@ const LINK_SECONDS = 60;
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!(await getSessionUser())) return NextResponse.redirect(new URL(withNext(ROUTES.login, `/evidence/${id}`), request.url));
+  if (!(await getSessionUser())) return NextResponse.redirect(new URL(withNext(ROUTES.sessionEnded, `/evidence/${id}`), request.url));
   const notFound = () => new NextResponse("File not found.", { status: 404, headers: { "Cache-Control": "no-store" } });
   if (!isUuid(id)) return notFound();
 

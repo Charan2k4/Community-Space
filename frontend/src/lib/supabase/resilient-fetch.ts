@@ -29,6 +29,8 @@ export function canRepeat(method: string, url: URL, code: string): boolean {
   if (NEVER_SENT.has(code)) return true;
   if (url.pathname.startsWith("/rest/v1/")) return method === "POST" && READ_ONLY_FUNCTION.test(url.pathname);
   if (method === "GET") return true;
+  // Ending a session that has already ended changes nothing.
+  if (method === "POST" && url.pathname === "/auth/v1/logout") return true;
   // Signing in twice only replaces the session. Refresh tokens are left to the library.
   return method === "POST" && url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password";
 }

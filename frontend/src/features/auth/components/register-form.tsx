@@ -58,7 +58,7 @@ export function RegisterForm({ role, next }: { role: SignupRole; next?: string }
         <div className="mx-auto grid size-12 place-items-center rounded-full bg-success-soft text-success">
           <MailCheck className="size-6" aria-hidden="true" />
         </div>
-        <h2 className="text-xl">Check your inbox</h2>
+        <h2 className="text-subsection">Check your inbox</h2>
         <p className="text-sm text-muted-foreground">
           We sent a verification link to <strong className="text-foreground">{sentTo}</strong>. Open it to activate your
           account. If you don&apos;t see it, check your spam folder.

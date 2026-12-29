@@ -19,6 +19,10 @@ export interface E2EUsers {
   member: E2EUser;
   /** An owner whose account is restricted and restored; nothing else uses it. */
   restricted: E2EUser;
+  /** Signs in and out in the session tests. */
+  sessionUser: E2EUser;
+  /** Gets a new password in the reset test, which ends all its sessions. */
+  resetUser: E2EUser;
 }
 
 export const AUTH_FILE = path.join(__dirname, ".auth", "users.json");

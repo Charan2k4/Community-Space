@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { PHOTOS } from "@/assets/photos";
 import { Logo } from "@/components/layout/logo";
+import { SessionSync } from "@/components/layout/session-sync";
+import { getSessionUser } from "@/lib/auth";
 import { APP_TAGLINE } from "@/lib/constants";
 import { PAGE_NAMES, ROUTES } from "@/lib/navigation";
 
@@ -11,10 +13,12 @@ const POINTS = [
   "Providers approve every request. No double bookings.",
 ];
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const photo = PHOTOS.sewingClass;
+  const user = await getSessionUser();
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <SessionSync userId={user?.id ?? null} />
       <aside className="relative hidden overflow-hidden bg-forest text-forest-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Image src={photo.src} alt={photo.alt} fill placeholder="blur" sizes="45vw" className="object-cover" />
         {/* Darkened from the bottom so the text keeps its contrast over the photo. */}

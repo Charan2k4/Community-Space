@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { FormAlert } from "@/components/common/form-alert";
@@ -14,7 +12,6 @@ import { updatePasswordSchema, type UpdatePasswordInput } from "../schemas";
 import { PasswordInput } from "./password-input";
 
 export function UpdatePasswordForm() {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState } = useForm<UpdatePasswordInput>({
@@ -25,13 +22,9 @@ export function UpdatePasswordForm() {
   const onSubmit = handleSubmit((values) => {
     setError(null);
     startTransition(async () => {
+      // On success the action goes to sign-in, so a result only comes back on failure.
       const r = await updatePassword(values);
-      if (!r.ok) {
-        setError(r.error);
-        return;
-      }
-      toast.success(r.message);
-      router.replace("/dashboard");
+      if (r && !r.ok) setError(r.error);
     });
   });
 

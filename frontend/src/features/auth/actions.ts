@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { isAuthCookie, RECOVERY_COOKIE } from "@/lib/supabase/session-cookies";
 import { env } from "@/lib/env";
 import { defaultNextForSignupRole, ROUTES } from "@/lib/navigation";
 import { fail, failFromZod, ok, type ActionResult } from "@/lib/action-result";
@@ -62,6 +63,8 @@ export async function signIn(input: LoginInput, next?: string): Promise<ActionRe
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return fail(authErrorMessage(error, "We could not sign you in. Please try again."));
+  // The new session replaces one left over from an unfinished password reset.
+  (await cookies()).delete(RECOVERY_COOKIE);
 
   revalidatePath("/", "layout");
   redirect(safeNextPath(next));
@@ -102,23 +105,25 @@ export async function signUp(input: RegisterInput, next?: string): Promise<Actio
 }
 
 /**
- * Ends the Supabase session (clears the auth cookies on this response) and
- * returns to the homepage. Usable as a form action, so the dashboard and footer
+ * Removes this browser's authentication cookies. Supabase does this itself after
+ * a successful sign-out, but keeps them when its server cannot be reached.
+ */
+async function clearAuthCookies() {
+  const store = await cookies();
+  for (const { name } of store.getAll()) if (isAuthCookie(name) || name === RECOVERY_COOKIE) store.delete(name);
+}
+
+/**
+ * Ends the Supabase session on the server and in this browser, then returns to
+ * the homepage. Usable as a form action, so the dashboard and footer
  * sign-out buttons work even before the page's JavaScript has loaded.
  */
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   // scope "local": end this browser's session only, not the user's other devices.
   const { error } = await supabase.auth.signOut({ scope: "local" });
-  if (error) {
-    // supabase-js keeps the session when the Auth server can't be reached. Remove
-    // the auth cookies anyway, so "Sign out" always ends this browser's session.
-    console.error("[signOut]", error.message);
-    const store = await cookies();
-    for (const cookie of store.getAll()) {
-      if (cookie.name.startsWith("sb-")) store.delete(cookie.name);
-    }
-  }
+  if (error) console.error("[signOut]", error.message);
+  await clearAuthCookies();
   revalidatePath("/", "layout");
   redirect(ROUTES.home);
 }
@@ -136,10 +141,16 @@ export async function requestPasswordReset(input: ForgotPasswordInput): Promise<
   if (error && (error.status === 429 || error.status === 0 || (error.status ?? 0) >= 500)) {
     return fail(authErrorMessage(error, "We could not send the email. Please try again."));
   }
+  // Any other refusal only happens for existing accounts, so visitors must not see it. The server log keeps the reason.
+  if (error) console.error("[auth] reset email not sent:", error.status, error.code);
   // Same answer whether or not the account exists.
   return ok(null, "If an account exists for that email, a reset link is on its way.");
 }
 
+/**
+ * Saves the new password, then ends every session of the account, on this and
+ * all other devices. The person signs in again with the new password.
+ */
 export async function updatePassword(input: UpdatePasswordInput): Promise<ActionResult> {
   const parsed = updatePasswordSchema.safeParse(input);
   if (!parsed.success) return failFromZod(parsed.error);
@@ -150,5 +161,10 @@ export async function updatePassword(input: UpdatePasswordInput): Promise<Action
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return fail(authErrorMessage(error, "We could not update your password."));
-  return ok(null, "Your password has been updated.");
+
+  const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
+  if (signOutError) console.error("[updatePassword] sign-out", signOutError.message);
+  await clearAuthCookies();
+  revalidatePath("/", "layout");
+  redirect(`${ROUTES.login}?reset=1`);
 }

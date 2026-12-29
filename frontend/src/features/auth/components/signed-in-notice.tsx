@@ -16,7 +16,7 @@ export function SignedInNotice({ user, intent }: { user: SessionUser; intent: "l
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl">You&apos;re already signed in</h1>
+        <h1 className="text-page">You&apos;re already signed in</h1>
         <p className="text-muted-foreground">
           Signed in as <strong className="font-medium text-foreground">{user.fullName || user.email}</strong>
           {user.fullName ? <> ({user.email})</> : null}.
@@ -25,14 +25,14 @@ export function SignedInNotice({ user, intent }: { user: SessionUser; intent: "l
         <RoleBadges roles={user.roles} className="pt-1" />
       </div>
 
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className="divide-y border-y">
         {[
           { href: ROUTES.dashboard, label: `Go to your ${PAGE_NAMES.dashboard.toLowerCase()}`, icon: LayoutDashboard },
           { href: ROUTES.newSpace, label: PAGE_NAMES.listSpace, icon: Warehouse },
           { href: ROUTES.newOrganisation, label: PAGE_NAMES.registerOrganisation, icon: Building2 },
         ].map(({ href, label, icon: Icon }) => (
           <li key={href}>
-            <Link href={href} className="flex items-center gap-3 px-4 py-3.5 text-sm font-medium transition-colors hover:bg-muted/60">
+            <Link href={href} className="flex items-center gap-3 px-2 py-3.5 text-sm font-medium transition-colors hover:bg-muted/60">
               <Icon className="size-4.5 text-primary" aria-hidden="true" />
               <span className="flex-1">{label}</span>
               <ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" />

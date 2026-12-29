@@ -8,6 +8,7 @@ describe("which requests may be repeated", () => {
   it.each([
     ["GET", "/auth/v1/.well-known/jwks.json", true],
     ["POST", "/auth/v1/token?grant_type=password", true],
+    ["POST", "/auth/v1/logout", true],
     ["POST", "/rest/v1/rpc/get_space_schedule", true],
     ["POST", "/rest/v1/rpc/search_spaces", true],
     ["GET", "/rest/v1/spaces", false], // the library repeats these itself

@@ -20,6 +20,9 @@ export const ROUTES = {
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",
+  updatePassword: "/update-password",
+  /** Clears the cookies of a session that no longer exists, then continues to sign-in. */
+  sessionEnded: "/auth/ended",
   dashboard: "/dashboard",
   myRequests: "/dashboard/requests",
   favourites: "/dashboard/favorites",
@@ -44,6 +47,9 @@ export const ROUTES = {
   adminSettings: "/admin/settings",
   adminAudit: "/admin/audit",
 } as const;
+
+/** Set by the proxy on every request (a value sent by a visitor is overwritten): the path that was asked for. */
+export const REQUESTED_PATH_HEADER = "x-csb-path";
 
 /** One name per page, used for navigation labels, page titles and buttons that lead there. */
 export const PAGE_NAMES = {

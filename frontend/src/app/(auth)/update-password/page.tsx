@@ -3,19 +3,22 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/common/form-alert";
 import { UpdatePasswordForm } from "@/features/auth/components/update-password-form";
-import { getSessionUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Choose a new password" };
 
 export default async function UpdatePasswordPage() {
-  // The reset link (via /auth/confirm) signs the user in before landing here.
-  const user = await getSessionUser();
+  // The only page that accepts the temporary session of a reset link (see
+  // lib/supabase/session-cookies.ts). getUser() asks the Auth server, so an ended session is refused.
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
 
   return (
     <div className="space-y-7">
       <div className="space-y-2">
-        <h1 className="text-3xl">Choose a new password</h1>
-        {user && <p className="text-muted-foreground">Updating the password for {user.email}.</p>}
+        <h1 className="text-page">Choose a new password</h1>
+        {user && <p className="text-muted-foreground">For {user.email}. You will be signed out on every device, then sign in with the new password.</p>}
       </div>
       {user ? (
         <UpdatePasswordForm />

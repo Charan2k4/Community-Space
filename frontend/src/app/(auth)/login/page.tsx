@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-7">
       <div className="space-y-2">
-        <h1 className="text-4xl">Welcome back</h1>
+        <h1 className="text-page">Welcome back</h1>
         <p className="text-muted-foreground">Sign in to request spaces, manage listings and track bookings.</p>
       </div>
       {errorKey && <FormAlert message={ERRORS[errorKey] ?? "Something went wrong. Please try again."} />}

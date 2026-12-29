@@ -56,7 +56,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Account type" className="grid grid-cols-3 gap-1 rounded-xl bg-secondary p-1">
+      <nav aria-label="Account type" className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-1">
         {(Object.keys(ROLES) as RoleKey[]).map((k) => {
           const { icon: Icon, tab } = ROLES[k];
           const active = k === key;
@@ -69,7 +69,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors sm:flex-row sm:justify-center sm:gap-1.5 sm:text-sm",
-                active ? "bg-card text-foreground shadow-sm" : "text-secondary-foreground/80 hover:text-foreground",
+                active ? "bg-card text-foreground" : "text-secondary-foreground/80 hover:text-foreground",
               )}
             >
               <Icon className="size-4" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       </nav>
 
       <div className="space-y-2">
-        <h1 className="text-4xl">{current.title}</h1>
+        <h1 className="text-page">{current.title}</h1>
         <p className="text-muted-foreground">{current.text}</p>
       </div>
 

@@ -3,7 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database.types";
 import { env } from "@/lib/env";
 import { resilientFetch } from "./resilient-fetch";
-import { signedInAuthRedirect } from "@/lib/navigation";
+import { isRecoverySession, isRecoveryTooOld, RECOVERY_COOKIE } from "./session-cookies";
+import { REQUESTED_PATH_HEADER, signedInAuthRedirect } from "@/lib/navigation";
 
 /** Routes that need a signed-in user. Fine-grained checks happen on the server. */
 const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
@@ -14,6 +15,8 @@ const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
  * Actions and RLS policies still authorize every request on their own.
  */
 export async function updateSession(request: NextRequest) {
+  // Layouts cannot see the address, so pages that send someone to sign-in read it from here.
+  request.headers.set(REQUESTED_PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(env.supabaseUrl, env.supabasePublishableKey, {
@@ -38,7 +41,14 @@ export async function updateSession(request: NextRequest) {
   // Do not put code between createServerClient and getClaims(): it validates
   // (and if needed refreshes) the session.
   const { data } = await supabase.auth.getClaims();
-  const isSignedIn = Boolean(data?.claims?.sub);
+  // A session made by a password-reset link only opens the "choose a new password"
+  // page. Everywhere else the visitor counts as signed out.
+  const isRecovery = isRecoverySession(data?.claims, request.cookies.get(RECOVERY_COOKIE)?.value);
+  const isSignedIn = Boolean(data?.claims?.sub) && !isRecovery;
+  if (isRecovery && isRecoveryTooOld(data?.claims)) {
+    await supabase.auth.signOut({ scope: "local" });
+    response.cookies.delete(RECOVERY_COOKIE);
+  }
 
   const { pathname, search } = request.nextUrl;
 

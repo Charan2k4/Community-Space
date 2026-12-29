@@ -21,7 +21,7 @@ async function makeUser(runId: string, label: string, name: string, role?: strin
 
 export default async function globalSetup() {
   const runId = randomUUID().slice(0, 8);
-  const [owner, seeker, rep, adminUser, newcomer, member, restricted] = await Promise.all([
+  const [owner, seeker, rep, adminUser, newcomer, member, restricted, sessionUser, resetUser] = await Promise.all([
     makeUser(runId, "owner", "Meera Owner", "owner"),
     makeUser(runId, "seeker", "Sana Seeker"),
     makeUser(runId, "rep", "Ritu Representative", "organization_representative"),
@@ -29,8 +29,10 @@ export default async function globalSetup() {
     makeUser(runId, "newcomer", "Nisha Newcomer"),
     makeUser(runId, "member", "Mohan Member"),
     makeUser(runId, "restricted", "Rani Restricted", "owner"),
+    makeUser(runId, "session", "Sessa Signout"),
+    makeUser(runId, "reset", "Rekha Reset"),
   ]);
-  const users: E2EUsers = { runId, owner, seeker, rep, adminUser, newcomer, member, restricted };
+  const users: E2EUsers = { runId, owner, seeker, rep, adminUser, newcomer, member, restricted, sessionUser, resetUser };
   mkdirSync(path.dirname(AUTH_FILE), { recursive: true });
   writeFileSync(AUTH_FILE, JSON.stringify(users, null, 2));
   // Admin is granted out-of-band (service role), exactly like scripts/grant-admin.ts.
