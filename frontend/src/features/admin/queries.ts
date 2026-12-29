@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { SPACE_COLUMNS, getListingReview, getSpaceLocation } from "@/features/spaces/queries";
 import type {
@@ -54,10 +55,11 @@ export interface AdminStatistics {
   reports_by_category: Partial<Record<ReportCategory, number>>;
 }
 
-export async function getAdminStatistics(): Promise<AdminStatistics> {
+/** Cached per request: the layout (badges) and the page show the same figures. */
+export const getAdminStatistics = cache(async (): Promise<AdminStatistics> => {
   const db = await createClient();
   return must(await db.rpc("get_admin_statistics"), "statistics") as unknown as AdminStatistics;
-}
+});
 
 export async function getMonthlyActivity(months: number) {
   const db = await createClient();

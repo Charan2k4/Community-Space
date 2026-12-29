@@ -254,3 +254,35 @@ describe("location privacy", () => {
     expect(row.address).toBe("99 New Street");
   });
 });
+
+describe("time zone of a space", () => {
+  it("accepts the time zones the database knows", async () => {
+    // Every Region/City name (the quick check). The other names use the full list itself, so a few are enough.
+    const refused = await db.admin.query(
+      "select name from pg_catalog.pg_timezone_names where name ~ '^[A-Z][A-Za-z]+/[^0-9+]+$' and not private.is_known_timezone(name)",
+    );
+    expect(refused.rows ?? refused).toEqual([]);
+    for (const name of ["UTC", "Etc/GMT+5"]) {
+      const result = await db.admin.query("select private.is_known_timezone($1) as known", [name]);
+      expect((result.rows ?? result)[0], name).toEqual({ known: true });
+    }
+  });
+
+  it("refuses names that do not exist, including invented offsets", async () => {
+    for (const name of ["Asia/Nowhere", "Foo/Bar", "Foo/Bar+3", "FOO+3", "IST-5:30", "asia/kolkata", "", " Asia/Kolkata"]) {
+      const result = await db.admin.query("select private.is_known_timezone($1) as known", [name]);
+      expect((result.rows ?? result)[0], name).toEqual({ known: false });
+    }
+  });
+
+  it("is checked when a space is created and when the time zone changes", async () => {
+    const owner = await db.createUser({ signupRole: "owner" });
+    const spaceId = await createSpace(db.as(owner), { ownerId: owner });
+    await expect(db.as(owner).query("update public.spaces set timezone = 'Asia/Nowhere' where id = $1", [spaceId])).rejects.toThrow(/Unknown time zone/);
+    expect(await db.as(owner).query("update public.spaces set timezone = 'Asia/Dubai' where id = $1 returning timezone", [spaceId])).toEqual([{ timezone: "Asia/Dubai" }]);
+  });
+
+  it("cannot be called through the API", async () => {
+    await expect(db.anon().query("select private.is_known_timezone('UTC')")).rejects.toThrow(/permission denied/);
+  });
+});
