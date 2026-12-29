@@ -92,12 +92,20 @@ Branch `feature/checkpoints-6-8`.
   - notifications and audit entries are written inside the database transaction, so they cannot be missing or invented;
   - approval is enforced by a trigger, so a direct API call cannot skip it;
   - a dropped connection is an error, never "nothing found".
-- **Problems found and fixed:** see [TESTING_REPORT.md](TESTING_REPORT.md#issues-found-by-these-tests-and-fixed) and [SECURITY_REVIEW.md](SECURITY_REVIEW.md#found-and-fixed-in-this-phase).
+- **Problems found and fixed:** see [TESTING_REPORT.md](TESTING_REPORT.md#issues-found-by-these-tests-and-fixed) and [SECURITY_REVIEW.md](SECURITY_REVIEW.md#found-and-fixed).
+
+## Phase 7: Sign-out fix, design feedback and final checks (29 Dec 2026)
+
+On `main`.
+
+- **Sign-out and password reset:** the reported bug was reproduced first, then fixed. Three separate causes: [AUTHENTICATION_SESSION_FIX.md](AUTHENTICATION_SESSION_FIX.md).
+- **Design feedback:** community hall logo, smaller navigation, tighter spacing, a clear type scale, open sections instead of cards: [third round of feedback](STUDENT_FEEDBACK_IMPLEMENTATION.md#third-round-of-feedback-29-december-2026).
+- **Speed of the hosted database:** two full browser runs failed because the database stopped answering. Looking inside it showed that saving a space read every time zone file on the server, and that administration pages counted everything twice. Both fixed, the first with a migration that changes functions only.
+- **Main decision:** changing the password signs out every device.
 
 ## Open items handed to the project owner
 
 1. **Delete the old root `.env.local`.** It is unused and git-ignored, but it still contains secrets.
 2. **Set the Supabase Auth URLs and email templates** in the dashboard ([SUPABASE_SETUP.md](SUPABASE_SETUP.md)). Configure custom SMTP before launch.
-3. **Grant the first administrator** with `npm run admin:grant -- <email>`.
-4. **Merge and deploy** `feature/checkpoints-6-8` ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)). The hosted database already has the new rules, so the old version on `main` cannot publish listings.
-5. **Free up space on C:** (under 1 GB free) to keep Windows and Docker healthy. Nothing was deleted from it.
+3. **Deploy** ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)). It needs a Vercel account and approval.
+4. **Free up space on C:** (under 1 GB free) to keep Windows and Docker healthy. Nothing was deleted from it.

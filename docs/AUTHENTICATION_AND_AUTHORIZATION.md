@@ -7,9 +7,9 @@
 | Register | `/register?as=seeker\|owner\|organization` → `signUp()` | Three tabs, one per public role. The chosen role is sent as `signup_role` in the user metadata. Email confirmation is **required** (project setting, verified by the live tests). |
 | Confirm email | Link → `/auth/confirm` | Accepts both `token_hash` and `type` (the recommended template) and the default PKCE `code` link. After confirmation the user is signed in and sent to `next` (default `/dashboard`). |
 | Sign in | `/login` → `signIn()` | Email and password. Supabase errors are mapped to plain messages, such as "Incorrect email or password." |
-| Sign out | Account menu → `signOut()` | Clears the session cookie and sends the user to `/`. |
-| Forgot password | `/forgot-password` → `requestPasswordReset()` | Always shows the same message, so it doesn't reveal whether an email is registered. The link goes to `/auth/confirm?type=recovery`, then `/update-password`. |
-| Update password | `/update-password` → `updatePassword()` | Requires the recovery session |
+| Sign out | Account menu, phone menu, dashboard or footer → `signOut()` | Ends this browser's session, removes its cookies and sends the user to `/`. Other tabs follow. |
+| Forgot password | `/forgot-password` → `requestPasswordReset()` | Always shows the same message, so it doesn't reveal whether an email is registered. The link goes to `/auth/confirm`, then `/update-password`. It never signs the person in to the rest of the site. |
+| Update password | `/update-password` → `updatePassword()` | From a reset link, or signed in (Profile & roles → Change password). Ends the account's sessions on every device; the person signs in again. |
 
 **Password rules:** 8–72 characters, with at least one letter and one number (Zod, enforced on the client and the server).
 
@@ -22,7 +22,10 @@
   - refreshes the session
   - redirects signed-out visitors on `/dashboard/**` and `/admin/**` to `/login?next=…`
   - sends signed-in users away from `/login`, `/register` and `/forgot-password`
-- **Pages and layouts** call `requireUser()` or `getSessionUser()` (`src/lib/auth.ts`). Identity comes from `supabase.auth.getClaims()`, which verifies the JWT. Roles are always read from the `user_roles` table.
+  - treats a session made by a reset link as signed out everywhere except `/update-password`, and ends it after an hour
+- **Pages and layouts** call `requireUser()` or `getSessionUser()` (`src/lib/auth.ts`). Identity comes from `supabase.auth.getClaims()`, which verifies the JWT, and `getUser()`, which asks Supabase whether the session still exists. An ended session goes through `/auth/ended`, which removes its cookies. Roles are always read from the `user_roles` table.
+- **Tabs.** `SessionSync` tells other tabs when someone signs in or out.
+- **Background.** The bug behind these rules is described in [AUTHENTICATION_SESSION_FIX.md](AUTHENTICATION_SESSION_FIX.md).
 - **Connection problems.** If Supabase cannot be reached, sign-in says so instead of blaming the password, and a page shows an error instead of treating the person as having no roles.
 
 ## Roles

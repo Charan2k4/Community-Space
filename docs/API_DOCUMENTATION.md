@@ -37,7 +37,7 @@ Every Server Action:
 | `signUp(input, next?)` | `{ fullName, email, phone?, password, confirmPassword, signupRole, acceptTerms }`. `signupRole` must be `seeker`, `owner` or `organization_representative`. | `{ needsConfirmation }`. The confirmation link goes to `/auth/confirm?next=…`. |
 | `signOut()` | none | Redirects to `/` |
 | `requestPasswordReset(input)` | `{ email }` | Always "If an account exists for that email, a reset link is on its way." |
-| `updatePassword(input)` | `{ password, confirmPassword }` | Needs a recovery session |
+| `updatePassword(input)` | `{ password, confirmPassword }` | Needs a session, ordinary or from a reset link. Ends every session of the account and redirects to `/login?reset=1`. |
 
 ### Profile: `features/profile/actions.ts`
 
@@ -188,6 +188,7 @@ Complete policies: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 | Route | Purpose |
 | --- | --- |
 | `GET /auth/confirm` | Verifies email links (`token_hash` and `type`, or `code`) and redirects. `type=recovery` goes to `/update-password`. Failures go to `/login?error=link`. |
+| `GET /auth/ended?next=` | Removes the cookies of a session that has ended, then opens sign-in. A valid session is left alone and goes to `next`. |
 | `GET /evidence/{id}` | Checks that the signed-in person may see a verification file, then redirects to a private link that works for 60 seconds |
 
 ## HTTP API: `/api/v1`

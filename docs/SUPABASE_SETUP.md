@@ -6,7 +6,7 @@ The app uses the existing Supabase project **`ctlsjygyxlhwvszsppht`** (region eu
 
 | Item | State |
 | --- | --- |
-| Migrations | All 16 applied (`supabase_migrations.schema_migrations`) |
+| Migrations | All 17 applied (`supabase_migrations.schema_migrations`) |
 | Tables | 25, all with RLS. Verified by `npm run db:inspect`. |
 | Storage buckets | `space-photos` (public, JPG/PNG/WebP), `profile-photos` (public, 2 MB, JPG/PNG/WebP), `verification-evidence` (**private**, 5 MB, JPG/PNG/WebP/PDF), with 13 storage policies |
 | `space-photos` size limit | **10 MB in the hosted project, 5 MB in the migrations and the app.** Set it to 5 MB under Storage → `space-photos` → Edit bucket. |

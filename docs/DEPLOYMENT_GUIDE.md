@@ -2,14 +2,14 @@
 
 The website runs on **Vercel**. The database, sign-in and files run on **Supabase** (project `ctlsjygyxlhwvszsppht`).
 
-**Status on 26 December 2026:** prepared and tested locally against the hosted Supabase project. **Not deployed.** It needs the project owner's Vercel account and approval.
+**Status on 29 December 2026:** prepared and tested locally against the hosted Supabase project. **Not deployed.** It needs the project owner's Vercel account and approval.
 
-> **Release the app and database together.** The six migrations of 26 December are already on the hosted database. Older versions of the app (the `main` branch before this work) still show "Publish listing", which the database now refuses because listings need approval. Deploy this version, not the old one.
+> **Release the app and database together.** The migrations of 26 and 29 December are already on the hosted database. Versions of the app from before 26 December still show "Publish listing", which the database now refuses because listings need approval. Deploy this version, not the old one.
 
 ## 1. Before the first deployment
 
-- [ ] Merge `feature/checkpoints-6-8` into `main` and push it to GitHub.
-- [ ] Register your own account and make it an administrator: `npm run admin:grant -- you@example.org`. Without one, nobody can approve listings.
+- [ ] Push `main` to GitHub.
+- [x] Appoint an administrator. Done: one account has the role. More can be added with `npm run admin:grant -- you@example.org`.
 - [ ] Set up an email service (Supabase → Authentication → Emails → SMTP). The built-in one sends only a few emails an hour, so most sign-ups would never be confirmed.
 - [ ] Decide on the Supabase plan. Free projects are paused after a period without use and have no automatic backups.
 
@@ -48,7 +48,7 @@ HTTPS certificates are automatic.
 
 ## 5. Database changes
 
-All 16 migrations are applied. For later changes:
+All 17 migrations are applied. For later changes:
 
 ```bash
 npm run db:verify              # every migration on a new, local database
@@ -71,7 +71,8 @@ npm run smoke -- https://<your-domain>
 This only reads. Then try by hand:
 
 - [ ] Register with a real address; the email arrives and its link opens the new site
-- [ ] Password reset works
+- [ ] Password reset with a real inbox: the link opens "Choose a new password", then the site asks to sign in again
+- [ ] Sign out, refresh, and open `/dashboard`: the sign-in page appears
 - [ ] Create a listing with a photo and opening times; submit it
 - [ ] Approve it as administrator; it appears in Explore Spaces
 - [ ] From a second account, ask a question and request a time

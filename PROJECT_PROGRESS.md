@@ -8,29 +8,30 @@ Status values:
 - **TESTED**: verified by automated tests on a local PostgreSQL 17 (unit or database tests)
 - **COMPLETED**: implemented, integrated, tested, *and* verified on the hosted Supabase project by the live API tests or the browser end-to-end tests
 
-_Last updated: 26 Dec 2026_
+_Last updated: 29 Dec 2026_
 
 ## Summary
 
 | Checkpoint | Status | Notes |
 | --- | --- | --- |
-| 1. Foundation, database and authentication | **COMPLETED** | The email-link steps (confirmation and password reset) are IMPLEMENTED, not yet exercised automatically. See below. |
+| 1. Foundation, database and authentication | **COMPLETED** | Sign-out and password reset were repaired on 29 Dec. The emails themselves still need a check with a real inbox. |
 | 2. Main interface and dashboards | **COMPLETED** (core flows) | Responsive layouts are not yet checked on real phones. |
 | 3. Space listing and organisation management | **COMPLETED** | |
 | 4. Discovery, search and women-focused features | **COMPLETED** | |
 | 5. Availability and booking management | **COMPLETED** | Includes concurrent acceptance on the hosted database |
 | Student feedback: bug fixes and UI/UX redesign | **COMPLETED** (all 10 bugs, homepage) · **IMPLEMENTED** (visual polish) | See [the section below](#student-feedback-bug-fixes-and-uiux-redesign) and [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](docs/STUDENT_FEEDBACK_IMPLEMENTATION.md) |
 | Second round of student feedback: layouts, calendar, Community Impact | **COMPLETED** (functions) · **IMPLEMENTED** (visual design) | Visual design was reviewed by eye, so it has no automated test |
+| Third round of student feedback: sign-out bug, logo, navigation, spacing, typography, open layouts | **COMPLETED** (functions) · **IMPLEMENTED** (visual design) | [Details](docs/STUDENT_FEEDBACK_IMPLEMENTATION.md#third-round-of-feedback-29-december-2026) |
 | 6. Verification, reports and notifications | **COMPLETED** | Notifications are in-app only |
-| 7. Administration | **COMPLETED** | Listings need an administrator to approve them; none has been appointed yet |
+| 7. Administration | **COMPLETED** | The project has an administrator |
 | 8. Testing, security and deployment preparation | **COMPLETED** (testing, preparation) · **NOT STARTED** (deployment itself) | Deployment needs the owner's Vercel account and approval |
 
-**Verification on the hosted project (`ctlsjygyxlhwvszsppht`), 26 Dec 2026:**
+**Verification on the hosted project (`ctlsjygyxlhwvszsppht`), 29 Dec 2026:**
 
-- **Database:** all 16 migrations applied; 25 tables, all with Row Level Security; 13 storage policies; every health check passes; no difference between the hosted and committed types.
-- **Tests:** 126 unit, 122 database, 38 live API and 29 browser tests, all passing.
+- **Database:** all 17 migrations applied; 25 tables, all with Row Level Security; 13 storage policies; every health check passes; no difference between the hosted and committed types.
+- **Tests:** 137 unit, 126 database, 38 live API and 39 browser tests, all passing.
 - **Build:** type check, lint, production build and smoke test pass locally.
-- **Clean-up:** no test data left. The existing listing is unchanged.
+- **Clean-up:** no test data left. The existing accounts and listing are unchanged.
 
 Details, including earlier failures and their causes: [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
@@ -44,8 +45,10 @@ Details, including earlier failures and their causes: [docs/TESTING_REPORT.md](d
 | 2 | Next.js ↔ Supabase connection (`@supabase/ssr`, session refresh in `proxy.ts`) | COMPLETED | e2e: sign-in, protected-route redirect, sign-out |
 | 3 | Schema for users, organisations, spaces, bookings, availability | COMPLETED | Applied remotely; `db:inspect` |
 | 4 | Supabase Auth: email/password, email confirmation required | COMPLETED | Live: confirmation is required, and unconfirmed accounts can't sign in |
-| 4a | Email confirmation link and password-reset link handling (`/auth/confirm`) | IMPLEMENTED | Not automated, to avoid sending real emails. Needs a manual check after the Auth URL settings in [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). |
+| 4a | Password-reset link and new password (`/auth/confirm`, `/update-password`) | COMPLETED | e2e `session.spec.ts` with real single-use links; unit `auth-confirm.test.ts` |
+| 4b | Email confirmation link, and delivery of both emails | IMPLEMENTED | No emails are sent by the tests. Needs a manual check after the Auth URL settings in [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). |
 | 5 | Registration (separate flows for seeker, owner and organisation), login, logout | COMPLETED | e2e: role tabs, validation, login errors, sign-out. Live: sign-up trigger creates profile and roles. |
+| 5a | A signed-out browser stays signed out (refresh, typed address, Back button, other tabs, reopened browser) | COMPLETED | e2e `session.spec.ts`; [docs/AUTHENTICATION_SESSION_FIX.md](docs/AUTHENTICATION_SESSION_FIX.md) |
 | 6 | Profiles and role-based access. Admin can't be self-assigned. | COMPLETED | Live: admin in sign-up metadata is ignored, and self-escalation is blocked. e2e: `/admin` is denied to a seeker and allowed for a granted admin. |
 | 7 | Row Level Security on every table, column grants, private helper schema | COMPLETED | `db:inspect`; live privacy tests; 83 database tests |
 
@@ -59,7 +62,7 @@ Details, including earlier failures and their causes: [docs/TESTING_REPORT.md](d
 | 4 | Seeker dashboard (overview, requests, favourites) | COMPLETED | e2e: greeting, request detail, favourites list |
 | 5 | Owner dashboard (spaces, incoming requests, upcoming bookings) | COMPLETED | e2e: space overview, photos, availability, booking decision |
 | 6 | Initial admin dashboard (admin-only, platform stats, low-cost thresholds) | COMPLETED | Replaced by Checkpoint 7 |
-| 7 | Responsive layouts (mobile-first; sidebar on desktop, scrolling nav chips on mobile) | IMPLEMENTED | Screenshots at 1366, 820 and 390 px; one e2e test runs at phone size (mobile menu sign-out). Not yet checked on physical phones. |
+| 7 | Responsive layouts (mobile-first; sidebar on desktop, scrolling nav chips on mobile) | IMPLEMENTED | Screenshots at 1366, 820 and 390 px; e2e checks that the main pages fit a 320-pixel screen. Not yet checked on physical phones. |
 
 ## Checkpoint 3: Space listing and organisation management
 
@@ -167,7 +170,9 @@ Women-focused labels are the provider's own statement until an administrator ver
 | Migrations applied; storage policies set; Row Level Security tested | Yes, on the hosted project |
 | Conflicting bookings prevented | Yes, including simultaneous acceptance |
 | Every role tested | Yes: visitor, seeker, provider, organisation member and representative, administrator, restricted account |
-| Automated tests pass; production build works | Yes: [latest results](docs/TESTING_REPORT.md#latest-results-26-dec-2026) |
+| Signing out and password reset work, with no session coming back | Yes: [scenarios A–H](docs/AUTHENTICATION_SESSION_FIX.md#required-scenarios). Email delivery is not tested. |
+| Community hall logo everywhere; navigation, spacing, typography and open layouts | Yes, reviewed in screenshots |
+| Automated tests pass; production build works | Yes: [latest results](docs/TESTING_REPORT.md#latest-results-29-dec-2026) |
 | Deployment instructions and mobile readiness documented | Yes |
 | No critical unresolved errors | None known |
 | Deployed and checked on real phones | **No** |
@@ -214,6 +219,7 @@ Details, root causes and evidence: [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](doc
   - `features/discovery/presets.ts`: curated Explore views;
   - `styles/globals.css`: brand tokens.
 - **Native form controls inside forms.** Radix checkboxes, switches, radios and selects render a hidden duplicate input inside a `<form>`, so forms use the styled native controls in `components/ui/native-controls.tsx`.
+- **Changing the password signs out every device**, this one included.
 - **Sign-out ends this browser's session** (`scope: "local"`). If Supabase Auth can't be reached, the auth cookies are deleted anyway.
 - **Photographs** are CC BY 2.0 and credited on `/credits`.
 
@@ -222,8 +228,8 @@ Details, root causes and evidence: [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](doc
 - **Supabase Auth URL configuration and email templates.** These must be set in the dashboard by the project owner (see [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)). Until then, confirmation links point to the project's default Site URL.
 - **Custom SMTP.** Configure it before real users sign up. The built-in sender allows only a few emails per hour.
 - **Photo URLs.** `space-photos` is a public bucket. A photo uploaded to a draft listing can be opened by anyone who has its exact (random) URL, though it is never listed or searchable.
-- **An administrator is needed before launch.** Without one, no listing can be approved: `npm run admin:grant -- <email>`.
-- **Database and app belong together.** The hosted database has the new rules, so the old version on `main` cannot publish listings.
+- **Copied tokens.** After signing out, a copied token still works directly against the Supabase API until it expires, at most one hour.
+- **Hosted database speed.** It stopped answering during two test runs on 29 Dec. Two causes of extra load were removed; a larger Supabase plan would help if it happens with real use.
 - **Notifications are in-app only.** The count updates while the site is open. No emails or phone push messages are sent.
 - **Names of space types and activities** can be switched on and off by an administrator, but renaming them needs a code change.
 - **Hosted photo limit.** The `space-photos` bucket accepts 10 MB; the app and migrations say 5 MB. To be set by the owner.

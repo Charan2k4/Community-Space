@@ -2,7 +2,7 @@
 
 Audit date: 26 December 2026. Starting point: commit `b91ddbf` on `main` (Checkpoints 1–5 plus the first round of student feedback).
 
-The audit read the source code, all migrations and the tests, and checked the hosted Supabase project with read-only queries. It describes the project **before** the final development phase. For the current state see [PROJECT_PROGRESS.md](../PROJECT_PROGRESS.md).
+The audit read the source code, all migrations and the tests, and checked the hosted Supabase project with read-only queries. Sections 1–10 describe the project **before** Checkpoints 6–8. Section 11 is the second audit, of 29 December 2026. For the current state see [PROJECT_PROGRESS.md](../PROJECT_PROGRESS.md).
 
 ## 1. Current architecture
 
@@ -66,7 +66,7 @@ All of these still apply.
 - The hosted `space-photos` bucket accepts 10 MB files, while the migration, documentation and app all say 5 MB. The app still enforces 5 MB in the browser. Not changed; needs the owner's decision.
 - A root `.env.local` duplicates secrets that nothing reads. It is git-ignored. Not deleted; needs the owner's decision.
 - The approval workflow changes what "Publish" means, so the database migrations and this version of the application must be released together.
-- Default Next.js sample images remained in `frontend/public`.
+- Default Next.js sample images remain in `frontend/public`. Nothing uses them.
 - The free Supabase plan has no automatic daily backups and a low built-in email limit (see the [deployment guide](DEPLOYMENT_GUIDE.md)).
 
 ## 10. Recommended implementation sequence
@@ -78,3 +78,22 @@ All of these still apply.
 5. Calendar, recorded attendance, community impact.
 6. Homepage, footer and space page.
 7. Checkpoint 8: full testing, security review, deployment preparation.
+
+## 11. Second audit, 29 December 2026
+
+Starting point: commit `2e66fef` on `main`, with Checkpoints 6–8 in place. Every item of the final specification was compared with the code, the tests and the hosted database.
+
+**Already complete:** verification, checklist, private evidence, badges, reports, notifications, administration, audit log, calendar, Community Impact, read-only API, deployment and mobile guides.
+
+| Found | Effect | Now |
+| --- | --- | --- |
+| A password-reset link left the account signed in; cookies of ended sessions were accepted; other tabs did not follow a sign-out | The bug the student reported | Fixed: [AUTHENTICATION_SESSION_FIX.md](AUTHENTICATION_SESSION_FIX.md) |
+| Saving a space read every time zone file on the server | Slow saves; load on a small hosted database | Fixed by migration `20261229000100` |
+| Administration pages requested the same statistics twice | Double the load | Fixed |
+| The date picker of a booking request could run off a short screen | The next-month button could not be reached | Fixed |
+| House icon, large navigation and headings, a card around every section | Student's design feedback | [Changed](STUDENT_FEEDBACK_IMPLEMENTATION.md#third-round-of-feedback-29-december-2026) |
+| The administration overview showed only some of the twelve required totals | Missing figures | All twelve shown |
+| The organisation form said verification would come "in a later release" | Wrong information | Corrected |
+| `admin:grant` said "not project…" when the settings file was missing or named `.env` | Misleading; it cost the student time | It now names the missing file |
+
+**Still open:** deployment, an email service, and the owner's decisions in section 9.

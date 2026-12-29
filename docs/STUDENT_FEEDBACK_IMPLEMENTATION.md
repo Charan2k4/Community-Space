@@ -417,7 +417,7 @@ The first full browser run found one failure, in a test rather than the app. The
 ## 10. Limitations and follow-ups
 
 - **Role added before the organisation.** `createOrganization` adds the representative role before inserting the organisation, in two steps. If the insert then fails, for example because of a lost connection, the account keeps the role without an organisation. This is harmless: List a Space then asks where the space should be listed. A single RPC would make it atomic.
-- **Sign-out is per browser.** It now ends the session in the current browser only (`scope: "local"`); before, it signed the user out everywhere. A "sign out of all devices" option could be added to Profile & Roles.
+- **Sign-out is per browser.** It ends the session in the current browser only (`scope: "local"`). Changing the password in Profile & Roles signs out every device.
 - **Verification.** Added on 26 December 2026: see [VERIFICATION_WORKFLOW.md](VERIFICATION_WORKFLOW.md). The wording never presents a label as a safety certification.
 - **Photos.** The photos are CC BY 2.0 and must stay credited on `/credits` if they are reused or replaced. They show real people in illustrative roles; swap in the community's own consented photos when available.
 - **Remaining Radix selects.** These are outside forms (Explore sort, availability time pickers, member roles), so they create no duplicate inputs.
@@ -439,3 +439,16 @@ The first full browser run found one failure, in a test rather than the app. The
 | Footer and icons | More compact footer; icons only where they add meaning | IMPLEMENTED | Screenshots; footer end-to-end tests |
 
 Not checked on physical phones.
+
+# Third round of feedback (29 December 2026)
+
+| Feedback | What changed | Status | Verified by |
+| --- | --- | --- | --- |
+| The old account comes back after signing out and resetting the password | Three causes found and fixed: [AUTHENTICATION_SESSION_FIX.md](AUTHENTICATION_SESSION_FIX.md) | COMPLETED | `session.spec.ts`; unit tests |
+| Logo | A community hall with two wings and an arched entrance, on the same dark green rounded square. One component draws it in the header, footer and menus; the browser and phone icons are made from it. | COMPLETED | `layout.spec.ts`; screenshots |
+| Navigation | Smaller logo and links, even spacing, a 1-pixel line under the current page, profile picture aligned with the bell. The account menu opens under its button without moving the page, and works from the keyboard. | COMPLETED | `layout.spec.ts`, `navigation.spec.ts` |
+| Spacing | One page width and margin, one distance between sections, less empty space | IMPLEMENTED | Screenshots; no page is wider than a 320-pixel phone screen (`layout.spec.ts`) |
+| Typography | DM Serif Display and DM Sans kept. Four heading sizes with clear roles, smaller large headings, body line height 1.6. | IMPLEMENTED | Screenshots |
+| Too many coloured cards | Sections, statistics, lists, tabs and empty states are open, separated by space and thin lines. Boxes remain for space cards and for booking and decision panels. | IMPLEMENTED | Screenshots |
+
+IMPLEMENTED here means reviewed by eye in screenshots, at desktop and phone widths. Not checked on physical phones.

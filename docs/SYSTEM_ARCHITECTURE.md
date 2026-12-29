@@ -43,6 +43,7 @@ frontend/                         Next.js app (npm workspace "frontend")
     (site)/                       Public: /, /explore, /spaces/[id], /organizations/[id], /how-it-works
     (auth)/                       /login, /register?as=seeker|owner|organization, /forgot-password, /update-password
     auth/confirm/route.ts         Email-link handler (token_hash or PKCE code)
+    auth/ended/route.ts           Removes the cookies of a session that has ended
     dashboard/                    Signed-in area: requests, favourites, profile, spaces, bookings, organisations,
                                   verifications, notifications, enquiries, reports
     admin/                        Admin area (checked server-side against user_roles)
@@ -72,7 +73,8 @@ tests/
   integration/live/               Vitest: tests against the hosted Supabase project
   e2e/                            Playwright: browser tests against the production build
 scripts/                          db-push, db-inspect, grant-admin, gen-types-remote, cleanup-live-test-data,
-                                  verify-migrations, with-test-db, load-env, db-backup, smoke-test, vitest
+                                  verify-migrations, with-test-db, load-env, db-backup, smoke-test, vitest,
+                                  make-icons (browser icons from the logo)
 docs/                             This documentation
 package.json                      Workspace root: tooling and test dependencies, scripts
 ```
@@ -95,10 +97,14 @@ package.json                      Workspace root: tooling and test dependencies,
   - `params` and `searchParams` are async.
   - Server Actions handle every write.
   - The proxy only refreshes the session and redirects signed-out users. Real authorisation happens in pages (`requireUser`) and in the database.
-- **Identity from verified JWTs.** `supabase.auth.getClaims()` verifies the token. Roles are read from `user_roles` and never from client input or user metadata.
+- **Identity from verified JWTs.** `supabase.auth.getClaims()` verifies the token, and pages also ask Supabase Auth whether its session still exists ([why](AUTHENTICATION_SESSION_FIX.md)). Roles are read from `user_roles` and never from client input or user metadata.
 - **Explicit grants.** Default privileges for `anon` and `authenticated` are revoked, then granted per table and per column. A missing grant fails closed.
 - **Time zones.** Availability and bookings are stored as a local date plus wall-clock times in the space's IANA time zone (default `Asia/Kolkata`). "Now" is computed in that zone, both in the database and on the server.
 - **Concurrency.** An exclusion constraint on accepted bookings and row locks in `decide_booking` make double-booking impossible.
 - **Error handling.** Every Server Action returns `ActionResult` (`{ ok: true, data, message }` or `{ ok: false, error, fieldErrors }`). Known database errors (named constraints, permission errors, friendly `RAISE` messages) are mapped to plain-language messages. Unexpected errors show a generic message to the user and are logged server-side with their code and details.
 - **Dropped connections.** `lib/supabase/resilient-fetch.ts` repeats reads and sign-in up to twice when the connection to Supabase drops or stalls (8 seconds for a read, 20 for a change), and never repeats a write that may have arrived. A read that still fails is an error with "Try again"; it is never shown as "nothing found".
 - **Two env files.** `frontend/.env.local` holds only `NEXT_PUBLIC_*` values. `backend/.env.local` holds secrets for scripts and tests only.
+- **Design system.**
+  - Colours, type sizes and spacing are utilities in `styles/globals.css`.
+  - `components/layout/logo.tsx` is the only drawing of the logo. After changing it, run `node scripts/make-icons.mjs` for the browser and phone icons.
+  - A `Card` is an open section with a line above it. Boxes are kept for things people act on: space cards, booking and decision panels.

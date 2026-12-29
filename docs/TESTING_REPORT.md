@@ -4,10 +4,10 @@ There are four test layers. Each one runs against something more real than the o
 
 | Layer | Command | Runs against | Tests | Network |
 | --- | --- | --- | --- | --- |
-| Unit | `npm run test:unit` | Pure TypeScript | 126 | No |
-| Database | `npm run test:db` | A temporary PostgreSQL 17 with every migration applied | 122 | No |
+| Unit | `npm run test:unit` | Pure TypeScript | 137 | No |
+| Database | `npm run test:db` | A temporary PostgreSQL 17 with every migration applied | 126 | No |
 | Live API | `npm run test:live` | The hosted Supabase project (Auth, PostgREST, RLS, Storage) | 38 | Yes |
-| Browser (e2e) | `npm run test:e2e` | The production build of the app plus the hosted project, in Chromium | 29 | Yes |
+| Browser (e2e) | `npm run test:e2e` | The production build of the app plus the hosted project, in Chromium | 39 | Yes |
 
 `npm test` runs the two offline layers. Other checks:
 
@@ -46,13 +46,13 @@ The database tests run against a **real PostgreSQL 17**, not mocks.
 
 ## What is covered
 
-### Database tests: [`tests/integration/db/`](../tests/integration/db) (122)
+### Database tests: [`tests/integration/db/`](../tests/integration/db) (126)
 
 | File | Tests | Covers |
 | --- | --- | --- |
 | `auth-roles.test.ts` | 12 | See below |
 | `organizations.test.ts` | 10 | See below |
-| `spaces-storage.test.ts` | 17 | See below |
+| `spaces-storage.test.ts` | 21 | See below |
 | `search.test.ts` | 16 | See below |
 | `bookings.test.ts` | 33 | See below |
 | `moderation.test.ts` | 14 | Listing approval that cannot be skipped, "changed since review", removal, switched-off types, account restriction, audit log, administrator functions, user search, statistics, organisation verification |
@@ -85,6 +85,7 @@ The database tests run against a **real PostgreSQL 17**, not mocks.
 - Women-feature rules hold: women-only implies women-friendly, verification is admin-only, and changing the claims resets the verification status.
 - Photo limits and the storage path policy hold for both buckets.
 - Favourites work.
+- A space accepts every real time zone and refuses invented ones.
 - **Location privacy:**
   - the address and coordinates aren't selectable through the API
   - `get_space_location()` returns them only to managers, admins and requesters with an accepted booking
@@ -173,15 +174,16 @@ The database tests run against a **real PostgreSQL 17**, not mocks.
 - Outsiders can't edit or add members.
 - Favourites are private.
 
-### Browser tests (e2e): [`tests/e2e/`](../tests/e2e) (29)
+### Browser tests (e2e): [`tests/e2e/`](../tests/e2e) (39)
 
-The tests run against `next start` on port 3100 with the real Supabase project. Seven temporary accounts are used:
+The tests run against `next start` on port 3100 with the real Supabase project. Nine temporary accounts are used:
 
 - an owner, a seeker and an organisation representative;
 - an admin granted out-of-band;
 - a "newcomer" account that only the role-changing tests use, so the others keep their original roles;
 - a member who joins an organisation;
-- an owner whose account is restricted and restored.
+- an owner whose account is restricted and restored;
+- one account for signing out and one for resetting a password.
 
 Each role's main workflow is one scenario:
 
@@ -202,6 +204,8 @@ Each role's main workflow is one scenario:
 | `student-feedback.spec.ts` (10) | See below |
 | `admin.spec.ts` (4) | Every administration page is closed to visitors and ordinary accounts; an administrator can open them all; restricting and restoring an account; saving settings |
 | `attendance.spec.ts` (1) | Recorded attendance counts towards Community Impact, expected attendance does not |
+| `session.spec.ts` (6) | Signing out (refresh, typed addresses, Back button, reopened browser, old cookies, other tabs) and password reset ([scenarios](AUTHENTICATION_SESSION_FIX.md#required-scenarios)) |
+| `layout.spec.ts` (4) | No page is wider than a 320-pixel screen; the account menu opens in place and works from the keyboard; the date picker stays on the screen; one logo everywhere |
 | `navigation.spec.ts` (3) | Active section on nested pages; main pages fit a phone screen without script errors; the read-only API never returns the exact address |
 
 **`auth.spec.ts`**
@@ -227,7 +231,7 @@ Each role's main workflow is one scenario:
 
 Browsers are installed inside the repository at `.cache/ms-playwright` (git-ignored; run `npx playwright install chromium` once). On failure, Playwright keeps a screenshot and trace in `test-results/`.
 
-### Unit tests: [`tests/unit/`](../tests/unit) (126)
+### Unit tests: [`tests/unit/`](../tests/unit) (137)
 
 | File | Tests | Covers |
 | --- | --- | --- |
@@ -236,31 +240,43 @@ Browsers are installed inside the repository at `.cache/ms-playwright` (git-igno
 | `navigation.test.ts` | 16 | List a Space and Register an Organisation routing, signed in and signed out; distinct footer destinations; what signed-in visitors see on auth pages; page names and spelling |
 | `taxonomy.test.ts` | 10 | Every database activity and space type is in exactly one group or homepage collection; one "Other activities"; no duplicate labels; the requested groups; existing values still valid |
 | `checkpoints.test.ts` | 32 | Active navigation, calendar day states, notification links, verification expiry, and the forms for reports, verification, listings, organisations and settings |
-| `resilient-fetch.test.ts` | 18 | Time limits, and which requests may be repeated after a dropped connection (reads and sign-in) and which never are (bookings, decisions, any other change) |
+| `resilient-fetch.test.ts` | 19 | Time limits, and which requests may be repeated after a dropped connection (reads and sign-in) and which never are (bookings, decisions, any other change) |
+| `auth-confirm.test.ts` | 6 | Reset links of both kinds are marked and open only the new-password page; used links are refused |
+| `session-cookies.test.ts` | 4 | Which cookies hold a session; which session came from a reset link; its one-hour limit |
 | `discovery.test.ts` | 18 | Curated views put every filter in the URL, and the query receives exactly those; page titles; applied-filter chips (one per filter, remove only that filter, whole-group chip, women tone); Clear all; paging reset |
 
-## Latest results (26 Dec 2026)
+## Latest results (29 Dec 2026)
 
 | Check | Result |
 | --- | --- |
-| Unit | **126/126 passed** |
-| Database | **122/122 passed** |
+| Unit | **137/137 passed** |
+| Database | **126/126 passed** |
 | Live API (hosted project) | **38/38 passed** |
-| Browser (production build, hosted project) | **29/29 passed** in 3.7 min |
+| Browser (production build, hosted project) | **39/39 passed**, twice in a row, about 4 min each |
 | `npm run typecheck`, `npm run lint`, `npm run build` | Pass |
 | `npm run smoke` on the local production build | 12/12 checks passed |
-| `npm run db:inspect` (hosted) | 16 migrations applied; all checks passed |
+| `npm run db:inspect` (hosted) | 17 migrations applied; all checks passed |
 | Types from the hosted database | Identical to the committed types |
 | `npm audit --omit=dev` | 0 vulnerabilities |
-| Test data left on the hosted project | None; the existing listing is unchanged |
+| Test data left on the hosted project | None; the existing accounts, administrator and listing are unchanged |
 
-**About the browser result.** The three full runs before it had 4, 1 and 2 failures. The causes and fixes are below. In the final run the server repaired two dropped connections on its own.
+**About the browser result.** The full runs before these two had 3, 12 and 7 failures.
 
-**Speed of the hosted database.** During the final run Supabase was checked every few seconds. It took between 1 and 3 seconds in 16 of 82 checks, while another website always answered quickly. Expect slow moments under load on the current Supabase plan. If a run fails with "could not reach", run it again and look for `[supabase]` lines in its output.
+- The first 3 were faults in the site: the date picker and the phone header. Both are fixed.
+- The 12 and 7 came from the hosted database, which stopped answering for up to a minute: 178 and 137 requests got no answer in time, and it cancelled the tests' own inserts. The 12 passed when run again.
+- Two causes of unnecessary load were found and removed (see below). The two runs since had no unanswered request. Two runs are encouraging, not proof: a small hosted database can still have slow moments. If a run fails with "could not reach", look for `[supabase]` lines in its output and run it again.
 
 ### Issues found by these tests and fixed
 
-**Final phase (26 Dec 2026)**
+**Completion phase (29 Dec 2026)**
+
+- **A password-reset link left the account signed in**, cookies of an ended session were accepted, and other tabs stayed signed in. See [AUTHENTICATION_SESSION_FIX.md](AUTHENTICATION_SESSION_FIX.md).
+- **Saving a space was slow.** The database looked its time zone up in a list that reads every time zone file on the server: 35 to 280 ms for one look-up on the hosted project. Now about 0.1 ms.
+- **Administration pages asked for the same statistics twice.** They now ask once.
+- **The booking form's date picker could run off a short screen**, with the next-month button out of reach.
+- **The header and the photo credits page were wider than a small phone.** Pages are now checked at 320 pixels.
+
+**Checkpoints 6–8 (26 Dec 2026)**
 
 - **Dropped connections were shown as facts.** In a full browser run, 4 of 29 tests failed. The network had closed idle connections to Supabase (`ECONNRESET`). The calendar then looked empty, sign-in gave a vague message, and a listing could have shown "Page not found". Reads and sign-in are now repeated, a read that still fails is an error with "Try again", and the reason is logged. Changes such as bookings are never sent twice.
 - **Requests had no time limit.** When Supabase stalled, a button could stay disabled for minutes. A read now stops after 8 seconds and is tried again; a change stops after 20 seconds with a message.
@@ -280,7 +296,7 @@ Browsers are installed inside the repository at `.cache/ms-playwright` (git-igno
 
 ## Not tested automatically
 
-1. **Email links.** After setting the Auth URL configuration (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)), register with a real inbox. Check the confirmation link and the "Forgot password" link.
+1. **Emails.** The tests use real single-use reset links, made without sending an email. After setting the Auth URL configuration (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)), register with a real inbox. Check the confirmation link and the "Forgot password" link.
 2. **Real phones.** Layouts are checked in Chromium at phone size, not on physical iPhones or Android phones, and not in Safari or Firefox.
 3. **Screen readers.** Labels, keyboard use and headings were considered in the code; no test with a screen reader was done.
 4. **Load.** No test with many simultaneous visitors was done.

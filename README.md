@@ -114,6 +114,7 @@ All `.env*` files except the `.env.example` templates are git-ignored. The runni
 | [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | Tables, relationships, RLS, storage, booking engine |
 | [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Server Actions, database functions (RPC) and table access |
 | [docs/AUTHENTICATION_AND_AUTHORIZATION.md](docs/AUTHENTICATION_AND_AUTHORIZATION.md) | Sign-up, sessions, roles, admin access, route protection |
+| [docs/AUTHENTICATION_SESSION_FIX.md](docs/AUTHENTICATION_SESSION_FIX.md) | The sign-out and password-reset bug: causes, fix, tests |
 | [docs/BOOKING_WORKFLOW.md](docs/BOOKING_WORKFLOW.md) | Availability, requests, decisions, cancellation, concurrency |
 | [docs/VERIFICATION_WORKFLOW.md](docs/VERIFICATION_WORKFLOW.md) | Women-focused verification: checklist, evidence, decisions |
 | [docs/NOTIFICATION_SYSTEM.md](docs/NOTIFICATION_SYSTEM.md) | Who is told about what |
@@ -121,7 +122,7 @@ All `.env*` files except the `.env.example` templates are git-ignored. The runni
 | [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | What was checked, and remaining risks |
 | [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Going live, checks, backups |
 | [docs/FUTURE_MOBILE_APP_READINESS.md](docs/FUTURE_MOBILE_APP_READINESS.md) | What a mobile app could reuse |
-| [docs/FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md) | State of the project before the final phase |
+| [docs/FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md) | What was found before the final phase and on 29 December |
 | [docs/STUDENT_FEEDBACK_IMPLEMENTATION.md](docs/STUDENT_FEEDBACK_IMPLEMENTATION.md) | Student feedback and what changed |
 | [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) | Applying migrations, Auth settings, email, storage |
 | [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) | Installing and running locally, troubleshooting |

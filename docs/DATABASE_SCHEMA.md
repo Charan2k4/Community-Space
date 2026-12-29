@@ -1,6 +1,6 @@
 # Database design
 
-The whole database is defined by the SQL files in [`backend/supabase/migrations/`](../backend/supabase/migrations). They run in filename order. **All 16 are applied to the hosted project** `ctlsjygyxlhwvszsppht` (PostgreSQL 17); `npm run db:inspect` checks the live state.
+The whole database is defined by the SQL files in [`backend/supabase/migrations/`](../backend/supabase/migrations). They run in filename order. **All 17 are applied to the hosted project** `ctlsjygyxlhwvszsppht` (PostgreSQL 17); `npm run db:inspect` checks the live state.
 
 | Migration | Contents |
 | --- | --- |
@@ -20,6 +20,7 @@ The whole database is defined by the SQL files in [`backend/supabase/migrations/
 | `…000400_women_verification` | Women-focused verification: checklist, requests, answers, evidence, history, decision functions, and the private `verification-evidence` bucket |
 | `…000500_reports_and_enquiries` | `reports`, `report_notes`, `space_enquiries` and their functions |
 | `…000600_impact_search_and_administration` | Recorded attendance, Community Impact, pending times in the schedule, search without private addresses, organisation review, administrator statistics, user search and restriction |
+| `20261229000100_faster_timezone_check` | Functions only: a quick check of a space's time zone instead of reading every time zone file (35–280 ms, now about 0.1 ms) |
 
 Apply new migrations with `npm run db:push -- --apply` (see [SUPABASE_SETUP.md](SUPABASE_SETUP.md)). Test them locally first with `npm run db:verify` and `npm run test:db`.
 
@@ -162,4 +163,4 @@ The hosted `space-photos` bucket currently accepts 10 MB. The app enforces 5 MB.
 
 The event trigger `ensure_rls` (function `public.rls_auto_enable`) existed in the hosted project before this work. It enables RLS on new tables in `public`, is compatible with the migrations, and was left untouched.
 
-`npm run db:inspect` on 26 December 2026: 16 migrations applied, 25 tables with RLS on every one, 13 storage policies, 3 buckets, and every check passed. Types generated from the hosted database match those generated from the migrations.
+`npm run db:inspect` on 29 December 2026: 17 migrations applied, 25 tables with RLS on every one, 13 storage policies, 3 buckets, and every check passed. Types generated from the hosted database match those generated from the migrations.

@@ -17,7 +17,7 @@ Access is checked three times: every admin page checks the role on the server, e
 
 | Page | What it is for |
 | --- | --- |
-| Overview | What is waiting for a decision, totals, recent administrator actions |
+| Overview | What is waiting for a decision; twelve totals counted from the database (users, seekers, owners, organisations, listings, approved and pending listings, booking requests, accepted bookings, pending verification requests, open complaints, reported listings); recent administrator actions |
 | Listings | Review submitted listings with photos, details and the private address; approve, request changes or reject. Approved listings that were edited later are listed too. |
 | Verification | Women-focused verification requests ([workflow](VERIFICATION_WORKFLOW.md)) |
 | Reports | Filter by category and status; read the report with the listing or booking; add internal notes; reply; message the provider; resolve or dismiss |

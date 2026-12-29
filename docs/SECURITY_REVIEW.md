@@ -1,6 +1,6 @@
 # Security review
 
-Reviewed on 26 December 2026, on branch `feature/checkpoints-6-8`, after the database changes were applied to the hosted project.
+Reviewed on 26 December 2026, after the database changes were applied to the hosted project. Sessions and password reset were reviewed again on 29 December 2026.
 
 ## How access is enforced
 
@@ -24,14 +24,17 @@ The database decides. The app uses only the publishable key and the signed-in pe
 | Bookings | Overlaps are impossible, including simultaneous acceptance | Database and live tests |
 | Audit log | Readable by administrators; nobody can change it through the API | Database tests |
 | Secrets | None in tracked files or in the built app. `.env*` files and backups are git-ignored. | File, history and build search |
+| Signing out | Ends the session for refreshes, typed addresses, the Back button, other tabs and a reopened browser. Cookies of an ended session are refused. | `session.spec.ts` |
+| Password reset | A reset link opens only the new-password page. A new password ends every session of the account. | `session.spec.ts`, `auth-confirm.test.ts` |
 | Redirects | `next` accepts only addresses on this site | Unit and end-to-end tests |
 | Dependencies | `npm audit --omit=dev`: 0 known vulnerabilities on the review date | Command output |
 | Spam | At most 10 reports and 20 enquiries per person per day | Database |
 
-## Found and fixed in this phase
+## Found and fixed
 
 | Problem | Fix |
 | --- | --- |
+| A password-reset link left the account signed in, and cookies of an ended session were accepted for up to an hour | [AUTHENTICATION_SESSION_FIX.md](AUTHENTICATION_SESSION_FIX.md) |
 | Location search matched the private street address, so an address could be worked out by trying searches | Search uses only the public area, city, state and full PIN code |
 | Sign-in and other forms had no method. Pressing the button before the page finished loading could have put the password in the page address. | All these forms use POST |
 | The new API returned hidden listings to their owner | The API returns public listings only |
@@ -48,4 +51,5 @@ The database decides. The app uses only the publishable key and the signed-in pe
 5. **Administrators have no second factor.** Supabase supports it; the app does not require it yet.
 6. **An unused `.env.local` in the project's root folder** repeats secrets. Git ignores it. Delete it.
 7. **Backups made with `npm run db:backup` contain personal data.** Keep them private and delete old ones.
-8. This was a review by the development team's tools and tests, not an independent penetration test.
+8. **A copied token works against the Supabase API until it expires**, at most one hour, even after signing out. The website itself refuses it. A shorter token life can be set in Supabase.
+9. This was a review by the development team's tools and tests, not an independent penetration test.
